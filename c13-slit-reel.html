@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C13 · Slit Reel — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130n">
+<link rel="stylesheet" href="shared/base.css?v=20261130o">
 <style>
   /* A scrolling bookshelf of slits. The focused title is always open as a wide panel INSIDE the shelf,
      with dimmed slits on both sides, so moving between titles is one step: the slits smart-animate into their new places.
@@ -14,7 +14,7 @@
   .stage { background: #0c0c0c; }
 
   .shelf { position: absolute; inset: 0; z-index: 2; }
-  .sl { position: absolute; top: 170px; height: 640px; overflow: hidden; border-radius: var(--r-tile); background: #161616;
+  .sl { position: absolute; top: 136px; height: 804px; overflow: hidden; border-radius: var(--r-tile); background: #161616;
         transition: left .7s var(--ease-std), width .7s var(--ease-std), opacity .6s var(--ease-std); }
   /* Smart-animate: on left/right every slit slides to its new place; the open panel narrows into a slit while the next slit widens into the panel. One ease, nothing else. */
   .sl.new { opacity: 0; }
@@ -37,14 +37,14 @@
   .sl.next .badge { opacity: 1; }
 
   /* Lockup sits inside the open panel */
-  .copy { position: absolute; z-index: 20; left: 184px; bottom: 400px; width: 900px; display: flex; flex-direction: column; align-items: flex-start;
+  .copy { position: absolute; z-index: 20; left: 184px; bottom: 270px; width: 900px; display: flex; flex-direction: column; align-items: flex-start;
           opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease-std), transform .7s var(--ease-out); }
   .copy.is-in { opacity: 1; transform: none; transition-delay: .35s; }
   .copy.out { opacity: 0; transform: none; transition: opacity .35s var(--ease-std); transition-delay: 0s; }
   .copy > * + * { margin-top: 16px; }
   .copy .logo img { max-width: 480px; max-height: 140px; }
   /* The button row stays put while titles change under it, so the chevron can be pressed again and again */
-  .row { position: absolute; z-index: 21; left: 184px; bottom: 314px; display: flex; }
+  .row { position: absolute; z-index: 21; left: 184px; bottom: 184px; display: flex; }
   .row .btn--primary span { transition: opacity .35s var(--ease-std); }
 </style>
 </head>
@@ -56,11 +56,11 @@
   <div class="grain"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130n"></script>
-<script src="shared/lockups-data.js?v=20261130n"></script>
-<script src="shared/art.js?v=20261130n"></script>
-<script src="shared/stage.js?v=20261130n"></script>
-<script src="shared/hero-focus.js?v=20261130n"></script>
+<script src="shared/data.js?v=20261130o"></script>
+<script src="shared/lockups-data.js?v=20261130o"></script>
+<script src="shared/art.js?v=20261130o"></script>
+<script src="shared/stage.js?v=20261130o"></script>
+<script src="shared/hero-focus.js?v=20261130o"></script>
 <script>
 const K = HeroKit.init({
   title: "C13 · Slit Reel",
