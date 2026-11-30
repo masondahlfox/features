@@ -58,7 +58,7 @@ const OPTS = [
 ];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg" alt="" loading="lazy"></div>
+    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261130c" alt="" loading="lazy"></div>
     <h2>${t}</h2>
   </a>`;
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
