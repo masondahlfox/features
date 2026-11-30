@@ -17,12 +17,12 @@
   .scrim { position: absolute; inset: 0; pointer-events: none;
     background:
       linear-gradient(180deg, rgba(5,6,10,.7) 0%, rgba(5,6,10,0) 18%),
-      linear-gradient(0deg, rgba(5,6,10,.97) 0%, rgba(5,6,10,.92) 26%, rgba(5,6,10,.35) 52%, rgba(5,6,10,0) 64%),
+      linear-gradient(0deg, rgba(5,6,10,.96) 0%, rgba(5,6,10,.88) 38%, rgba(5,6,10,.4) 58%, rgba(5,6,10,0) 72%),
       linear-gradient(90deg, rgba(5,6,10,.5) 0%, rgba(5,6,10,0) 40%); }
 
   /* ---------- Tile row ---------- */
   .row { position: absolute; z-index: 20; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; transition: opacity .4s, transform .5s var(--ease-std); }
-  .tile { position: absolute; left: 0; top: 380px; width: 380px; height: 380px; transform-origin: 0 50%; will-change: transform;
+  .tile { position: absolute; left: 0; top: 170px; width: 380px; height: 380px; transform-origin: 0 50%; will-change: transform;
     transition: transform .7s var(--ease-inout), opacity .5s var(--ease-std); }
   .tile.snap { transition: none; }
   .tile .in { position: absolute; inset: 0; border-radius: var(--r-tile); overflow: hidden; background: #111; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
@@ -31,7 +31,7 @@
   /* The logo sits outside the clipped art so the focused tile's logo can glide down into the title slot below the row. */
   .tile .lg { position: absolute; z-index: 4; left: 22px; right: 22px; bottom: 22px; height: 96px; display: flex; align-items: flex-end; pointer-events: none;
     transform-origin: 0 0; transition: transform .9s var(--ease-inout); }
-  .tile.f .lg { transform: translate(-22px, 158px) scale(1.25); }
+  .tile.f .lg { transform: translate(-22px, 152px) scale(1.146); }
   .tile .lg img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
   .tile .in > .badge { position: absolute; z-index: 2; left: 18px; top: 18px; }
   .tile .bar { position: absolute; z-index: 3; left: 0; bottom: 0; height: 6px; width: 0; background: var(--c); opacity: 0; }
@@ -46,11 +46,12 @@
   .tile.f .in > img { filter: none; }
 
   /* ---------- Info ---------- */
-  .info { position: absolute; z-index: 30; left: 120px; right: 96px; top: 800px; transition: opacity .4s, transform .5s var(--ease-std); }
+  .info { position: absolute; z-index: 30; left: 120px; right: 96px; top: 584px; transition: opacity .4s, transform .5s var(--ease-std); }
   /* Title slot: the focused tile's logo travels into this space, so no duplicate text title. */
-  .ttl { height: 120px; }
-  .info .meta { margin-top: 18px; }
-  .info .tagline { margin-top: 14px; }
+  .ttl { height: 110px; }
+  .info .swap > * + * { margin-top: 12px; }
+  .info .swap > .meta { margin-top: 20px; }
+  .info .ctas { margin-top: 26px !important; }
   .info .swap { will-change: transform, opacity; }
   .info .swap.enter > :not(.ttl) { animation: fadein .6s var(--ease-std) both; }
   @keyframes fadein { from { opacity: 0; } }
@@ -128,7 +129,7 @@ function layout() {
 
 /* ---------- Info: title · meta row · one line ---------- */
 function showInfo(d) {
-  info.innerHTML = `<div class="swap enter"><div class="ttl" role="heading" aria-level="1" aria-label="${name(d)}"></div>${K.ui.metaRow(d)}${K.ui.extra(d)}</div>`;
+  info.innerHTML = `<div class="swap enter"><div class="ttl" role="heading" aria-level="1" aria-label="${name(d)}"></div>${K.ui.metaRow(d)}${K.ui.extra(d)}${K.ui.ctas(d)}</div>`;
 }
 
 function show(i, dir) {
