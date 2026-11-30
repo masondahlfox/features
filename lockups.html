@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=lk1">
+<link rel="stylesheet" href="shared/base.css?v=20261130c">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -41,9 +41,10 @@
   .lk .fallback { padding: 26px 30px; border-radius: 12px; background: linear-gradient(120deg, #1d2b8f, #6a1fb0 55%, #c0175d); font: 800 64px/.95 var(--f-ui); letter-spacing: -.03em; text-transform: uppercase; }
   .lk .meta { gap: 28px; }
   .lk .meta .net { font-size: 24px; }
-  .lk .badge { height: 32px; padding: 0 12px; border-radius: 6px; font: 600 19px/1 var(--f-ui); letter-spacing: 0; text-transform: none; }
-  .badge--dark { background: #000; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); }
-  .badge--rec .dot { background: var(--live-hot); animation: none; }
+  .lk .badge { height: 32px; padding: 0 12px; border-radius: 6px; font: 700 19px/1 var(--f-ui); letter-spacing: 0; text-transform: none; }
+  .lk .badge { background: #000; color: #fff; box-shadow: none; }
+  .lk .badge--live { background: var(--live); }
+  .lk .badge--premiere { background: linear-gradient(90deg, #c9a24b, #f3d98b); color: #1b1400; }
   .lk .tagline { color: var(--insight); font-weight: 700; }
   .lk .tagline + .insight { margin-top: 10px; }
   .insight { display: flex; align-items: flex-start; gap: 14px; font: 400 22px/1.32 var(--f-ui); color: var(--ink-2); max-width: 600px; }
@@ -101,12 +102,13 @@ const SVG = {
   restart: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.7 10.1l1.9-.6A6 6 0 1 0 7.8 7.8L10 10H3V3l2.4 2.4A8 8 0 0 1 12 4z"/></svg>',
   info: '<svg class="st" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
   bell: '<svg class="st" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg>',
+  arrow: '<svg class="st" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   grid: '<svg class="st" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
 };
 
 /* CTA shorthands: primary label + secondaries */
-const MY = { two: "My Stuff", icon: "plus" }, IN = { icon: "info" }, ADDED = { two: "My Stuff", icon: "check" },
-      RS = { icon: "restart" }, WL = { two: "Watch Live", icon: "play" }, STREAMS = { icon: "grid" };
+const MY = { icon: "plus" }, IN = { icon: "info" }, ADDED = { icon: "check" },
+      RS = { icon: "restart" }, WL = { icon: "play" }, STREAMS = { icon: "grid" };
 const P = (label, icon = "play") => ({ label, icon });
 
 /* Text for each title */
@@ -166,11 +168,11 @@ const L = {
     "Game":               { ...G, badge: ["rec", "Rec"], meta: ["Recorded Sun, Nov 29"], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
   },
   override: {
-    "Featured hub":       { title: EC, net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", null)] },
+    "Featured hub":       { title: EC, net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
     "Breaking news":      { title: null, text: "Breaking News", net: "FOX NEWS", badge: ["live", "Breaking News"], meta: ["Live coverage"], desc: "Live coverage as the story develops.", ctas: [P("Watch Live")] },
   },
   any: {
-    "Upsell, not entitled":   { ...N, badge: ["premiere", "Upgrade"], meta: [N.rating], ctas: [P("Upgrade to Watch", null), IN] },
+    "Upsell, not entitled":   { ...N, badge: ["premiere", "Upgrade"], meta: [N.rating], ctas: [P("Upgrade to Watch"), IN] },
     "Signed out, not live":   { ...N, badge: ["outline", "Included with FOX One"], meta: [N.rating], ctas: [P("Watch 3 Days Free"), IN] },
     "Fallback, no title art": { ...SP, title: null, text: "FC Juárez: Bravos", badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
   },
@@ -200,13 +202,13 @@ function lockup(d, { sponsor }) {
   out.push(d.title ? `<div class="logo"><img src="${d.title.logo}" alt=""></div>`
     : d.text && d.badge && d.badge[1] === "Breaking News" ? `<div class="logo logo--type">${esc(d.text)}</div>`
     : `<div class="fallback">${esc(d.text)}</div>`);
-  const badge = d.badge ? `<span class="badge badge--${d.badge[0]}">${d.badge[0] === "rec" ? '<span class="dot"></span>' : ""}${esc(d.badge[1])}</span>` : "";
+  const badge = d.badge ? `<span class="badge badge--${d.badge[0]}">${esc(d.badge[1])}</span>` : "";
   out.push(`<div class="meta">${badge}<span class="net">${d.net}</span>${(d.meta || []).map(m => `<span>${esc(m)}</span>`).join("")}</div>`);
   if (d.se) out.push(`<div class="ep">${d.se} · ${esc(d.ep)}</div>`);
   if (d.tag) out.push(`<div class="tagline">${esc(d.tag)}</div>`);
   if (d.insight) out.push(`<div class="insight"><i>✦</i><span>${esc(d.insight)}</span></div>`);
   if (d.desc) out.push(`<div class="desc">${esc(d.desc)}</div>`);
-  if (d.chips) out.push(`<div class="chips">${d.chips.map(c => `<span>${c}</span>`).join("")}</div>`);
+  if (d.chips) out.push(`<div class="desc">${d.chips.join(" · ")}</div>`);
   if (d.prog) out.push(`<div class="prog prog--${d.prog[0]}"><span class="prog__bar"><i style="--p:${d.prog[1]}%"></i></span>${d.prog[2]}</div>`);
   out.push(`<div class="ctas">${d.ctas.map(btn).join("")}</div>`);
   return `<div class="lk">${out.join("")}</div>`;
@@ -223,7 +225,7 @@ function fields(d) {
   if (d.tag) f.push("tagline");
   if (d.insight) f.push("insight");
   if (d.desc) f.push("description");
-  if (d.chips) f.push("stream chips");
+  if (d.chips) f.push("streams");
   if (d.prog) f.push(d.prog[0] === "live" ? "live bar" : "progress");
   return f.join(" · ");
 }
