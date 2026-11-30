@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>C14 · Strip Wave — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130j">
+<link rel="stylesheet" href="shared/base.css?v=20261130k">
 <style>
   /* Built frame by frame from Mason's reference clip.
      Rest: a full-bleed picture with a light two-line title bottom-left, a small label + meta beside it, and an
@@ -30,16 +30,18 @@
   .sv > img.crop { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--o) 50%; transform: scale(var(--z)); transform-origin: var(--o) 50%; }
   .sv > .win { left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
 
-  /* ---------- Lockup: light two-line title, label + meta beside it, CTAs ---------- */
+  /* ---------- Lockup: title logo, meta row, lockup lines, CTAs (stacked) ---------- */
   .copy { position: absolute; z-index: 20; left: 120px; bottom: 150px; display: flex; flex-direction: column; align-items: flex-start; }
-  .row1 { display: flex; align-items: flex-end; gap: 56px; }
+  .copy > * + * { margin-top: 18px; }
+  .copy .lg img { display: block; max-width: 600px; max-height: 210px; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 30px rgba(0,0,0,.35)); }
+  .copy .lg + * { margin-top: 30px; }
   .ttl { font: 400 100px/1.02 var(--f-ui); letter-spacing: -.02em; color: #fff; white-space: nowrap; text-shadow: 0 4px 40px rgba(0,0,0,.3); }
   .ttl .ln { display: block; }
   .ch { display: inline-block; opacity: 0; }
   .sp { display: inline-block; width: .24em; }
   .side { padding-bottom: 16px; opacity: 0; }
   .lab { font: 400 21px/1.2 var(--f-ui); color: var(--ink-3); margin-bottom: 12px; white-space: nowrap; }
-  .copy .ctas { margin-top: 44px !important; opacity: 0; }
+  .copy .ctas { margin-top: 32px !important; opacity: 0; }
 
   /* TV-safe motion: the lockup dissolves in as one group, no letter tracking, blur or cascade */
   .ch, .side, .copy .ctas, .copy .xl { opacity: 1; }
@@ -52,6 +54,7 @@
   .pk__h { display: flex; flex-direction: column; margin-bottom: 22px; }
   .pk__k { font: 500 20px/1.2 var(--f-ui); color: var(--ink-3); opacity: 0; }
   .pk__t { font: 700 27px/1.25 var(--f-ui); color: #fff; letter-spacing: -.005em; white-space: nowrap; }
+  .pk__lg { display: block; max-height: 56px; max-width: 260px; margin-top: 8px; object-fit: contain; object-position: left center; }
   .pk__row { display: flex; gap: 17px; }
   .pk__th { position: relative; width: 163px; height: 133px; border-radius: var(--r-tile); overflow: hidden; background: var(--tile-bg); opacity: 0;
             box-shadow: 0 14px 36px rgba(0,0,0,.45); }
@@ -71,11 +74,11 @@
   <div id="pkHost"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130j"></script>
-<script src="shared/lockups-data.js?v=20261130j"></script>
-<script src="shared/art.js?v=20261130j"></script>
-<script src="shared/stage.js?v=20261130j"></script>
-<script src="shared/hero-focus.js?v=20261130j"></script>
+<script src="shared/data.js?v=20261130k"></script>
+<script src="shared/lockups-data.js?v=20261130k"></script>
+<script src="shared/art.js?v=20261130k"></script>
+<script src="shared/stage.js?v=20261130k"></script>
+<script src="shared/hero-focus.js?v=20261130k"></script>
 <script>
 const K = HeroKit.init({
   title: "C14 · Strip Wave",
@@ -202,9 +205,8 @@ function freeze(bd, d) {
 /* ---------- Lockup + peek ---------- */
 function copyHtml(d) {
   let j = 0;
-  const ttl = lines(d).map((l, n) => { const h = `<span class="ln" style="--l:${n}">${chars(l, j)}</span>`; j += l.length + 2; return h; }).join("");
-  return `<div class="copy"><div class="row1"><div class="ttl" aria-label="${d.logoAlt}">${ttl}</div>
-    <div class="side">${d.tagline ? `<div class="lab">${d.tagline}</div>` : ""}${K.ui.metaRow(d)}</div></div><div class="xl">${K.ui.extra(d, { tagline: false })}</div>${K.ui.ctas(d)}</div>`;
+  /* Stacked lockup: title logo (never text), meta row, lockup lines, CTAs */
+  return `<div class="copy"><div class="lg"><img src="${d.logo}" alt="${d.logoAlt}" draggable="false"></div>${K.ui.metaRow(d)}<div class="xl">${K.ui.extra(d)}</div>${K.ui.ctas(d)}</div>`;
 }
 function copyIn(d) {
   copyHost.querySelectorAll(".copy").forEach((c) => c.remove());
@@ -216,7 +218,7 @@ function copyOut() { const c = copyHost.querySelector(".copy:not(.out)"); if (c)
 
 function peekIn(i) {
   const a = D(i + 1);
-  pkHost.innerHTML = `<div class="pk" aria-hidden="true"><div class="pk__h"><span class="pk__k">Up next</span><span class="pk__t">${chars(lines(a).join(" "))}</span></div>
+  pkHost.innerHTML = `<div class="pk" aria-hidden="true"><div class="pk__h"><span class="pk__k">Up next</span><span class="pk__t"><img class="pk__lg" src="${a.logo}" alt="${a.logoAlt}"></span></div>
     <div class="pk__row">${[1, 2, 3].map((n) => { const d = D(i + n); return `<div class="pk__th" style="--n:${n - 1}"><img src="${still(d)}" alt="" style="object-position:${Math.round(fx(d) * 100)}% 50%">${d.type === "live" ? K.ui.badge(d, { tile: true }) : ""}</div>`; }).join("")}</div></div>`;
   const el = pkHost.firstElementChild; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
 }

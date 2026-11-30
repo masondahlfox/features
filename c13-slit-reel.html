@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>C13 · Slit Reel — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130j">
+<link rel="stylesheet" href="shared/base.css?v=20261130k">
 <style>
   /* A scrolling bookshelf of slits. The focused title is always open as a wide panel INSIDE the shelf,
-     with dimmed slits on both sides, so moving between titles is one step: the shelf re-lays out and dissolves in.
+     with dimmed slits on both sides, so moving between titles is one step: the slits smart-animate into their new places.
      It never leaves for full screen. The next title (right of the panel) shows in colour as the peek. */
   .stage { background: #0c0c0c; }
 
   .shelf { position: absolute; inset: 0; z-index: 2; }
   .sl { position: absolute; top: 170px; height: 640px; overflow: hidden; border-radius: var(--r-tile); background: #161616;
-        transition: opacity .6s var(--ease-std); }
-  /* TV-safe: the shelf re-lays out in one step and dissolves in, no animated widths */
-  .shelf.swap { animation: dissolve .6s var(--ease-std) both; }
+        transition: left .7s var(--ease-std), width .7s var(--ease-std), opacity .6s var(--ease-std); }
+  /* Smart-animate: on left/right every slit slides to its new place; the open panel narrows into a slit while the next slit widens into the panel. One ease, nothing else. */
   .sl.new { opacity: 0; }
   .sl > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) 50%;
-              filter: brightness(.55); }
-  .sl.open > img { filter: none; }
+              }
+  .sl::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; opacity: .45; transition: opacity .7s var(--ease-std); pointer-events: none; }
+  .sl.open::before { opacity: 0; }
   /* open panel: the title's video / key art fades in on top once it has opened */
   .sl .vid { position: absolute; inset: 0; opacity: 0; transition: opacity .7s var(--ease-std); }
   .sl .vid .art { position: absolute; inset: 0; }
@@ -53,15 +53,15 @@
   <div class="grain"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130j"></script>
-<script src="shared/lockups-data.js?v=20261130j"></script>
-<script src="shared/art.js?v=20261130j"></script>
-<script src="shared/stage.js?v=20261130j"></script>
-<script src="shared/hero-focus.js?v=20261130j"></script>
+<script src="shared/data.js?v=20261130k"></script>
+<script src="shared/lockups-data.js?v=20261130k"></script>
+<script src="shared/art.js?v=20261130k"></script>
+<script src="shared/stage.js?v=20261130k"></script>
+<script src="shared/hero-focus.js?v=20261130k"></script>
 <script>
 const K = HeroKit.init({
   title: "C13 · Slit Reel",
-  notes: "The bell is replaced by a › chevron: OK on it opens the next title and focus stays on it, so repeated OKs scroll quickly through the shelf. A scrolling bookshelf of full-colour slits, dimmed except the open one. The focused title is open as a wide panel inside the shelf, with slits on both sides; the next title's logo shows on the slit right of the panel as the peek. → past the last button is one step: the shelf re-lays out with the next title open and dissolves in (TV-safe, no animated widths). It never goes full screen and never auto-advances.",
+  notes: "The bell is replaced by a › chevron: OK on it opens the next title and focus stays on it, so repeated OKs scroll quickly through the shelf. A scrolling bookshelf of full-colour slits, dimmed except the open one. The focused title is open as a wide panel inside the shelf, with slits on both sides; the next title's logo shows on the slit right of the panel as the peek. → past the last button is one step: a simple smart-animate, every slit slides over and the next slit widens into the open panel while the old one narrows back into a slit. It never goes full screen and never auto-advances.",
   extraKeys: [["OK on ›", "Next title, focus stays on ›"], ["→ past ›", "Next title, focus on Watch"]],
 });
 
@@ -135,8 +135,7 @@ function setLabel(t) {
 let focus = null, viaChev = false;
 function show(i, prev, dir = 1) {
   if (prev !== undefined) v += dir;
-  layout(true);
-  shelf.classList.remove("swap"); void shelf.offsetWidth; if (prev !== undefined) shelf.classList.add("swap");
+  layout(prev === undefined);
   open(v);
   const old = copyHost.querySelector(".copy:not(.out)");
   if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 400); }
