@@ -26,6 +26,9 @@
     search: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>',
     person: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="9.5" r="3.6"/><path d="M5.2 19.2c1.4-2.6 3.9-4 6.8-4s5.4 1.4 6.8 4"/></svg>',
     bellPlus: '<svg viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v4.6L4.3 16a1 1 0 0 0 .9 1.5h13.6a1 1 0 0 0 .9-1.5L18 12.6V8a6 6 0 0 0-6-6zm-2.5 17a2.5 2.5 0 0 0 5 0z"/></svg>',
+    check: '<svg class="st" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>',
+    arrow: '<svg class="st" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    grid: '<svg class="st" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
   };
 
   const T0 = Date.now();
@@ -38,7 +41,7 @@
     /* Status badge: LIVE (red, dot) or a white NEW EPISODE style badge. tile:true = tile chip geometry */
     badge(item, { tile = false, label } = {}) {
       const t = tile ? " badge--tile" : "";
-      if (item.type === "live") return `<span class="badge badge--live${t}">${tile ? "" : '<span class="dot"></span>'}${label || (tile ? "Live" : item.status.badge)}</span>`;
+      if (item.type === "live") return `<span class="badge badge--live${t}">${label || (tile ? "Live" : item.status.badge)}</span>`;
       if (!item.status && !label) return "";
       const kind = (item.status && item.status.kind) || "new";
       return `<span class="badge badge--${kind}${t}">${label || item.status.badge}</span>`;
@@ -64,6 +67,19 @@
       if (!item.social) return "";
       const ico = item.social.live ? '<span class="ico ico--live"></span>' : `<span class="ico">${ICONS.info}</span>`;
       return `<div class="social">${ico}<span>${item.social.text}</span></div>`;
+    },
+    /* Lockup lines between the meta row and the CTAs, from the item's lockup state (shared/lockups-data.js):
+       S/E + episode · green tagline · insight · description · streams · progress. `i` = stagger index of the first line. */
+    extra(item, { i, tagline = true } = {}) {
+      const v = item.lockup || {}, out = [], e = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      if (v.se) out.push(`<div class="ep">${v.se} · ${e(v.ep)}</div>`);
+      if (tagline && item.tagline) out.push(`<div class="tagline">${e(item.tagline)}</div>`);
+      if (v.insight) out.push(`<div class="insight"><i>✦</i><span>${e(v.insight)}</span></div>`);
+      if (v.desc) out.push(`<div class="desc">${e(v.desc)}</div>`);
+      if (v.chips) out.push(`<div class="desc">${v.chips.join(" · ")}</div>`);
+      if (v.prog) out.push(`<div class="prog prog--${v.prog[0]}"><span class="prog__bar"><i style="--p:${v.prog[1]}%"></i></span>${v.prog[2]}</div>`);
+      if (i == null) return out.join("");
+      return out.map((h, n) => h.replace(/^<div class="/, `<div style="--i:${i + n}" class="`)).join("");
     },
     /* Primary white button + round secondaries */
     ctas(item, { unfocused = false, cls = "" } = {}) {
@@ -119,7 +135,7 @@
     // Minimal lockup (Mason): title art · light meta row with Live / black-white badge · one short line · CTAs.
     // No scores, progress bars, countdowns, sponsor or social lines.
     const parts = [ui.title(item), ui.metaRow(item)];
-    if (item.tagline && !opts.noTagline) parts.push(`<div class="tagline">${item.tagline}</div>`);
+    parts.push(ui.extra(item, { tagline: !opts.noTagline }));
     parts.push(ui.ctas(item, opts));
     const html = parts.map((p, i) => p.replace(/^<(\w+) class="/, `<$1 style="--i:${i}" class="`)).join("");
     return `<div class="meta-block ${opts.stagger === false ? "" : "stagger"} ${opts.cls || ""}" data-type="${item.type}">${html}</div>`;

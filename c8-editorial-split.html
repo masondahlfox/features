@@ -5,7 +5,7 @@
 <title>C8 · Editorial Split — Fox One Multi-Hero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="shared/base.css?v=20261130c">
+<link rel="stylesheet" href="shared/base.css?v=20261130e">
 <style>
   /* Editorial split: full-bleed cinematic art opens from the center, the lockup holds a strong left column,
      a huge condensed headline sits top-right with an inline trailer, and the next title peeks in from the right edge. */
@@ -90,9 +90,10 @@
   <div class="ptimer" id="ptimer"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130b"></script>
-<script src="shared/art.js?v=20261130b"></script>
-<script src="shared/stage.js?v=20261130b"></script>
+<script src="shared/data.js?v=20261130e"></script>
+<script src="shared/lockups-data.js?v=20261130e"></script>
+<script src="shared/art.js?v=20261130e"></script>
+<script src="shared/stage.js?v=20261130e"></script>
 <script>
 const K = HeroKit.init({
   title: "C8 · Editorial Split",
@@ -132,7 +133,7 @@ function bgMedia(it) {
 }
 function slideHTML(it) {
   const thumb = it.art.still || it.art.poster || it.art.src;
-  const lockParts = [K.ui.title(it), K.ui.metaRow(it), K.ui.ctas(it)]
+  const lockParts = [K.ui.title(it), K.ui.metaRow(it), K.ui.extra(it), K.ui.ctas(it)]
     .map((p, i) => p.replace(/^<(\w+) /, `<$1 style="--i:${i}" `));
   return `
     <div class="bg" style="--fx:${(it.focusX ?? .5) * 100}%">${bgMedia(it)}<div class="shade"></div></div>

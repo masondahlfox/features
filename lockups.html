@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261130c">
+<link rel="stylesheet" href="shared/base.css?v=20261130e">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -92,6 +92,7 @@
   <div id="states"></div>
 </div>
 
+<script src="shared/lockups-data.js?v=20261130e"></script>
 <script>
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, id });
 const EC = T("eagles-cowboys"), BM = T("best-medicine"), AC = T("accused"), FJ = T("fc-juarez"), FS = T("fox-soul");
@@ -108,89 +109,9 @@ const SVG = {
   grid: '<svg class="st" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
 };
 
-/* CTA shorthands: primary label + secondaries */
-const MY = { icon: "plus" }, IN = { icon: "info" }, ADDED = { icon: "check" },
-      RS = { icon: "restart" }, WL = { icon: "play" }, STREAMS = { icon: "grid" };
-const P = (label, icon = "play") => ({ label, icon });
-
-/* Text for each title */
-const G = { title: EC, net: "FOX", tag: "NFL Thanksgiving 2026", insight: "The Eagles can follow a 19-16 win with another at Dallas and make it into the playoffs" };
-const D = { title: FS, net: "FOX SOUL", date: "Mon, Nov 30", rating: "TV-PG", desc: "The day's culture, music and headlines with a rotating panel of hosts and guests, live every weeknight." };
-const N = { title: AC, net: "FOX", se: "S2 E4", ep: "Danny's Story", rating: "TV-14", desc: "A father's attempt to protect his son from a dangerous crowd spirals into a choice that puts him on trial." };
-const S = { title: BM, net: "FOX", rating: "TV-14", tag: "The science behind laughter", desc: "A blunt yet brilliant surgeon becomes the only doctor in a small seaside town that isn't sure it wants him." };
-const SP = { title: FJ, net: "FS1", rating: "TV-PG", desc: "Inside a season with FC Juárez, from the training ground to a sold-out Estadio Olímpico Benito Juárez." };
-const M = { title: FS, net: "FOX NATION", rating: "TV-14", desc: "A stand-up special that goes beyond the main stage, with sets recorded across a single night in Atlanta." };
-
-/* Lockup data: badge [kind, text], meta [...], plus optional tag / insight / se+ep / desc / prog / chips / ctas */
-const L = {
-  game: {
-    "Upcoming":           { ...G, badge: ["dark", "Upcoming"], meta: ["Kickoff in 2h 14m"], ctas: [P("Watch Preview"), MY, IN] },
-    "Live":               { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], ctas: [P("Watch Live"), MY, IN] },
-    "Restart":            { ...G, badge: ["live", "Live"], meta: [], insight: null, prog: ["live", 62, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
-    "Other streams":      { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, chips: ["Main feed", "Alt cast", "Sideline cam"], ctas: [P("Watch Live"), STREAMS, RS] },
-    "Just ended":         { ...G, badge: ["dark", "Just Ended"], meta: ["Final"], insight: "Defense ruled the first half. The second half is worth the full replay.", ctas: [P("Watch Replay"), MY, IN] },
-    "Replay":             { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, desc: "Week 13 · AT&T Stadium", ctas: [P("Watch Replay"), MY, IN] },
-    "Continue watching":  { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, prog: ["left", 40, "1h 40m left"], ctas: [P("Resume"), RS, IN] },
-    "Live, signed out":   { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, desc: "Week 13 · AT&T Stadium", ctas: [P("Watch Live Free for 3 Days"), IN] },
-  },
-  daily: {
-    "Upcoming":           { ...D, badge: ["dark", "Upcoming"], meta: ["Tonight · 7:00P PT", D.rating], ctas: [P("Watch Preview"), MY, IN] },
-    "Live":               { ...D, badge: ["live", "Live"], meta: ["Weeknights 10P ET", D.rating], ctas: [P("Watch Live"), MY, IN] },
-    "Restart":            { ...D, badge: ["live", "Live"], meta: [D.date, D.rating], desc: null, prog: ["live", 35, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
-    "Just ended":         { ...D, badge: ["dark", "Just Ended"], meta: ["Ended 9 min ago", D.rating], ctas: [P("From Start", "restart"), MY, IN] },
-    "Replay":             { ...D, badge: ["dark", "Replay"], meta: ["Sun, Nov 29", "Full episode", D.rating], ctas: [P("Watch Replay"), MY, IN] },
-    "VOD, latest":        { ...D, badge: ["light", "New Episode"], meta: [D.date, D.rating], ctas: [P("Watch Now"), MY, IN] },
-    "Continue watching":  { ...D, meta: [D.date, D.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
-  },
-  nondaily: {
-    "Upcoming":           { ...N, badge: ["dark", "Upcoming"], meta: ["Tue · 8:00P ET", N.rating], ctas: [P("Watch Preview"), MY, IN] },
-    "Live":               { ...N, badge: ["live", "Live"], meta: ["New Episode", N.rating], ctas: [P("Watch Live"), MY, IN] },
-    "Restart":            { ...N, badge: ["live", "Live"], meta: [N.rating], desc: null, prog: ["live", 30, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
-    "VOD, new episode":   { ...N, badge: ["light", "New Episode"], meta: [N.rating], ctas: [P("Watch Now"), MY, IN] },
-    "Continue watching":  { ...N, meta: [N.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
-  },
-  series: {
-    "Upcoming, new season": { ...S, badge: ["dark", "Upcoming"], meta: ["Season 2 · Tue 8:00P ET", S.rating], ctas: [P("Watch Preview"), MY, IN] },
-    "New to series":      { ...S, meta: [S.rating], tag: null, se: "S1 E1", ep: "Docked", ctas: [P("Watch S1 E1"), MY, IN] },
-    "VOD, watch latest":  { ...S, badge: ["light", "New Episode"], meta: [S.rating], ctas: [P("Watch Latest"), MY, IN] },
-    "Continue watching":  { ...S, meta: [S.rating], tag: null, desc: null, se: "S1 E2", ep: "Bedside Manner", prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
-  },
-  special: {
-    "Upcoming, premiere": { ...SP, badge: ["dark", "Upcoming"], meta: ["Premieres Sat · 9:00P ET", SP.rating], ctas: [P("Watch Preview"), MY, IN] },
-    "VOD":                { ...SP, badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
-    "Continue watching":  { ...SP, meta: [SP.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
-  },
-  movie: {
-    "VOD":                { ...M, meta: [M.rating], ctas: [P("Watch Now"), MY, IN] },
-    "Continue watching":  { ...M, meta: [M.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
-  },
-  recording: {
-    "Episode":            { ...N, badge: ["rec", "Rec"], meta: ["Recorded", N.rating], ctas: [P("Play Recording"), ADDED, IN] },
-    "Daily episode":      { ...D, badge: ["rec", "Rec"], meta: [D.date, "Recorded", D.rating], ctas: [P("Play Recording"), ADDED, IN] },
-    "Game":               { ...G, badge: ["rec", "Rec"], meta: ["Recorded Sun, Nov 29"], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
-  },
-  override: {
-    "Featured hub":       { title: EC, net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
-    "Breaking news":      { title: null, text: "Breaking News", net: "FOX NEWS", badge: ["dark", "Breaking News"], meta: ["Live coverage"], desc: "Live coverage as the story develops.", ctas: [P("Watch Live")] },
-  },
-  any: {
-    "Upsell, not entitled":   { ...N, badge: ["premiere", "Upgrade"], meta: [N.rating], ctas: [P("Upgrade to Watch"), IN] },
-    "Signed out, not live":   { ...N, badge: ["outline", "Included with FOX One"], meta: [N.rating], ctas: [P("Watch 3 Days Free"), IN] },
-    "Fallback, no title art": { ...SP, title: null, text: "FC Juárez: Bravos", badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
-  },
-};
-
-const TYPES = [
-  ["game", "Game", "Live"],
-  ["daily", "Daily Episode", "VOD, latest"],
-  ["nondaily", "Non-Daily Episode", "VOD, new episode"],
-  ["series", "Series", "Upcoming, new season"],
-  ["special", "Special", "VOD"],
-  ["movie", "Movie", "VOD"],
-  ["recording", "Recording", "Episode"],
-  ["override", "Override", "Featured hub"],
-  ["any", "Any type", null],
-];
+const { states: L, types: TYPES } = window.HERO_LOCKUPS;
+const TT = { "eagles-cowboys": EC, "best-medicine": BM, "accused": AC, "fc-juarez": FJ, "fox-soul": FS };
+Object.values(L).forEach(g => Object.values(g).forEach(v => { if (typeof v.title === "string") v.title = TT[v.title]; }));
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const btn = (c, i) => i === 0

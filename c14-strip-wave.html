@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>C14 · Strip Wave — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130c">
+<link rel="stylesheet" href="shared/base.css?v=20261130e">
 <style>
   /* Built frame by frame from Mason's reference clip.
      Rest: a full-bleed picture with a light two-line title bottom-left, a small label + meta beside it, and an
@@ -69,6 +69,10 @@
   @keyframes thIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
   .pk.out { transition: opacity .35s var(--ease-std); opacity: 0; }
   .pk.out .ch, .pk.out .pk__k, .pk.out .pk__th { opacity: 1; animation: none; }
+  .copy .xl > * { margin-top: 16px; }
+  .copy .xl { opacity: 0; }
+  .copy.is-in .xl { animation: fadeIn .9s .6s var(--ease-std) both; }
+  .copy.out .xl { opacity: 1; animation: none; }
 </style>
 </head>
 <body>
@@ -79,10 +83,11 @@
   <div id="pkHost"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130b"></script>
-<script src="shared/art.js?v=20261130b"></script>
-<script src="shared/stage.js?v=20261130b"></script>
-<script src="shared/hero-focus.js?v=20261130b"></script>
+<script src="shared/data.js?v=20261130e"></script>
+<script src="shared/lockups-data.js?v=20261130e"></script>
+<script src="shared/art.js?v=20261130e"></script>
+<script src="shared/stage.js?v=20261130e"></script>
+<script src="shared/hero-focus.js?v=20261130e"></script>
 <script>
 const K = HeroKit.init({
   title: "C14 · Strip Wave",
@@ -213,7 +218,7 @@ function copyHtml(d) {
   let j = 0;
   const ttl = lines(d).map((l, n) => { const h = `<span class="ln" style="--l:${n}">${chars(l, j)}</span>`; j += l.length + 2; return h; }).join("");
   return `<div class="copy"><div class="row1"><div class="ttl" aria-label="${d.logoAlt}">${ttl}</div>
-    <div class="side">${d.tagline ? `<div class="lab">${d.tagline}</div>` : ""}${K.ui.metaRow(d)}</div></div>${K.ui.ctas(d)}</div>`;
+    <div class="side">${d.tagline ? `<div class="lab">${d.tagline}</div>` : ""}${K.ui.metaRow(d)}</div></div><div class="xl">${K.ui.extra(d, { tagline: false })}</div>${K.ui.ctas(d)}</div>`;
 }
 function copyIn(d) {
   copyHost.querySelectorAll(".copy").forEach((c) => c.remove());

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>C13 · Slit Reel — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130c">
+<link rel="stylesheet" href="shared/base.css?v=20261130e">
 <style>
   /* A scrolling bookshelf of slits. The focused title is always open as a wide panel INSIDE the shelf,
      with dimmed slits on both sides, so moving between titles is one short accordion step: the open panel
@@ -52,10 +52,11 @@
   <div class="grain"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130b"></script>
-<script src="shared/art.js?v=20261130b"></script>
-<script src="shared/stage.js?v=20261130b"></script>
-<script src="shared/hero-focus.js?v=20261130b"></script>
+<script src="shared/data.js?v=20261130e"></script>
+<script src="shared/lockups-data.js?v=20261130e"></script>
+<script src="shared/art.js?v=20261130e"></script>
+<script src="shared/stage.js?v=20261130e"></script>
+<script src="shared/hero-focus.js?v=20261130e"></script>
 <script>
 const K = HeroKit.init({
   title: "C13 · Slit Reel",
@@ -138,7 +139,7 @@ function show(i, prev, dir = 1) {
   const old = copyHost.querySelector(".copy:not(.out)");
   if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 400); }
   const d = D(v);
-  copyHost.insertAdjacentHTML("beforeend", `<div class="copy">${K.ui.title(d)}${K.ui.metaRow(d)}${d.tagline ? `<div class="tagline">${d.tagline}</div>` : ""}</div>`);
+  copyHost.insertAdjacentHTML("beforeend", `<div class="copy">${K.ui.title(d)}${K.ui.metaRow(d)}${K.ui.extra(d)}</div>`);
   setLabel(d.ctas[0].label);
   const c = copyHost.lastElementChild; requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add("is-in")));
   if (focus && !viaChev) focus.refresh();   // → past the chevron lands on Watch; OK on the chevron keeps focus on it

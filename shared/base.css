@@ -22,7 +22,7 @@
   --pill: rgba(255, 255, 255, 0.28);   /* template nav Home pill */
   --ring: rgba(255, 255, 255, 0.32);   /* template round button ring */
   --tile-bg: #15161a;
-  --tagline: var(--ink-2);     /* subtitle line (NLCS GAME 3) */
+  --tagline: #4be34b;          /* green tagline (Mason's lockups) */
   --btn-2: rgba(255, 255, 255, 0.16);
 
   /* type */
@@ -188,17 +188,17 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 .sponsor { display: flex; align-items: baseline; gap: 10px; font: 500 19px/1 var(--f-ui); color: var(--ink-3); }
 .sponsor b { font-size: 21px; font-weight: 700; color: var(--ink-2); }
 
-/* Badges: one geometry everywhere (26h, r4, 17px caps) */
+/* Badges: one geometry everywhere (32h, r6, 19px bold, sentence case). Live = red, Upgrade = gold, everything else black. */
 .badge {
-  display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 8px; border-radius: var(--r-badge);
-  font: 700 var(--t-badge)/1 var(--f-ui); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px;
+  font: 700 19px/1 var(--f-ui); letter-spacing: 0; text-transform: none; white-space: nowrap;
   background: var(--chip); color: #fff;
 }
 .badge--live { background: var(--live); }
 .badge--live .dot, .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 2.8s ease-in-out infinite; }
 .badge--new { background: #000; color: #fff; }   /* every non-Live badge: black, no stroke, Live geometry */
 .badge--premiere { background: linear-gradient(90deg, #c9a24b, #f3d98b); color: #1b1400; }
-.badge--spec { background: var(--chip); }
+.badge--spec { background: #000; }
 .badge--outline { background: #000; }
 /* Tile badge: template "Live" chip on tiles (30h, r6, 18px sentence case) */
 .badge--tile { height: 30px; padding: 0 10px; border-radius: var(--r-chip); font: 600 18px/1 var(--f-ui); letter-spacing: 0; text-transform: none; }
@@ -217,7 +217,16 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 .meta { display: flex; align-items: center; gap: 30px; font: 500 var(--t-meta)/1 var(--f-ui); letter-spacing: .01em; text-transform: uppercase; color: #fff; white-space: nowrap; }
 .meta .net { font-weight: 900; font-size: 23px; letter-spacing: -.04em; font-style: normal; }
 .meta .badge { margin: 0; }
-.tagline { font: 600 var(--t-meta)/1.2 var(--f-ui); text-transform: uppercase; color: var(--tagline); letter-spacing: .01em; }
+.tagline { font: 700 var(--t-meta)/1.2 var(--f-ui); text-transform: uppercase; color: var(--tagline); letter-spacing: .01em; }
+/* Lockup lines (shared/lockups-data.js → HeroKit.ui.extra) */
+.ep { font: 600 var(--t-meta)/1.2 var(--f-ui); color: #fff; }
+.insight { display: flex; align-items: flex-start; gap: 14px; font: 400 var(--t-meta)/1.32 var(--f-ui); color: var(--ink-2); max-width: 620px; }
+.insight i { flex: none; width: 30px; height: 30px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px; color: #fff; background: radial-gradient(circle at 35% 30%, #8a8a92, #2a2a30); }
+.desc { font: 400 var(--t-meta)/1.36 var(--f-ui); color: var(--ink-2); max-width: 620px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prog { display: flex; align-items: center; gap: 16px; font: 500 20px/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; }
+.prog__bar { width: 280px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+.prog__bar i { display: block; height: 100%; width: var(--p); border-radius: 3px; background: #fff; }
+.prog--live .prog__bar i { background: var(--live-hot); }
 .social { display: flex; align-items: center; gap: 10px; font: 400 var(--t-body)/1.35 var(--f-ui); color: var(--ink-2); max-width: 620px; }
 .social .ico { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; }
 .social .ico svg { width: 22px; height: 22px; fill: currentColor; opacity: .9; }
