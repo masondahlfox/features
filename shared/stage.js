@@ -307,29 +307,6 @@
 
       const idx = OPTIONS.findIndex(([f]) => location.pathname.endsWith(f));
       const prevO = OPTIONS[(idx - 1 + OPTIONS.length) % OPTIONS.length], nextO = OPTIONS[(idx + 1) % OPTIONS.length];
-      document.body.insertAdjacentHTML("beforeend", `
-        <div class="hud" id="hud">
-          <div class="hud__head"><span class="hud__title">${title}</span>
-            <span class="hud__nav"><a href="${prevO[0]}">‹ prev</a><a href="index.html">all</a><a href="${nextO[0]}">next ›</a></span></div>
-          <div class="hud__notes">${notes}</div>
-          <div class="hud__status" id="hudStatus"></div>
-          <div class="hud__keys">
-            <kbd>← →</kbd><span>${opts.heroMode === "carousel" ? "Move through the hero row" : "Move across the hero buttons; past the last (or first) button pages the hero"}</span>
-            <kbd>↑ ↓</kbd><span>Up: page nav · Down: Live Lineup row below the hero</span>
-            <kbd>OK</kbd><span>Select (Enter)</span>
-            <kbd>Space</kbd><span>Pause / resume auto-rotate</span>
-            ${extraKeys.map(([k, d]) => `<kbd>${k}</kbd><span>${d}</span>`).join("")}
-            <kbd>N</kbd><span>Show / hide page nav</span>
-            <kbd>R</kbd><span>Show / hide next rail (context)</span>
-            <kbd>S</kbd><span>Safe zones</span>
-            <kbd>G</kbd><span>12-col grid</span>
-            <kbd>O</kbd><span>Overlay your home template (50%)</span>
-            <kbd>F</kbd><span>Fit to window / 1:1 pixels</span>
-            <kbd>H</kbd><span>Hide this panel</span>
-            <kbd>[ ]</kbd><span>Previous / next option</span>
-          </div>
-        </div>`);
-      this.hud = document.getElementById("hud");
       this._next = nextO[0]; this._prev = prevO[0];
 
       const fit = () => stage.style.setProperty("--s", Math.min(innerWidth / 1920, innerHeight / 1080));
@@ -348,7 +325,6 @@
         else if (k === "n" || k === "N") { this.flags.nav = !this.flags.nav; stage.classList.toggle("no-nav", !this.flags.nav); }
         else if (k === "r" || k === "R") { this.flags.rail = !this.flags.rail; stage.classList.toggle("no-rail", !this.flags.rail); }
         else if (k === "f" || k === "F") { this.flags.native = !this.flags.native; document.body.classList.toggle("native", this.flags.native); this.refreshHud(); }
-        else if (k === "h" || k === "H") this.hud.classList.toggle("is-hidden");
         else if (k === "]") location.href = this._next;
         else if (k === "[") location.href = this._prev;
         else return;

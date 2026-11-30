@@ -12,7 +12,7 @@ Open `index.html` in Chrome or Safari. Everything runs locally from `file://` wi
 | `01–07-*.html` | Archive: card-based transition variants inside the current home template card. |
 
 ## Controls (every prototype)
-`← →` slide · `Space` pause · `S` safe zones · `G` grid · `O` overlay home template · `N` nav · `R` next rail · `F` fit ↔ 1:1 · `H` hide panel · `[ ]` prev/next prototype.
+`← →` slide · `Space` pause · `S` safe zones · `G` grid · `O` overlay home template · `N` nav · `R` next rail · `F` fit ↔ 1:1 · `[ ]` prev/next prototype.
 Extras: C1 `M` marquee mode, `T` light theme · C2 `Enter` dive · C7 `Enter` launch, `P` particles · 06 `Enter` takeover.
 
 Shared design system: `shared/base.css` holds the FOX One tokens and components (nav, badges, meta row, buttons, tiles, Up-next peek) measured from the home template; `shared/stage.js` renders them (`HeroKit.ui`) and runs the D-pad focus model: ← → across the hero buttons (past the end pages the hero), ↑ to the nav, ↓ to the Live Lineup row.

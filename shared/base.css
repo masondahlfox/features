@@ -285,26 +285,6 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 .overlay--grid .cols { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; height: 100%; }
 .overlay--grid .cols div { background: rgba(255, 60, 90, .09); border-left: 1px solid rgba(255,60,90,.35); border-right: 1px solid rgba(255,60,90,.35); }
 
-/* ---------- HUD (outside the design; hidden in gallery thumbnails) ---------- */
-.hud {
-  position: fixed; right: 16px; bottom: 16px; z-index: 1000; width: 340px; padding: 14px 16px 12px;
-  font: 500 12.5px/1.45 Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; color: #e9e9ee;
-  background: rgba(18,18,22,.9); border: 1px solid rgba(255,255,255,.1); border-radius: 12px;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 40px rgba(0,0,0,.5);
-  transition: opacity .2s, transform .2s;
-}
-.hud.is-hidden { opacity: 0; transform: translateY(10px); pointer-events: none; }
-.hud a { color: #9fb7ff; text-decoration: none; }
-.hud__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-.hud__title { font-weight: 700; font-size: 14px; }
-.hud__nav { display: flex; gap: 10px; font-size: 12px; white-space: nowrap; }
-.hud__notes { color: #b9b9c4; margin: 4px 0 8px; }
-.hud__status { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-.hud__pill { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.1); font-weight: 600; }
-.hud__pill.is-on { background: #2d6bff; }
-.hud__keys { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; color: #b9b9c4; }
-.hud__keys kbd { font: 600 11px/1 ui-monospace, Menlo, monospace; color: #fff; background: rgba(255,255,255,.12); border-radius: 4px; padding: 3px 6px; text-align: center; }
-body.embedded .hud { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .stage *, .stage *::before, .stage *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
