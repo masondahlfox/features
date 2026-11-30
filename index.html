@@ -33,7 +33,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Multi-Hero — Display Concepts</h1><a class="cta" href="lockups.html?v=20261130e">Hero Lockups</a></div>
+  <div class="head"><h1>Multi-Hero — Display Concepts</h1><a class="cta" href="lockups.html?v=20261130f">Hero Lockups</a></div>
   <div class="grid" id="concepts"></div>
   <h2 class="sec">Lockups</h2>
   <div class="grid" id="lockups"></div>
@@ -63,11 +63,11 @@ const OPTS = [
 ];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261130e" alt="" loading="lazy"></div>
+    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261130f" alt="" loading="lazy"></div>
     <h2>${t}</h2>
   </a>`;
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
-document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261130e", "lockups", "Hero Lockups"]);
+document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261130f", "lockups", "Hero Lockups"]);
 document.getElementById("grid").innerHTML = OPTS.map(card).join("");
 </script>
 </body>

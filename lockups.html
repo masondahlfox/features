@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261130e">
+<link rel="stylesheet" href="shared/base.css?v=20261130f">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -53,10 +53,10 @@
   .insight i { flex: none; width: 30px; height: 30px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px; color: #fff; background: radial-gradient(circle at 35% 30%, #8a8a92, #2a2a30); }
   .desc { font: 400 22px/1.36 var(--f-ui); color: var(--ink-2); max-width: 600px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .ep { font: 600 22px/1.2 var(--f-ui); color: #fff; }
-  .prog { display: flex; align-items: center; gap: 16px; font: 500 20px/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; }
-  .prog__bar { width: 280px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
-  .prog__bar i { display: block; height: 100%; width: var(--p); border-radius: 3px; background: #fff; }
-  .prog--live .prog__bar i { background: var(--live-hot); }
+  .lk-prog { display: flex; align-items: center; gap: 16px; font: 500 20px/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; }
+  .lk-prog__bar { width: 280px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .lk-prog__bar i { display: block; height: 100%; width: var(--p); border-radius: 3px; background: #fff; }
+  .lk-prog--live .lk-prog__bar i { background: var(--live-hot); }
   .chips { display: flex; gap: 12px; }
   .chips span { height: 40px; padding: 0 16px; border-radius: 8px; display: inline-flex; align-items: center; font: 600 19px/1 var(--f-ui); background: rgba(255,255,255,.12); color: var(--ink-2); }
   .chips span:first-child { background: rgba(255,255,255,.28); color: #fff; }
@@ -92,7 +92,7 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261130e"></script>
+<script src="shared/lockups-data.js?v=20261130f"></script>
 <script>
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, id });
 const EC = T("eagles-cowboys"), BM = T("best-medicine"), AC = T("accused"), FJ = T("fc-juarez"), FS = T("fox-soul");
@@ -132,7 +132,7 @@ function lockup(d, { sponsor }) {
   if (d.insight) out.push(`<div class="insight"><i>✦</i><span>${esc(d.insight)}</span></div>`);
   if (d.desc) out.push(`<div class="desc">${esc(d.desc)}</div>`);
   if (d.chips) out.push(`<div class="desc">${d.chips.join(" · ")}</div>`);
-  if (d.prog) out.push(`<div class="prog prog--${d.prog[0]}"><span class="prog__bar"><i style="--p:${d.prog[1]}%"></i></span>${d.prog[2]}</div>`);
+  if (d.prog) out.push(`<div class="lk-prog lk-prog--${d.prog[0]}"><span class="lk-prog__bar"><i style="--p:${d.prog[1]}%"></i></span>${d.prog[2]}</div>`);
   out.push(`<div class="ctas">${d.ctas.map(btn).join("")}</div>`);
   return `<div class="lk">${out.join("")}</div>`;
 }

@@ -36,7 +36,7 @@
   const fmtClock = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
   /* ---------- FOX One components (match LR.template.home) ---------- */
-  const SPEC = /^(4K|HD|UHD|HDR|CC|TV-[\w]+|PG(-\d+)?|NR)$/i;
+  const SPEC = /^(4K|HD|UHD|HDR)$/i;   // ratings (TV-14 etc.) stay plain text, as in the lockups
   const ui = {
     /* Status badge: LIVE (red, dot) or a white NEW EPISODE style badge. tile:true = tile chip geometry */
     badge(item, { tile = false, label } = {}) {
@@ -77,7 +77,7 @@
       if (v.insight) out.push(`<div class="insight"><i>✦</i><span>${e(v.insight)}</span></div>`);
       if (v.desc) out.push(`<div class="desc">${e(v.desc)}</div>`);
       if (v.chips) out.push(`<div class="desc">${v.chips.join(" · ")}</div>`);
-      if (v.prog) out.push(`<div class="prog prog--${v.prog[0]}"><span class="prog__bar"><i style="--p:${v.prog[1]}%"></i></span>${v.prog[2]}</div>`);
+      if (v.prog) out.push(`<div class="lk-prog lk-prog--${v.prog[0]}"><span class="lk-prog__bar"><i style="--p:${v.prog[1]}%"></i></span>${v.prog[2]}</div>`);
       if (i == null) return out.join("");
       return out.map((h, n) => h.replace(/^<div class="/, `<div style="--i:${i + n}" class="`)).join("");
     },
