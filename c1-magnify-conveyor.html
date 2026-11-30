@@ -9,8 +9,8 @@
   .stage.light { --bgc: #eeebe8; --fg: #121212; --fg2: rgba(0,0,0,.55); }
   .stage.light .page-nav { filter: invert(1) hue-rotate(180deg); }
 
-  /* Poster: authored at max size (420×560) and scaled from its bottom-left corner — transform only, no layout per frame */
-  .pc { position: absolute; left: 0; top: 0; width: 420px; height: 560px; transform-origin: 0 0; border-radius: var(--r-tile); overflow: hidden; background: #111; }
+  /* 16:9 tile: authored at max size (720×405) and scaled from its bottom-left corner — transform only, no layout per frame */
+  .pc { position: absolute; left: 0; top: 0; width: 720px; height: 405px; transform-origin: 0 0; border-radius: var(--r-tile); overflow: hidden; background: #111; }
   .pc .art { inset: 0; }
   .pc .veil { position: absolute; inset: 0; background: var(--bgc); pointer-events: none; }
   .pc .badge { position: absolute; z-index: 2; left: 20px; top: 20px; transform-origin: 0 0; }
@@ -51,7 +51,7 @@
 <script>
 const K = HeroKit.init({
   title: "C1 · Magnify Conveyor",
-  notes: "From your reference: portrait posters ride one baseline; size follows a bell curve around center (dock magnification), so motion is continuous rather than slide-to-slide. The peak sits right of center so the top-left stays a clean lockup for whichever title is at the peak. Uses the vertical asset.",
+  notes: "From your reference: 16:9 video tiles ride one baseline; size follows a bell curve around center (dock magnification), so motion is continuous rather than slide-to-slide. The peak sits right of center so the top-left stays a clean lockup for whichever title is at the peak.",
   extraKeys: [["M", "Mode: step-and-glide ↔ constant marquee"], ["T", "Theme: dark ↔ light editorial"]],
   rail: false,
 });
@@ -59,7 +59,7 @@ const stage = K.stage, belt = document.getElementById("belt"), field = document.
 // SLOTS must be a multiple of N so the poster at the peak is always the title shown in the lockup
 const N = K.data.length, SLOTS = N * 2, HALF = SLOTS / 2;
 // Bell-curve sizing (px). Center-to-center spacing is the integral of width, so neighbours never overlap.
-const W_MAX = 420, W_MIN = 130, GAP = 18, A = 1.45, BASE = 1016, CX = 1280;
+const W_MAX = 720, W_MIN = 210, GAP = 20, A = 1.3, BASE = 1016, CX = 1230;
 const erf = (x) => { const t = 1 / (1 + .3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
 const width = (u) => W_MIN + (W_MAX - W_MIN) * Math.exp(-((u / A) ** 2));
 const center = (u) => CX + (W_MIN + GAP) * u + (W_MAX - W_MIN) * A * Math.sqrt(Math.PI) / 2 * erf(u / A);
@@ -93,7 +93,7 @@ function frame(now) {
   let featW = 0;
   cards.forEach((c, j) => {
     const u = ((((j - s + HALF) % SLOTS) + SLOTS) % SLOTS) - HALF;
-    const w = width(u), h = w * 4 / 3, x = center(u) - w / 2, k = w / W_MAX;
+    const w = width(u), h = w * 9 / 16, x = center(u) - w / 2, k = w / W_MAX;
     c.el.style.transform = `translate(${x.toFixed(1)}px, ${(BASE - h).toFixed(1)}px) scale(${k.toFixed(4)})`;
     c.el.style.zIndex = 100 - Math.round(Math.abs(u) * 10);
     c.veil.style.opacity = Math.min(.82, Math.max(0, (Math.abs(u) - .6) * .26)).toFixed(3);
