@@ -99,7 +99,7 @@ const stillOf = (d) => d.art.still || d.art.poster || d.art.src;
 const layers = K.data.map((d) => { const el = document.createElement("div"); el.className = "art"; el.innerHTML = K.art(d); bd.append(el); return el; });
 
 /* ---------- Tile row: virtual indices so the loop never ends ---------- */
-const X0 = 120, BIG = 380, SM = 280, GAP = 28, S = SM / BIG;
+const X0 = 120, BIG = 380, SM = 228, GAP = 28, S = SM / BIG;
 const xFor = (k) => (k === 0 ? X0 : k > 0 ? X0 + BIG + GAP + (k - 1) * (SM + GAP) : X0 + k * (SM + GAP));
 const tf = (k) => `translate(${xFor(k)}px, 0) scale(${k === 0 ? 1 : S})`;
 const tiles = new Map();
