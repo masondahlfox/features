@@ -174,6 +174,7 @@
         if (manual) { const t = performance.now(); if (t - lastManual < minGap) return false; lastManual = t; }
         const prev = i; i = ((n % count) + count) % count; elapsed = 0;
         if (prev !== i || manual) onChange && onChange(i, prev, dir || 1);
+        kit.setBackdrop(i);
         kit.focus && kit.focus.refresh();
         updatePeeks(i);
         kit.refreshHud(); return true;
@@ -300,6 +301,8 @@
     get zone() { return this.focus ? this.focus.zone : "hero"; },
     onKey(fn) { this.keyHandlers.push(fn); },
 
+    setBackdrop(i) { (this._bgx || []).forEach((im, n) => im.classList.toggle("on", n === i)); },
+
     init(opts) {
       const { title, notes = "", extraKeys = [], nav = true, rail = true } = opts;
       const stage = (this.stage = document.getElementById("stage"));
@@ -309,7 +312,12 @@
 
       const D = window.HERO_DATA || [];
       const railItems = [...D, ...D].slice(0, 7);
-      stage.insertAdjacentHTML("afterbegin", ui.nav() +
+      /* Immersive backdrop on every concept: the current title's key art, pre-blurred (no live filter), full-bleed and darkened.
+         Sits behind everything (nav, hero, rail) and crossfades on title change. Never a plain black page. */
+      stage.insertAdjacentHTML("afterbegin", `<div class="bgx" aria-hidden="true">${D.map((d) => `<img src="assets/titles/${d.id}/bg-blur.jpg" alt="" draggable="false">`).join("")}</div>`);
+      this._bgx = [...stage.querySelectorAll(".bgx img")];
+      this.setBackdrop(0);
+      stage.querySelector(".bgx").insertAdjacentHTML("afterend", ui.nav() +
         `<div class="page-rail"><div class="row-head row-head--live rail-head">Live Lineup</div>
           <div class="rail-tiles">${railItems.map((it, i) => ui.tile(it, { prog: [45, 70, 30, 55, 20, 60, 35][i] })).join("")}</div></div>`);
       stage.insertAdjacentHTML("beforeend", `

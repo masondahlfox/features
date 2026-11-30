@@ -3,16 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>C1 · Magnify Conveyor — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130k">
+<link rel="stylesheet" href="shared/base.css?v=20261130l">
 <style>
   .stage { --bgc: #070708; --fg: #fff; --fg2: rgba(255,255,255,.62); background: var(--bgc); transition: background .6s; }
   .stage.light { --bgc: #eeebe8; --fg: #121212; --fg2: rgba(0,0,0,.55); }
-  /* Immersive backdrop: the selected title's key art, pre-blurred (no live filter), full-bleed and darkened. Crossfades on change. */
-  .bgx { position: absolute; inset: 0; overflow: hidden; }
-  .bgx img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease-std); }
-  .bgx img.on { opacity: .9; }
-  .bgx::after { content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(7,7,8,.88) 0%, rgba(7,7,8,.55) 45%, rgba(7,7,8,.35) 100%), linear-gradient(0deg, rgba(7,7,8,.7) 0%, rgba(7,7,8,0) 40%), linear-gradient(180deg, rgba(7,7,8,.6) 0%, rgba(7,7,8,0) 22%); }
   .stage.light .bgx { display: none; }
   .stage.light .page-nav { filter: invert(1) hue-rotate(180deg); }
 
@@ -46,16 +40,15 @@
 </head>
 <body>
 <div class="viewport"><div class="stage" id="stage">
-  <div class="bgx" id="bgx"></div>
   <div class="field" id="field"></div>
   <div id="belt"></div>
   <div class="prog" id="prog"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130k"></script>
-<script src="shared/lockups-data.js?v=20261130k"></script>
-<script src="shared/art.js?v=20261130k"></script>
-<script src="shared/stage.js?v=20261130k"></script>
+<script src="shared/data.js?v=20261130l"></script>
+<script src="shared/lockups-data.js?v=20261130l"></script>
+<script src="shared/art.js?v=20261130l"></script>
+<script src="shared/stage.js?v=20261130l"></script>
 <script>
 const K = HeroKit.init({
   title: "C1 · Magnify Conveyor",
@@ -84,15 +77,12 @@ for (let j = 0; j < SLOTS; j++) {
   cards.push({ el, veil: el.querySelector(".veil"), video: el.querySelector("video"), item });
 }
 
-const bgx = document.getElementById("bgx");
-const bgs = K.data.map((d) => { const im = document.createElement("img"); im.src = `assets/titles/${d.id}/bg-blur.jpg`; im.alt = ""; bgx.append(im); return im; });
 let T = 0, feat = -1;
 const prog = document.getElementById("prog"), progI = prog.querySelector("i");
 const lastU = new Array(SLOTS).fill(null);
 
 function setFeatured(i) {
   if (i === feat) return; feat = i;
-  bgs.forEach((im, n) => im.classList.toggle("on", n === i));
   const old = field.querySelector(".fwrap:not(.out)");
   if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 400); }
   field.insertAdjacentHTML("beforeend", `<div class="fwrap">${K.metaBlock(K.data[i], { noSocial: true })}</div>`);

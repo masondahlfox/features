@@ -297,3 +297,10 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 @media (prefers-reduced-motion: reduce) {
   .stage *, .stage *::before, .stage *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- Immersive backdrop (every concept): blurred, darkened key art of the current title. Pre-blurred jpgs, opacity crossfade only. ---------- */
+.bgx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #070708; }
+.bgx img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease-std); }
+.bgx img.on { opacity: .9; }
+.bgx::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(7,7,8,.82) 0%, rgba(7,7,8,.5) 45%, rgba(7,7,8,.32) 100%), linear-gradient(0deg, rgba(7,7,8,.65) 0%, rgba(7,7,8,0) 40%), linear-gradient(180deg, rgba(7,7,8,.55) 0%, rgba(7,7,8,0) 22%); }
