@@ -59,11 +59,11 @@ const OPTS = [
   ["04-diagonal-wipe.html", "04", "Diagonal Wipe"],
   ["05-parallax-depth.html", "05", "Parallax Depth"],
   ["06-live-takeover.html", "06", "Live Takeover"],
-  ["07-content-tabs.html", "07", "Content-Type Tabs"],
+  ["07-content-tabs.html?v=20261130h", "07", "Content-Type Tabs"],
 ];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261130g" alt="" loading="lazy"></div>
+    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261130h" alt="" loading="lazy"></div>
     <h2>${t}</h2>
   </a>`;
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
