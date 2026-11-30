@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C13 · Slit Reel — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130m">
+<link rel="stylesheet" href="shared/base.css?v=20261130n">
 <style>
   /* A scrolling bookshelf of slits. The focused title is always open as a wide panel INSIDE the shelf,
      with dimmed slits on both sides, so moving between titles is one step: the slits smart-animate into their new places.
@@ -37,14 +37,14 @@
   .sl.next .badge { opacity: 1; }
 
   /* Lockup sits inside the open panel */
-  .copy { position: absolute; z-index: 20; left: 508px; bottom: 400px; width: 900px; display: flex; flex-direction: column; align-items: flex-start;
+  .copy { position: absolute; z-index: 20; left: 184px; bottom: 400px; width: 900px; display: flex; flex-direction: column; align-items: flex-start;
           opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease-std), transform .7s var(--ease-out); }
   .copy.is-in { opacity: 1; transform: none; transition-delay: .35s; }
   .copy.out { opacity: 0; transform: none; transition: opacity .35s var(--ease-std); transition-delay: 0s; }
   .copy > * + * { margin-top: 16px; }
   .copy .logo img { max-width: 480px; max-height: 140px; }
   /* The button row stays put while titles change under it, so the chevron can be pressed again and again */
-  .row { position: absolute; z-index: 21; left: 508px; bottom: 314px; display: flex; }
+  .row { position: absolute; z-index: 21; left: 184px; bottom: 314px; display: flex; }
   .row .btn--primary span { transition: opacity .35s var(--ease-std); }
 </style>
 </head>
@@ -56,11 +56,11 @@
   <div class="grain"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130m"></script>
-<script src="shared/lockups-data.js?v=20261130m"></script>
-<script src="shared/art.js?v=20261130m"></script>
-<script src="shared/stage.js?v=20261130m"></script>
-<script src="shared/hero-focus.js?v=20261130m"></script>
+<script src="shared/data.js?v=20261130n"></script>
+<script src="shared/lockups-data.js?v=20261130n"></script>
+<script src="shared/art.js?v=20261130n"></script>
+<script src="shared/stage.js?v=20261130n"></script>
+<script src="shared/hero-focus.js?v=20261130n"></script>
 <script>
 const K = HeroKit.init({
   title: "C13 · Slit Reel",
@@ -74,10 +74,13 @@ const D = (v) => K.data[((v % N) + N) % N];
 const still = (d) => d.art.kind === "video" ? (d.art.still || d.art.poster) : d.art.src;
 
 /* Shelf geometry (stage px): dimmed slits 96 wide, the open panel 1100, the next (peek) slit 150 */
-const SW = 96, NW = 150, G = 12, PW = 1100, PX = 444, K_MIN = -5, K_MAX = 6;
+/* The open panel is left-aligned to the page margin (with the FOX One logo). Slits run to the right only;
+   once the user has moved right, one slit for the previous title peeks in the left margin. */
+const SW = 96, NW = 150, G = 12, PW = 1100, PX = 120, K_MIN = -3, K_MAX = 7;
+let moved = false;
 function geo(k) {                       // k = slot relative to the open title
   if (k === 0) return [PX, PW];
-  if (k < 0) return [PX + k * (SW + G), SW];
+  if (k < 0) return [PX + k * (SW + G), SW];          // k = -1 sits in the left margin (x 12), the rest off screen
   if (k === 1) return [PX + PW + G, NW];
   return [PX + PW + G + NW + G + (k - 2) * (SW + G), SW];
 }
@@ -100,6 +103,7 @@ function layout(instant) {
     const [x, w] = geo(k);
     el.style.left = x + "px"; el.style.width = w + "px";
     el.classList.remove("new");
+    el.style.opacity = k < -1 || (k === -1 && !moved) ? 0 : "";
     el.classList.toggle("next", k === 1);
     if (instant) { void el.offsetWidth; el.style.transition = ""; }
   }
@@ -137,7 +141,7 @@ function setLabel(t) {
 
 let focus = null, viaChev = false;
 function show(i, prev, dir = 1) {
-  if (prev !== undefined) v += dir;
+  if (prev !== undefined) { v += dir; moved = true; }
   layout(prev === undefined);
   open(v);
   const old = copyHost.querySelector(".copy:not(.out)");
