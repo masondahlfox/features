@@ -19,7 +19,6 @@
     T("memory-of-a-killer", { focusX: 0.45, accent: "#c99a5b", typeLabel: "Drama Series", logoAlt: "Memory of a Killer" }),
     T("accused", { focusX: 0.6, accent: "#c58b5a", typeLabel: "Drama Series", logoAlt: "Accused" }),
     T("name-that-tune", { focusX: 0.5, accent: "#cd3dea", typeLabel: "Game Show", logoAlt: "Celebrity Name That Tune" }),
-    T("fc-juarez", { focusX: 0.5, accent: "#7ed957", typeLabel: "Liga MX", logoAlt: "FC Juárez" }),
     T("running-wild", { focusX: 0.4, accent: "#79cf60", typeLabel: "Adventure", logoAlt: "Bear Grylls Is Running Wild" }),
   ];
 })();

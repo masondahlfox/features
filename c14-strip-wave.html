@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>C14 · Strip Wave — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130i">
+<link rel="stylesheet" href="shared/base.css?v=20261130j">
 <style>
   /* Built frame by frame from Mason's reference clip.
      Rest: a full-bleed picture with a light two-line title bottom-left, a small label + meta beside it, and an
@@ -71,11 +71,11 @@
   <div id="pkHost"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130i"></script>
-<script src="shared/lockups-data.js?v=20261130i"></script>
-<script src="shared/art.js?v=20261130i"></script>
-<script src="shared/stage.js?v=20261130i"></script>
-<script src="shared/hero-focus.js?v=20261130i"></script>
+<script src="shared/data.js?v=20261130j"></script>
+<script src="shared/lockups-data.js?v=20261130j"></script>
+<script src="shared/art.js?v=20261130j"></script>
+<script src="shared/stage.js?v=20261130j"></script>
+<script src="shared/hero-focus.js?v=20261130j"></script>
 <script>
 const K = HeroKit.init({
   title: "C14 · Strip Wave",
@@ -97,12 +97,11 @@ const FRAMES = {
   "eagles-cowboys": FR("eagles-cowboys", [[3, 12], [7, 30], [5, 86], [8, 50], [2, 62]]),
   "best-medicine":  FR("best-medicine", [[2, 66], [3, 26], [5, 56], [7, 46], [8, 52]]),
   "accused":        FR("accused", [[2, 62], [4, 40], [1, 14], [9, 64]]),
-  "fc-juarez":      FR("fc-juarez", [[5, 72], [8, 30], [10, 52], [1, 36]]),
 };
 const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* Typeset titles (Inter), as in the reference */
-const LINES = { "eagles-cowboys": ["Eagles vs", "Cowboys"], "best-medicine": ["Best", "Medicine"], "accused": ["Accused"], "fc-juarez": ["FC Juárez"], "running-wild": ["Running", "Wild"], "name-that-tune": ["Name That", "Tune"], "memory-of-a-killer": ["Memory of", "a Killer"] };
+const LINES = { "eagles-cowboys": ["Eagles vs", "Cowboys"], "best-medicine": ["Best", "Medicine"], "accused": ["Accused"], "running-wild": ["Running", "Wild"], "name-that-tune": ["Name That", "Tune"], "memory-of-a-killer": ["Memory of", "a Killer"] };
 const lines = (d) => LINES[d.id] || [d.logoAlt || d.id];
 const chars = (t, base = 0) => [...t].map((c, k) => c === " " ? `<span class="sp"></span>` : `<span class="ch" style="--j:${base + k}">${c}</span>`).join("");
 
