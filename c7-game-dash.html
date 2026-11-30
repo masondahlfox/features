@@ -32,7 +32,10 @@
   .tile .in { position: absolute; inset: 0; border-radius: var(--r-tile); overflow: hidden; background: #111; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
   .tile .in > img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.82) saturate(.9); transition: filter .3s; }
   .tile .in::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(0,0,0,.78), rgba(0,0,0,0) 55%); }
-  .tile .lg { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 22px; height: 96px; display: flex; align-items: flex-end; }
+  /* The logo sits outside the clipped art so the focused tile's logo can glide down into the title slot below the row. */
+  .tile .lg { position: absolute; z-index: 4; left: 22px; right: 22px; bottom: 22px; height: 96px; display: flex; align-items: flex-end; pointer-events: none;
+    transform-origin: 0 0; transition: transform .9s var(--ease-inout); }
+  .tile.f .lg { transform: translate(-22px, 158px) scale(1.25); }
   .tile .lg img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
   .tile .in > .badge { position: absolute; z-index: 2; left: 18px; top: 18px; }
   .tile .bar { position: absolute; z-index: 3; left: 0; bottom: 0; height: 6px; width: 0; background: var(--c); box-shadow: 0 0 14px var(--c); opacity: 0; }
@@ -51,11 +54,12 @@
 
   /* ---------- Info ---------- */
   .info { position: absolute; z-index: 30; left: 120px; right: 96px; top: 800px; transition: opacity .4s, transform .5s var(--ease-std); }
-  .ttl h1 { font: 800 84px/.95 var(--f-display); text-transform: uppercase; letter-spacing: -.035em; text-shadow: 0 4px 24px rgba(0,0,0,.5); }
+  /* Title slot: the focused tile's logo travels into this space, so no duplicate text title. */
+  .ttl { height: 120px; }
   .info .meta { margin-top: 18px; }
   .info .tagline { margin-top: 14px; }
   .info .swap { will-change: transform, opacity; }
-  .info .swap.enter > * { animation: up .8s var(--ease-out) both; }
+  .info .swap.enter > :not(.ttl) { animation: up .8s var(--ease-out) both; }
   .info .swap.enter .meta { animation-delay: .06s; } .info .swap.enter .tagline { animation-delay: .1s; }
   @keyframes up { from { opacity: 0; transform: translateY(12px); } }
   /* ---------- Launch ---------- */
@@ -117,7 +121,7 @@ function makeTile(vi) {
   el.style.setProperty("--c", d.type === "live" ? "#ff2a44" : d.accent);
   el.innerHTML = `<div class="halo"></div><div class="ring"></div><div class="in">${K.art(d, "all", { still: true })}
     ${K.ui.badge(d, { tile: true })}
-    <div class="lg"><img src="${d.logo}" alt=""></div><div class="bar"></div></div>`;
+    <div class="bar"></div></div><div class="lg"><img src="${d.logo}" alt=""></div>`;
   row.append(el); tiles.set(vi, el); return el;
 }
 function layout() {
@@ -134,7 +138,7 @@ function layout() {
 
 /* ---------- Info: title · meta row · one line ---------- */
 function showInfo(d) {
-  info.innerHTML = `<div class="swap enter"><div class="ttl"><h1>${name(d)}</h1></div>${K.ui.metaRow(d)}<div class="tagline">${d.tagline}</div></div>`;
+  info.innerHTML = `<div class="swap enter"><div class="ttl" role="heading" aria-level="1" aria-label="${name(d)}"></div>${K.ui.metaRow(d)}<div class="tagline">${d.tagline}</div></div>`;
 }
 
 function show(i, dir) {
