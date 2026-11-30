@@ -7,14 +7,13 @@ Open `index.html` in Chrome or Safari. Everything runs locally from `file://` wi
 |---|---|
 | `c1-magnify-conveyor.html` | Bell-curve "dock" conveyor on a shared baseline (from the Over-Stimulated reference). Uses the vertical asset. |
 | `c5-depth-queue.html` | Rotation as a 3D queue; the camera flies forward through it. |
-| `c6-fox-o-window.html` | Editorial poster: per-title color field, photo seen through the FOX-O silhouette (`Fox-o.svg`), title hung over the window edge. |
 | `c7-game-dash.html` | Game-console dashboard: full-bleed backdrop, tile row with a glowing focus ring (← → move along it, OK plays), minimal metadata and ambient particles under the FOX One nav. |
 | `c9-spine-shelf.html` | Shelf: the current title is an open panel, the rest stand beside it as angled spines; the next spine's edge fills as the timer. |
 | `01–07-*.html` | Archive: card-based transition variants inside the current home template card. |
 
 ## Controls (every prototype)
 `← →` slide · `Space` pause · `S` safe zones · `G` grid · `O` overlay home template · `N` nav · `R` next rail · `F` fit ↔ 1:1 · `H` hide panel · `[ ]` prev/next prototype.
-Extras: C1 `M` marquee mode, `T` light theme · C2 `Enter` dive · C6 `B` full-bleed · C7 `Enter` launch, `P` particles · 06 `Enter` takeover.
+Extras: C1 `M` marquee mode, `T` light theme · C2 `Enter` dive · C7 `Enter` launch, `P` particles · 06 `Enter` takeover.
 
 Shared design system: `shared/base.css` holds the FOX One tokens and components (nav, badges, meta row, buttons, tiles, Up-next peek) measured from the home template; `shared/stage.js` renders them (`HeroKit.ui`) and runs the D-pad focus model: ← → across the hero buttons (past the end pages the hero), ↑ to the nav, ↓ to the Live Lineup row.
 

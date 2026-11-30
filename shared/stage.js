@@ -3,7 +3,6 @@
   const OPTIONS = [
     ["c1-magnify-conveyor.html", "C1 · Magnify Conveyor"],
     ["c5-depth-queue.html", "C5 · Depth Queue"],
-    ["c6-fox-o-window.html", "C6 · FOX-O Window"],
     ["c7-game-dash.html", "C7 · Game Dash"],
     ["c8-editorial-split.html", "C8 · Editorial Split"],
     ["c9-spine-shelf.html", "C9 · Spine Shelf"],
