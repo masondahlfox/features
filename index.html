@@ -6,181 +6,61 @@
 <title>Fox One · Multi-Hero Motion Options</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
-  :root { --bg: #070708; --panel: #121214; --line: rgba(255,255,255,.09); --ink: #f4f4f6; --ink-2: #a9a9b3; --ink-3: #74747e; --live: #e0102f; --green: #00ff0d; }
+  :root { --bg: #070708; --panel: #121214; --line: rgba(255,255,255,.09); --ink: #f4f4f6; --ink-3: #74747e; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   a { color: inherit; text-decoration: none; }
   .wrap { max-width: 1480px; margin: 0 auto; padding: 56px 48px 80px; }
-  header { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: end; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
-  .kicker { font: 700 12px/1 inherit; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
   h1 { font: 800 40px/1.05 Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; }
-  .lede { margin-top: 14px; max-width: 760px; color: var(--ink-2); font-size: 16px; }
-  .specs { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 28px; font-size: 13px; color: var(--ink-2); }
-  .specs b { display: block; color: var(--ink); font-size: 18px; font-weight: 700; }
 
-  .rotation { display: flex; gap: 10px; flex-wrap: wrap; margin: 28px 0 8px; }
-  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
-  .chip b { color: var(--ink); font-weight: 600; }
-  .chip .d { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
-  .chip .d.live { background: var(--live); box-shadow: 0 0 0 3px rgba(224,16,47,.25); }
-  .chip .d.show { background: #fff; } .chip .d.special { background: #e2c27a; }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 28px; margin-top: 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 28px; margin-top: 36px; }
   .opt { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; }
   .opt:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.25); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
   .thumb { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
   .opt:hover .thumb img { transform: scale(1.03); }
-  .num { position: absolute; left: 14px; top: 12px; font: 800 13px/1 Inter, sans-serif; padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.65); backdrop-filter: blur(8px); }
-  .tag { position: absolute; right: 14px; top: 12px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; background: #fff; color: #000; }
-  .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
-  .body h2 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-  .body p { color: var(--ink-2); font-size: 14px; }
-  dl { display: grid; grid-template-columns: 92px 1fr; gap: 6px 12px; font-size: 13px; margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); }
-  dt { color: var(--ink-3); } dd { color: var(--ink); }
-  .cost { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 6px; }
-  .cost i { width: 14px; height: 6px; border-radius: 2px; background: rgba(255,255,255,.15); }
-  .cost.l1 i:nth-child(-n+1), .cost.l2 i:nth-child(-n+2), .cost.l3 i:nth-child(-n+3) { background: #fff; }
-  .flow { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 600; color: #9fb7ff; }
-
-  section.notes { margin-top: 48px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; }
-  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-  .card ul { list-style: none; display: grid; gap: 10px; color: var(--ink-2); font-size: 14px; }
-  .card li b { color: var(--ink); }
-  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13px; color: var(--ink-2); }
-  kbd { font: 600 12px/1 ui-monospace, Menlo, monospace; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); border-radius: 5px; padding: 4px 7px; text-align: center; }
-  h2.sec { margin-top: 40px; font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); }
-  h2.sec--muted { color: var(--ink-3); margin-top: 56px; }
-  .grid--small { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .opt h2 { padding: 18px 22px 20px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  h2.sec { margin-top: 56px; font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .grid--small { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
   .grid--small .opt { opacity: .78; } .grid--small .opt:hover { opacity: 1; }
-  .grid--small .body p, .grid--small dl { display: none; }
-  .opt .ref { font-size: 12px; color: #e2c27a; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-  @media (max-width: 980px) { header, section.notes { grid-template-columns: 1fr; } }
+  .grid--small .opt h2 { font-size: 16px; padding: 14px 18px 16px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div>
-      <div class="kicker">Fox One · Content Discovery · Home top unit</div>
-      <h1>Multi-Hero — Display Concepts</h1>
-      <p class="lede">New ways to present and move the top unit on fox.com and TV, with the card shape dropped. Each concept runs the same mixed rotation (live game, two series, one premiere) so they compare like-for-like. Card-based transition variants are archived below.</p>
-    </div>
-    <div class="specs">
-      <div><b>1920×1080</b>Stage (scales to fit)</div>
-      <div><b>5</b>Full-screen concepts</div>
-      <div><b>7</b>Card variants (archive)</div>
-    </div>
-  </header>
-
-  <div class="rotation">
-    <span class="chip"><span class="d live"></span><b>Eagles vs Cowboys</b> Live · video bg</span>
-    <span class="chip"><span class="d show"></span><b>Best Medicine</b> Comedy series · video bg</span>
-    <span class="chip"><span class="d show"></span><b>Accused</b> Drama series · sponsored</span>
-    <span class="chip"><span class="d show"></span><b>FC Juárez</b> Liga MX · match replay</span>
-    <span class="chip"><span class="d show"></span><b>FOX Soul</b> Streaming channel · key art</span>
-  </div>
-
-  <h2 class="sec">Concepts</h2>
+  <h1>Multi-Hero — Display Concepts</h1>
   <div class="grid" id="concepts"></div>
-  <h2 class="sec sec--muted">Archive · card-based transition variants</h2>
+  <h2 class="sec">Archive</h2>
   <div class="grid grid--small" id="grid"></div>
-
-  <section class="notes">
-    <div class="card">
-      <h3>Notes</h3>
-      <ul>
-        <li><b>C1 is the direct read of your reference</b>: continuous motion, size as a function of position, one baseline, editorial negative space. It uses the vertical (2:3-ish) asset; the others use the horizontal one.</li>
-        <li><b>C2 and C3 make the content itself the navigation.</b> C2 uses the title art as the window; C3 uses time as the axis. Both shift the work from layout to motion.</li>
-        <li><b>C4 lets each content type look different</b>: the board re-flows per title, with the one short line set big in its own tile.</li>
-        <li><b>02 is the least-change option.</b> It uses the template's existing peek geometry, so it's the baseline to compare everything else against.</li>
-        <li><b>06 is a behavior, not just a transition.</b> The live takeover can sit on top of 01, 02 or 03, which makes it worth testing as a separate variable (e.g. takeover on vs off).</li>
-        <li><b>C1 / C5 performance:</b> both are transform-only per frame. C2 animates mask geometry (expensive on low-end TV GPUs), so it's a good candidate for a pre-rendered video transition in production.</li>
-        <li><b>05 needs layered art</b> (bg / mid / fg cut-outs). That's beyond one horizontal asset per title, so with flat key art or video it reduces to a bg + text push.</li>
-        <li><b>Live dwell is longer</b> where it matters: 12s in 01, 18s in 06. Other slides dwell 8s.</li>
-        <li><b>Performance:</b> everything animates opacity, transform or clip-path, except 06, which animates box geometry for prototyping speed. Production should scale a video surface with transforms. Backdrop blur (07, score bug) may need a solid fallback on low-end Tizen / webOS.</li>
-        <li><b>One design system:</b> nav, badges, meta row, buttons, tiles and radii all come from shared/base.css, measured from the FOX One home template. Metadata is kept minimal: title art, one meta row with Live or New Episode badges, one short line and the CTAs.</li>
-        <li><b>D-pad model (every concept):</b> focus starts on Watch. ← → move across Watch, + and bell; → past the last button pages to the next title (← past the first pages back). ↑ always goes to the nav, ↓ always goes to the Live Lineup row below the hero. Auto-advance holds for 8s after any press. C7's hero is a tile row, so ← → move along it and OK plays.</li>
-        <li><b>Up next:</b> every concept shows a peek of the next title (neighbouring posters or cards, or an Up-next tile whose bar fills with the dwell). No dots or page numbers.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Controls (in every option)</h3>
-      <div class="keys">
-        <kbd>← →</kbd><span>Move across the hero buttons; past the end pages the hero</span>
-        <kbd>↑ ↓</kbd><span>Up to the nav · down to the Live Lineup row</span>
-        <kbd>OK</kbd><span>Select (Enter). C2: Watch dives through the title · 06: Watch on live enters takeover · C7: plays the focused tile</span>
-        <kbd>Space</kbd><span>Pause / resume auto-rotate</span>
-        <kbd>M · T</kbd><span>C1: marquee mode · light editorial theme</span>
-        <kbd>N · R</kbd><span>Toggle page nav · next-rail context</span>
-        <kbd>S</kbd><span>Safe zones (5% action, 10% title, card pad)</span>
-        <kbd>G</kbd><span>12-column grid</span>
-        <kbd>O</kbd><span>Overlay the home template at 50%</span>
-        <kbd>F</kbd><span>Fit to window ↔ true 1:1 pixels</span>
-        <kbd>H</kbd><span>Hide the control panel</span>
-        <kbd>[ ]</kbd><span>Previous / next option</span>
-      </div>
-    </div>
-  </section>
 </div>
 
 <script>
-const OPTS = [
-  { f: "01-cinematic-crossfade.html", t: "Cinematic Crossfade", tag: "Safe", d: "Key art dissolves under a slow Ken Burns push. Metadata exits fast and staggers back in, and an Up-next tile shows what rotates in.",
-    tr: "1.1s crossfade · 12s push", tx: "70ms stagger, rise 26px", best: "Show-led rotations; lowest risk", cost: 1 },
-  { f: "02-peek-carousel.html", t: "Peek Carousel", tag: "Template-native", d: "Matches the current template: neighbouring cards peek 87px at each edge. Cards travel with window-parallax on the art, and the next and previous cards peek at the edges.",
-    tr: "950ms slide · ease-in-out", tx: "Lands after card settles", best: "Signals 'more here' without extra UI", cost: 1 },
-  { f: "03-thumbnail-selector.html", t: "Thumbnail Selector", tag: "Discovery", d: "A visible queue inside the card. Users see what's next and its content type before it rotates in, and the active thumb carries the dwell timer.",
-    tr: "600ms crossfade · 1.6s settle", tx: "Slide-in from left", best: "Discoverability across content types", cost: 2 },
-  { f: "04-diagonal-wipe.html", t: "Diagonal Wipe", tag: "Broadcast", d: "The next title wipes in on a 22.8° edge led by its accent color, like a sports graphics package. The title art then mask-reveals on the same axis.",
-    tr: "1.0s clip-path wipe", tx: "Logo mask reveal +620ms", best: "Sports / live-heavy rotations", cost: 2 },
-  { f: "05-parallax-depth.html", t: "Parallax Depth", tag: "Premium", d: "A push transition where background, midground, foreground and text travel at different rates, with idle drift between transitions.",
-    tr: "1.3s layered push", tx: "Text at 40% rate", best: "Premieres / specials with layered art", cost: 2 },
-  { f: "06-live-takeover.html", t: "Live Takeover", tag: "Live priority", d: "After 3.5s on a live slide, the card expands full-bleed. The rail clears under the nav and metadata collapses to badge and CTAs.",
-    tr: "900ms expand · 3.5s arm", tx: "Collapses to essentials", best: "Live events; the 'it's on now' moment", cost: 3 },
-  { f: "07-content-tabs.html", t: "Content-Type Tabs", tag: "Wayfinding", d: "A glass index labels each item by type (Live Sports / Comedy Series / Movie Premiere). A spring indicator tracks the active row, and transitions run vertically. The index is read-only; ↑ ↓ stay with nav and the row below.",
-    tr: "800ms vertical crossfade", tx: "Rises from direction of travel", best: "Mixed rotations where type matters", cost: 1 },
-];
 const CONCEPTS = [
-  { f: "c1-magnify-conveyor.html", th: "c1", t: "Magnify Conveyor", tag: "From your reference", ref: true, d: "Portrait posters ride one baseline. Size follows a bell curve around center, so the rotation is a continuous glide instead of slide changes. The peak sits right of center so the top-left stays a clean lockup for the title at the peak.",
-    tr: "Critically-damped glide · or constant marquee (M)", tx: "Field crossfade at center-crossing", best: "Browsing feel; showing breadth", cost: 1 },
-  { f: "c5-depth-queue.html", th: "c5", t: "Depth Queue", tag: "Spatial", d: "The rotation is a physical queue receding into depth. Advancing flies the camera forward: the current title rushes past the lens and the next settles into focus.",
-    tr: "1.35s z-axis fly-through", tx: "Slides in from left", best: "Making 'what's next' visible", cost: 2 },
-  { f: "c7-game-dash.html", th: "c7", t: "Game Dash", tag: "Game console", d: "A game-console dashboard. The focused title fills the screen, and the hero is a tile row: ← → snap focus along it with a glowing ring and shine, OK plays. Under it, just the title, one meta row and one line.",
-    tr: "340ms snap focus · overshoot + shine", tx: "Big title + meta row + one line", best: "Making the home feel playful and alive", cost: 2 },
-  { f: "c8-editorial-split.html", th: "c8", t: "Editorial Split", tag: "Editorial", d: "Cinematic art opens from the center line like a curtain. The lockup holds a strong left column, a huge condensed headline sits top-right with an inline trailer, and the next title peeks in from the right edge with the dwell timer beside it.",
-    tr: "1.25s center curtain · headline line reveal", tx: "Lockup left, headline + trailer right", best: "Tentpoles with a strong trailer or key line", cost: 1 },
-  { f: "c9-spine-shelf.html", th: "c9", t: "Spine Shelf", tag: "Shelf", d: "The rotation is a shelf. The current title is open as a wide panel and the rest stand beside it as angled spines with their title art turned on its side. The next spine is wider and its edge fills as the timer; on advance the panel folds shut and the next spine swings open.",
-    tr: "0.95s fold shut + swing open", tx: "Lockup inside the open panel", best: "Showing the whole rotation at a glance", cost: 2 },
-  { f: "c12-signal-hue.html", th: "c12", t: "Signal Hue", tag: "Colour", d: "One vivid Nebula hue per title. The footage is pulled toward grey so the hue owns the frame, and everything on top of it speaks in that hue: a typeset serif title whose letters flip in from a mirror image, the badge, meta, line, CTAs and the next-title story card with its timer. The picture opens out of that card on advance.",
-    tr: "1.05s open from the peek card · letter flips", tx: "Typeset title, all in one hue", best: "Giving each title its own colour identity", cost: 1 },
-  { f: "c13-slit-reel.html", th: "c13", t: "Slit Reel", tag: "Cinematic", d: "A scrolling bookshelf of full-colour slits, dimmed so the open title leads. The focused title is open as a wide panel inside the shelf, never full screen. The next title waits just right of the panel as the peek, and a › button beside Watch steps through titles while focus stays on it. Moving on is one short accordion step: the panel narrows back into a slit while the next one widens into its place.",
-    tr: "0.8s accordion step · shelf slides one place", tx: "Lockup fades in place", best: "Browsing a set of premium titles", cost: 2 },
-  { f: "c14-strip-wave.html", th: "c14", t: "Strip Wave", tag: "From your reference", ref: true, d: "Rebuilt frame by frame from your cinematic reference clip. At rest, a full-bleed picture with a light two-line title bottom-left, a small line and meta beside it, and an Up-next heading with three thumbnails on the right. Moving on, the picture closes into one slice of a grey film strip made from each title's trailer frames. A soft wave runs along the strip, swelling the slices it passes and bringing them into colour, until it reaches the next title. The strip then parts and that slice opens to full bleed while the title's letters track in.",
-    tr: "1s close into the strip · 1.25s wave · 1s open to full bleed", tx: "Light typeset title, letters track in", best: "Premium, film-led moments", cost: 2 },
+  ["c1-magnify-conveyor.html", "c1", "Magnify Conveyor"],
+  ["c5-depth-queue.html", "c5", "Depth Queue"],
+  ["c7-game-dash.html", "c7", "Game Dash"],
+  ["c8-editorial-split.html", "c8", "Editorial Split"],
+  ["c9-spine-shelf.html", "c9", "Spine Shelf"],
+  ["c12-signal-hue.html", "c12", "Signal Hue"],
+  ["c13-slit-reel.html", "c13", "Slit Reel"],
+  ["c14-strip-wave.html", "c14", "Strip Wave"],
 ];
-const card = (o, thumb, num) => `
-  <a class="opt" href="${o.f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${thumb}.jpg" alt="" loading="lazy"><span class="num">${num}</span><span class="tag">${o.tag}</span></div>
-    <div class="body">
-      <h2>${o.t}</h2><p>${o.d}</p>
-      <dl><dt>Motion</dt><dd>${o.tr}</dd><dt>Metadata</dt><dd>${o.tx}</dd><dt>Best for</dt><dd>${o.best}</dd>
-        <dt>TV cost</dt><dd><span class="cost l${o.cost}"><i></i><i></i><i></i></span>${["", "Low", "Medium", "Higher"][o.cost]}</dd></dl>
-      <span class="flow">Open prototype →</span>
-    </div>
+const OPTS = [
+  ["01-cinematic-crossfade.html", "01", "Cinematic Crossfade"],
+  ["02-peek-carousel.html", "02", "Peek Carousel"],
+  ["03-thumbnail-selector.html", "03", "Thumbnail Selector"],
+  ["04-diagonal-wipe.html", "04", "Diagonal Wipe"],
+  ["05-parallax-depth.html", "05", "Parallax Depth"],
+  ["06-live-takeover.html", "06", "Live Takeover"],
+  ["07-content-tabs.html", "07", "Content-Type Tabs"],
+];
+const card = ([f, th, t]) => `
+  <a class="opt" href="${f}">
+    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg" alt="" loading="lazy"></div>
+    <h2>${t}</h2>
   </a>`;
-document.getElementById("concepts").innerHTML = CONCEPTS.map((o, i) => card(o, o.th, "C" + (i + 1))).join("");
-document.getElementById("grid").innerHTML = OPTS.map((o, i) => `
-  <a class="opt" href="${o.f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${String(i + 1).padStart(2, "0")}.jpg" alt="" loading="lazy"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="tag">${o.tag}</span></div>
-    <div class="body">
-      <h2>${o.t}</h2><p>${o.d}</p>
-      <dl><dt>Transition</dt><dd>${o.tr}</dd><dt>Metadata</dt><dd>${o.tx}</dd><dt>Best for</dt><dd>${o.best}</dd>
-        <dt>TV cost</dt><dd><span class="cost l${o.cost}"><i></i><i></i><i></i></span>${["", "Low", "Medium", "Higher"][o.cost]}</dd></dl>
-      <span class="flow">Open prototype →</span>
-    </div>
-  </a>`).join("");
+document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
+document.getElementById("grid").innerHTML = OPTS.map(card).join("");
 </script>
 </body>
 </html>
