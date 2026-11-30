@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>C1 · Magnify Conveyor — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   .stage { --bgc: #070708; --fg: #fff; --fg2: rgba(255,255,255,.62); background: var(--bgc); transition: background .6s; }
   .stage.light { --bgc: #eeebe8; --fg: #121212; --fg2: rgba(0,0,0,.55); }
   .stage.light .page-nav { filter: invert(1) hue-rotate(180deg); }
 
   /* 16:9 tile: authored at max size (720×405) and scaled from its bottom-left corner — transform only, no layout per frame */
-  .pc { position: absolute; left: 0; top: 0; width: 720px; height: 405px; transform-origin: 0 0; border-radius: var(--r-tile); overflow: hidden; background: #111; }
+  .pc { position: absolute; left: 0; top: 0; width: 720px; height: 405px; transform-origin: 0 0; transition: transform .8s var(--ease-std); border-radius: var(--r-tile); overflow: hidden; background: #111; }
   .pc .art { inset: 0; }
-  .pc .veil { position: absolute; inset: 0; background: var(--bgc); pointer-events: none; }
+  .pc .veil { position: absolute; inset: 0; background: var(--bgc); pointer-events: none; transition: opacity .8s var(--ease-std); }
   .pc .badge { position: absolute; z-index: 2; left: 20px; top: 20px; transform-origin: 0 0; }
 
   /* Editorial field — the featured item's metadata lives in the open space */
@@ -33,7 +33,7 @@
   .is-active .stagger > * { --delay: 120ms; animation-duration: .6s; }
 
 
-  .prog { position: absolute; z-index: 6; top: 1030px; height: 3px; left: 0; border-radius: 2px; background: rgba(127,127,127,.3); overflow: hidden; }
+  .prog { position: absolute; z-index: 6; top: 1030px; transition: transform .8s var(--ease-std); height: 3px; left: 0; border-radius: 2px; background: rgba(127,127,127,.3); overflow: hidden; }
   .prog i { display: block; height: 100%; width: 0; background: var(--fg); }
 </style>
 </head>
@@ -44,15 +44,15 @@
   <div class="prog" id="prog"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "C1 · Magnify Conveyor",
-  notes: "From your reference: 16:9 video tiles ride one baseline; size follows a bell curve around center (dock magnification), so motion is continuous rather than slide-to-slide. The peak sits right of center so the top-left stays a clean lockup for whichever title is at the peak.",
-  extraKeys: [["M", "Mode: step-and-glide ↔ constant marquee"], ["T", "Theme: dark ↔ light editorial"]],
+  notes: "From your reference: 16:9 video tiles ride one baseline; size follows a bell curve around center (dock magnification); each change is one simple slide of the belt. The peak sits right of center so the top-left stays a clean lockup for whichever title is at the peak.",
+  extraKeys: [["T", "Theme: dark ↔ light editorial"]],
   rail: false,
 });
 const stage = K.stage, belt = document.getElementById("belt"), field = document.getElementById("field");
@@ -74,8 +74,9 @@ for (let j = 0; j < SLOTS; j++) {
   cards.push({ el, veil: el.querySelector(".veil"), video: el.querySelector("video"), item });
 }
 
-let s = 0, T = 0, mode = "step", feat = -1, last = performance.now();
+let T = 0, feat = -1;
 const prog = document.getElementById("prog"), progI = prog.querySelector("i");
+const lastU = new Array(SLOTS).fill(null);
 
 function setFeatured(i) {
   if (i === feat) return; feat = i;
@@ -85,38 +86,32 @@ function setFeatured(i) {
   const nb = field.lastElementChild; void nb.offsetWidth; nb.classList.add("is-active");
 }
 
-function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (mode === "drift") { if (!K.rot.paused) { s += dt * .14; T = Math.round(s); } }
-  else s += (T - s) * (1 - Math.exp(-dt * 3.4));     // critically-damped glide toward target
-
-  let featW = 0;
+/* TV-safe: one CSS transition per change (transform + opacity only), no per-frame script.
+   A card that wraps from one end of the belt to the other jumps without animating. */
+function layout() {
   cards.forEach((c, j) => {
-    const u = ((((j - s + HALF) % SLOTS) + SLOTS) % SLOTS) - HALF;
+    const u = ((((j - T + HALF) % SLOTS) + SLOTS) % SLOTS) - HALF;
+    const first = lastU[j] == null, wrap = !first && Math.abs(u - lastU[j]) > 1.5; lastU[j] = u;
     const w = width(u), h = w * 9 / 16, x = center(u) - w / 2, k = w / W_MAX;
+    c.el.style.transition = wrap || first ? "none" : "";
     c.el.style.transform = `translate(${x.toFixed(1)}px, ${(BASE - h).toFixed(1)}px) scale(${k.toFixed(4)})`;
     c.el.style.zIndex = 100 - Math.round(Math.abs(u) * 10);
     c.veil.style.opacity = Math.min(.82, Math.max(0, (Math.abs(u) - .6) * .26)).toFixed(3);
-    if (Math.abs(u) < .5) { featW = w; prog.style.transform = `translateX(${x.toFixed(1)}px)`; }
-    if (c.video) { const near = Math.abs(u) < 1.6; if (near && c.video.paused) c.video.play().catch(() => {}); else if (!near && !c.video.paused) c.video.pause(); }
+    if (Math.abs(u) < .5) { prog.style.transform = `translateX(${x.toFixed(1)}px)`; prog.style.width = w.toFixed(1) + "px"; }
   });
-  prog.style.width = featW.toFixed(1) + "px";
-  setFeatured(((Math.round(s) % N) + N) % N);
-  requestAnimationFrame(frame);
+  setFeatured(((T % N) + N) % N);
 }
 
 K.rot = K.Rotator({
   count: N, minGap: 250,
   durationFor: (i) => (K.data[i].type === "live" ? 11000 : 7500),
-  onChange: (i, prev, dir) => { if (mode === "step") T += dir; },
-  onTick: (p) => { progI.style.width = mode === "step" ? (p * 100).toFixed(1) + "%" : "0"; },
+  onChange: (i, prev, dir) => { T += dir; layout(); },
+  onTick: (p) => { progI.style.width = (p * 100).toFixed(1) + "%"; },
 });
 K.onKey((e) => {
-  if (e.key === "m" || e.key === "M") { mode = mode === "step" ? "drift" : "step"; T = Math.round(s); return true; }
   if (e.key === "t" || e.key === "T") { stage.classList.toggle("light"); return true; }
-  if (mode === "drift" && K.zone === "hero" && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { mode = "step"; T = Math.round(s); }
 });
-requestAnimationFrame(frame);
+layout();
 K.refreshHud();
 </script>
 </body>

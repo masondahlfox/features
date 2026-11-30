@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>C13 · Slit Reel — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* A scrolling bookshelf of slits. The focused title is always open as a wide panel INSIDE the shelf,
-     with dimmed slits on both sides, so moving between titles is one short accordion step: the open panel
-     narrows back into a slit while the next slit widens into the panel and the shelf slides one place.
+     with dimmed slits on both sides, so moving between titles is one step: the shelf re-lays out and dissolves in.
      It never leaves for full screen. The next title (right of the panel) shows in colour as the peek. */
   .stage { background: #0c0c0c; }
 
   .shelf { position: absolute; inset: 0; z-index: 2; }
   .sl { position: absolute; top: 170px; height: 640px; overflow: hidden; border-radius: var(--r-tile); background: #161616;
-        transition: left .8s var(--ease-inout), width .8s var(--ease-inout), opacity .6s var(--ease-std); }
+        transition: opacity .6s var(--ease-std); }
+  /* TV-safe: the shelf re-lays out in one step and dissolves in, no animated widths */
+  .shelf.swap { animation: dissolve .6s var(--ease-std) both; }
   .sl.new { opacity: 0; }
   .sl > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) 50%;
-              filter: brightness(.55); transition: filter .8s var(--ease-inout); }
+              filter: brightness(.55); }
   .sl.open > img { filter: none; }
   /* open panel: the title's video / key art fades in on top once it has opened */
   .sl .vid { position: absolute; inset: 0; opacity: 0; transition: opacity .7s var(--ease-std); }
@@ -52,15 +53,15 @@
   <div class="grain"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
-<script src="shared/hero-focus.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
+<script src="shared/hero-focus.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "C13 · Slit Reel",
-  notes: "The bell is replaced by a › chevron: OK on it opens the next title and focus stays on it, so repeated OKs scroll quickly through the shelf. A scrolling bookshelf of full-colour slits, dimmed except the open one. The focused title is open as a wide panel inside the shelf, with slits on both sides; the next title's logo shows on the slit right of the panel as the peek. → past the last button is one short accordion step: the panel narrows into a slit, the next slit widens into the panel and the shelf slides one place. It never goes full screen and never auto-advances.",
+  notes: "The bell is replaced by a › chevron: OK on it opens the next title and focus stays on it, so repeated OKs scroll quickly through the shelf. A scrolling bookshelf of full-colour slits, dimmed except the open one. The focused title is open as a wide panel inside the shelf, with slits on both sides; the next title's logo shows on the slit right of the panel as the peek. → past the last button is one step: the shelf re-lays out with the next title open and dissolves in (TV-safe, no animated widths). It never goes full screen and never auto-advances.",
   extraKeys: [["OK on ›", "Next title, focus stays on ›"], ["→ past ›", "Next title, focus on Watch"]],
 });
 
@@ -134,7 +135,8 @@ function setLabel(t) {
 let focus = null, viaChev = false;
 function show(i, prev, dir = 1) {
   if (prev !== undefined) v += dir;
-  layout(prev === undefined);
+  layout(true);
+  shelf.classList.remove("swap"); void shelf.offsetWidth; if (prev !== undefined) shelf.classList.add("swap");
   open(v);
   const old = copyHost.querySelector(".copy:not(.out)");
   if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 400); }

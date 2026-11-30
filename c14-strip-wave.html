@@ -3,14 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>C14 · Strip Wave — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* Built frame by frame from Mason's reference clip.
      Rest: a full-bleed picture with a light two-line title bottom-left, a small label + meta beside it, and an
-     "up next" cluster of thumbnails on the right. Advance: the picture closes down into one slice of a grey
-     film strip; a soft wave runs along the strip (slices swell and take on colour as it passes) to the next
-     title's slice, the strip parts to both sides and that slice opens back out to full bleed. Type tracks in
-     letter by letter. */
+     "up next" cluster of thumbnails on the right. Advance (TV-safe): the picture, lockup and up-next
+     cluster cross-dissolve to the next title. The film-strip wave from the reference is retired for TV hardware. */
   .stage { background: #121212; }
 
   /* ---------- Full-bleed picture ---------- */
@@ -43,15 +41,11 @@
   .lab { font: 400 21px/1.2 var(--f-ui); color: var(--ink-3); margin-bottom: 12px; white-space: nowrap; }
   .copy .ctas { margin-top: 44px !important; opacity: 0; }
 
-  .copy.is-in .ttl .ln { animation: track 1.5s var(--ease-out) both; animation-delay: calc(var(--l) * 160ms); }
-  @keyframes track { from { letter-spacing: .3em; } to { letter-spacing: -.02em; } }
-  .copy.is-in .ch { animation: chIn 1s var(--ease-out) both; animation-delay: calc(var(--j) * 42ms); }
-  @keyframes chIn { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
-  .copy.is-in .side { animation: fadeIn .9s .55s var(--ease-std) both; }
-  .copy.is-in .ctas { animation: rise .9s .7s var(--ease-out) both; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .copy.out { transition: opacity .4s var(--ease-std), filter .4s var(--ease-std); opacity: 0; filter: blur(6px); }
-  .copy.out .ch, .copy.out .side, .copy.out .ctas { opacity: 1; animation: none; }
+  /* TV-safe motion: the lockup dissolves in as one group, no letter tracking, blur or cascade */
+  .ch, .side, .copy .ctas, .copy .xl { opacity: 1; }
+  .copy { opacity: 0; transition: opacity .5s var(--ease-std); }
+  .copy.is-in { opacity: 1; transition-delay: .25s; }
+  .copy.out { opacity: 0; transition-delay: 0s; }
 
   /* ---------- Peek: "up next" heading + three thumbnails on the right. Never focusable. ---------- */
   .pk { position: absolute; z-index: 22; right: 120px; top: 446px; width: 523px; }
@@ -63,16 +57,10 @@
             box-shadow: 0 14px 36px rgba(0,0,0,.45); }
   .pk__th img { width: 100%; height: 100%; object-fit: cover; }
   .pk__th .badge { position: absolute; left: 10px; top: 10px; }
-  .pk.is-in .pk__k { animation: fadeIn .8s .2s var(--ease-std) both; }
-  .pk.is-in .pk__t .ch { animation: chIn .9s var(--ease-out) both; animation-delay: calc(250ms + var(--j) * 30ms); }
-  .pk.is-in .pk__th { animation: thIn .9s var(--ease-out) both; animation-delay: calc(500ms + var(--n) * 130ms); }
-  @keyframes thIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-  .pk.out { transition: opacity .35s var(--ease-std); opacity: 0; }
-  .pk.out .ch, .pk.out .pk__k, .pk.out .pk__th { opacity: 1; animation: none; }
-  .copy .xl > * { margin-top: 16px; }
-  .copy .xl { opacity: 0; }
-  .copy.is-in .xl { animation: fadeIn .9s .6s var(--ease-std) both; }
-  .copy.out .xl { opacity: 1; animation: none; }
+  .pk__k, .pk__th { opacity: 1; }
+  .pk { opacity: 0; transition: opacity .5s var(--ease-std); }
+  .pk.is-in { opacity: 1; transition-delay: .35s; }
+  .pk.out { opacity: 0; transition-delay: 0s; }
 </style>
 </head>
 <body>
@@ -83,16 +71,16 @@
   <div id="pkHost"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
-<script src="shared/hero-focus.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
+<script src="shared/hero-focus.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "C14 · Strip Wave",
-  notes: "Rebuilt from the reference clip. At rest: full-bleed picture, light two-line title bottom-left with a small label and meta beside it, and an up-next heading with three thumbnails on the right. → past the last button: the picture closes into one slice of a grey film strip, a soft wave runs along the strip (slices swell and take on colour as it passes) to the next title's slice, the strip parts and that slice opens to full bleed. Letters track in. No auto-advance.",
-  extraKeys: [["→ past +", "Next title through the strip"], ["← past Watch", "Previous title"]],
+  notes: "Rebuilt from the reference clip. At rest: full-bleed picture, light two-line title bottom-left with a small label and meta beside it, and an up-next heading with three thumbnails on the right. → past the last button: the picture, lockup and up-next cross-dissolve to the next title (simple, TV-safe). No auto-advance.",
+  extraKeys: [["→ past +", "Next title"], ["← past Watch", "Previous title"]],
 });
 
 const N = K.data.length, stage = K.stage;
@@ -110,12 +98,11 @@ const FRAMES = {
   "best-medicine":  FR("best-medicine", [[2, 66], [3, 26], [5, 56], [7, 46], [8, 52]]),
   "accused":        FR("accused", [[2, 62], [4, 40], [1, 14], [9, 64]]),
   "fc-juarez":      FR("fc-juarez", [[5, 72], [8, 30], [10, 52], [1, 36]]),
-  "fox-soul":       FR("fox-soul", [[1, 30], [3, 58], [2, 42], [1, 78]]),     // its key art with the wordmark set large
 };
 const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* Typeset titles (Inter), as in the reference */
-const LINES = { "eagles-cowboys": ["Eagles vs", "Cowboys"], "best-medicine": ["Best", "Medicine"], "accused": ["Accused"], "fc-juarez": ["FC Juárez"], "fox-soul": ["FOX Soul"] };
+const LINES = { "eagles-cowboys": ["Eagles vs", "Cowboys"], "best-medicine": ["Best", "Medicine"], "accused": ["Accused"], "fc-juarez": ["FC Juárez"], "running-wild": ["Running", "Wild"], "name-that-tune": ["Name That", "Tune"], "memory-of-a-killer": ["Memory of", "a Killer"] };
 const lines = (d) => LINES[d.id] || [d.logoAlt || d.id];
 const chars = (t, base = 0) => [...t].map((c, k) => c === " " ? `<span class="sp"></span>` : `<span class="ch" style="--j:${base + k}">${c}</span>`).join("");
 
@@ -301,11 +288,8 @@ function cut(i) {
   copyIn(d); peekIn(i); busy = false;
 }
 
-function show(i, prev, dir = 1) {
-  if (prev === undefined) { intro(); return; }
-  if (busy) return cut(i);
-  advance(i, prev, dir);
-}
+/* TV-safe: every change is a simple cross-dissolve of the picture, lockup and peek (the strip wave is retired) */
+function show(i, prev, dir = 1) { cut(i); }
 
 let focus = null;
 K.rot = K.Rotator({

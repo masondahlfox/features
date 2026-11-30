@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -92,11 +92,11 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261130f"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
 <script>
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, id });
-const EC = T("eagles-cowboys"), BM = T("best-medicine"), AC = T("accused"), FJ = T("fc-juarez"), FS = T("fox-soul");
-FJ.art = "assets/titles/fc-juarez/video-poster.jpg";
+const EC = T("eagles-cowboys"), BM = T("best-medicine"), AC = T("accused"), FJ = T("fc-juarez"), RW = T("running-wild"), NT = T("name-that-tune"), MK = T("memory-of-a-killer");
+// all titles use key-16x9.jpg stills
 
 const SVG = {
   play: '<svg viewBox="0 0 24 24"><path d="M6 3.8v16.4c0 .8.9 1.3 1.6.8l12.5-8.2c.6-.4.6-1.3 0-1.7L7.6 3c-.7-.5-1.6 0-1.6.8z"/></svg>',
@@ -110,7 +110,7 @@ const SVG = {
 };
 
 const { states: L, types: TYPES } = window.HERO_LOCKUPS;
-const TT = { "eagles-cowboys": EC, "best-medicine": BM, "accused": AC, "fc-juarez": FJ, "fox-soul": FS };
+const TT = { "eagles-cowboys": EC, "best-medicine": BM, "accused": AC, "fc-juarez": FJ, "running-wild": RW, "name-that-tune": NT, "memory-of-a-killer": MK };
 Object.values(L).forEach(g => Object.values(g).forEach(v => { if (typeof v.title === "string") v.title = TT[v.title]; }));
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");

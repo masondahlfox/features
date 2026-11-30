@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>C12 · Signal Hue — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* One vivid hue per title, taken from the FOX One Nebula palette. The footage is pulled toward grey so the hue
      owns the frame ("grey builds the interface, colour carries meaning"). Every element on top of the picture —
      the typeset title, badge, meta, line, CTAs, the next-title peek and its timer — speaks in that one hue.
-     Titles are set in type, not logo art, and their letters flip in from a mirror image. */
+     Titles are set in type, not logo art. Motion is dissolves only (TV-safe). */
   .stage { background: #000; --hue: #63d7c5; }
 
   .bd { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
   .bd .art { position: absolute; inset: 0; }
-  .bd .art > * { width: 100%; height: 100%; object-fit: cover; filter: saturate(.42) contrast(1.06) brightness(.86); animation: drift 14s linear both; }
-  @keyframes drift { from { transform: scale(1.07); } to { transform: scale(1.0); } }
+  .bd .art > * { width: 100%; height: 100%; object-fit: cover; filter: saturate(.42) contrast(1.06) brightness(.86); }
   .bd .scrim { position: absolute; inset: 0; background:
       linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.5) 34%, rgba(0,0,0,0) 62%),
       linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 20%),
@@ -22,12 +21,8 @@
   /* faint hue wash in the shadows ties the grey footage to the title colour */
   .bd .wash { position: absolute; inset: 0; background: radial-gradient(120% 90% at 0% 100%, var(--h) 0%, transparent 60%); mix-blend-mode: soft-light; opacity: .55; }
 
-  /* Incoming picture opens out of the peek card's rectangle */
-  .bd.enter { clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 20px); animation: open 1.05s var(--ease-inout) forwards; }
-  .bd.enter.back { clip-path: inset(0 100% 0 0); animation: openBack .9s var(--ease-inout) forwards; }
-  @keyframes open { to { clip-path: inset(0 0 0 0 round 0); } }
-  @keyframes openBack { to { clip-path: inset(0 0 0 0); } }
-  .bd.leave .art > * { transition: filter .9s; filter: saturate(0) brightness(.45); }
+  /* Incoming picture dissolves in over the old one (TV-safe: opacity only) */
+  .bd.enter { animation: dissolve .8s var(--ease-std) both; }
 
   /* ---------- Lockup: all in the title's hue ---------- */
   .copy { position: absolute; z-index: 20; left: 120px; bottom: 172px; width: 1080px; display: flex; flex-direction: column; align-items: flex-start; color: var(--h); }
@@ -40,13 +35,11 @@
         perspective: 1400px; max-width: 1100px; text-shadow: 0 8px 40px rgba(0,0,0,.35); margin-bottom: 6px; }
   .vt .ln { display: block; white-space: nowrap; }
   .vt .vs { font-style: normal; font-weight: 600; font-size: .4em; letter-spacing: -.01em; margin: 0 .12em 0 .04em; }
-  .vt .ch { display: inline-block; transform-origin: 50% 60%; backface-visibility: visible; opacity: 0; }
+  .vt .ch { display: inline-block; }
+  .vt { opacity: 0; }
+  .is-in .vt { animation: dissolve .6s .25s var(--ease-std) both; }
   .vt .sp { display: inline-block; width: .22em; }
-  .is-in .vt .ch { animation: chIn 1s var(--ease-out) both; animation-delay: calc(380ms + var(--j) * 18ms); }
-  @keyframes chIn { from { opacity: 0; transform: translateY(.06em); } to { opacity: 1; transform: none; } }
-  .out .vt .ch { animation: chOut .5s var(--ease-std) both; }
-  @keyframes chOut { from { opacity: 1; } to { opacity: 0; } }
-  .copy.settled .vt .ch { opacity: 1; animation: none; }
+  .copy.settled .vt { opacity: 1; animation: none; }
 
   .meta, .tagline { color: var(--h); }
   .tagline { opacity: .88; }
@@ -57,8 +50,8 @@
   .copy .btn--round { background: rgba(0,0,0,.18); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--h) 55%, transparent); }
   .copy .btn.is-focused { background: var(--h); color: #000; box-shadow: 0 0 0 0 transparent, 0 12px 40px color-mix(in srgb, var(--h) 45%, transparent); }
 
-  .stagger > * { --delay: 620ms; }
-  .is-in .stagger > * { animation: rise .75s var(--ease-out) both; animation-delay: calc(var(--delay) + var(--i, 0) * 80ms); }
+  .stagger > * { --delay: 400ms; }
+  .is-in .stagger > * { animation: dissolve .6s var(--ease-std) both; animation-delay: var(--delay); }
 
   /* Nav stays the shared FOX One nav; its focus state picks up the current hue */
   .fo-nav__item.is-focused { background: var(--hue); color: #000; }
@@ -88,11 +81,11 @@
   <div class="np" id="np"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
-<script src="shared/hero-focus.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
+<script src="shared/hero-focus.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "C12 · Signal Hue",
@@ -110,7 +103,9 @@ const LOOK = {
   "best-medicine":  { hue: NEBULA.yellow,  lines: ["Best", "Medicine"] },
   "accused":        { hue: NEBULA.red,     lines: ["Accused"] },
   "fc-juarez":      { hue: NEBULA.lime,    lines: ["FC Juárez"] },
-  "fox-soul":       { hue: NEBULA.magenta, lines: ["FOX Soul"] },
+  "running-wild":   { hue: NEBULA.green,   lines: ["Running", "Wild"] },
+  "name-that-tune": { hue: NEBULA.magenta, lines: ["Name That", "Tune"] },
+  "memory-of-a-killer": { hue: NEBULA.amber, lines: ["Memory of", "a Killer"] },
 };
 const look = (d) => LOOK[d.id] || { hue: NEBULA.sky, lines: [d.logoAlt || d.id] };
 
@@ -179,7 +174,7 @@ function show(i, prev, dir = 1) {
   const c = copyHost.lastElementChild;
   requestAnimationFrame(() => c.classList.add("is-in"));
   const nCh = c.querySelectorAll(".vt .ch").length;
-  setTimeout(() => { if (!c.classList.contains("out")) c.classList.add("settled"); }, 380 + (nCh + 4) * 46 + 950);
+  setTimeout(() => { if (!c.classList.contains("out")) c.classList.add("settled"); }, 1200);
   curI = i;
   focus && focus.refresh();
 }

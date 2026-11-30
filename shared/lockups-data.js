@@ -11,11 +11,12 @@
 
 /* Text for each title */
   const G = { title: "eagles-cowboys", net: "FOX", tag: "NFL Thanksgiving 2026", insight: "The Eagles can follow a 19-16 win with another at Dallas and make it into the playoffs" };
-  const D = { title: "fox-soul", net: "FOX SOUL", date: "Mon, Nov 30", rating: "TV-PG", desc: "The day's culture, music and headlines with a rotating panel of hosts and guests, live every weeknight." };
+  const D = { title: "name-that-tune", net: "FOX", date: "Mon, Nov 30", rating: "TV-PG", desc: "Celebrities race to name songs from the first few notes, playing for the charity of their choice." };
   const N = { title: "accused", net: "FOX", se: "S2 E4", ep: "Danny's Story", rating: "TV-14", desc: "A father's attempt to protect his son from a dangerous crowd spirals into a choice that puts him on trial." };
   const S = { title: "best-medicine", net: "FOX", rating: "TV-14", tag: "The science behind laughter", desc: "A blunt yet brilliant surgeon becomes the only doctor in a small seaside town that isn't sure it wants him." };
   const SP = { title: "fc-juarez", net: "FS1", rating: "TV-PG", desc: "Inside a season with FC Juárez, from the training ground to a sold-out Estadio Olímpico Benito Juárez." };
-  const M = { title: "fox-soul", net: "FOX NATION", rating: "TV-14", desc: "A stand-up special that goes beyond the main stage, with sets recorded across a single night in Atlanta." };
+  const M = { title: "memory-of-a-killer", net: "FOX", rating: "TV-14", desc: "A hitman hiding his trade from his family finds his memory slipping just as his past catches up with him." };
+  const RW = { title: "running-wild", net: "FOX", se: "S1 E3", ep: "Into the Rainforest", rating: "TV-PG", desc: "Bear Grylls takes a celebrity deep into the wild for a survival adventure neither will forget." };
 
 /* Lockup data: badge [kind, text], meta [...], plus optional tag / insight / se+ep / desc / prog / chips / ctas */
   const L = {
@@ -61,7 +62,7 @@
     "Continue watching":  { ...M, meta: [M.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },
   recording: {
-    "Episode":            { ...N, badge: ["rec", "Rec"], meta: ["Recorded", N.rating], ctas: [P("Play Recording"), ADDED, IN] },
+    "Episode":            { ...RW, badge: ["rec", "Rec"], meta: ["Recorded", RW.rating], ctas: [P("Play Recording"), ADDED, IN] },
     "Daily episode":      { ...D, badge: ["rec", "Rec"], meta: [D.date, "Recorded", D.rating], ctas: [P("Play Recording"), ADDED, IN] },
     "Game":               { ...G, badge: ["rec", "Rec"], meta: ["Recorded Sun, Nov 29"], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
   },
@@ -70,8 +71,8 @@
     "Breaking news":      { title: null, text: "Breaking News", net: "FOX NEWS", badge: ["dark", "Breaking News"], meta: ["Live coverage"], desc: "Live coverage as the story develops.", ctas: [P("Watch Live")] },
   },
   any: {
-    "Upsell, not entitled":   { ...N, badge: ["premiere", "Upgrade"], meta: [N.rating], ctas: [P("Upgrade to Watch"), IN] },
-    "Signed out, not live":   { ...N, badge: ["outline", "Included with FOX One"], meta: [N.rating], ctas: [P("Watch 3 Days Free"), IN] },
+    "Upsell, not entitled":   { ...RW, badge: ["premiere", "Upgrade"], meta: [RW.rating], ctas: [P("Upgrade to Watch"), IN] },
+    "Signed out, not live":   { ...RW, badge: ["outline", "Included with FOX One"], meta: [RW.rating], ctas: [P("Watch 3 Days Free"), IN] },
     "Fallback, no title art": { ...SP, title: null, text: "FC Juárez: Bravos", badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
   },
 };

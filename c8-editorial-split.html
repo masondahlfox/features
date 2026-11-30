@@ -5,7 +5,7 @@
 <title>C8 · Editorial Split — Fox One Multi-Hero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* Editorial split: full-bleed cinematic art opens from the center, the lockup holds a strong left column,
      a huge condensed headline sits top-right with an inline trailer, and the next title peeks in from the right edge. */
@@ -17,19 +17,16 @@
 
   /* Art opens like a curtain from the center line */
   .bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1000px; overflow: hidden;
-    clip-path: inset(0 50% 0 50%); transition: clip-path 1.25s var(--ease-inout); }
-  .slide.is-in .bg { clip-path: inset(0 0 0 0); }
+    opacity: 0; transition: opacity .8s var(--ease-std); }               /* TV-safe: art dissolves in */
+  .slide.is-in .bg { opacity: 1; }
   .bg img, .bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    object-position: var(--fx, 50%) 30%; animation: kb 18s linear both; }
-  @keyframes kb { from { transform: scale(1.14); } to { transform: scale(1.02); } }
+    object-position: var(--fx, 50%) 30%; }
   .shade { position: absolute; inset: 0; pointer-events: none; background:
     linear-gradient(90deg, rgba(0,0,0,.94) 0%, rgba(0,0,0,.62) 22%, rgba(0,0,0,0) 40%, rgba(0,0,0,0) 56%, rgba(0,0,0,.62) 70%, rgba(0,0,0,.94) 100%),
     linear-gradient(0deg, #000 0%, rgba(0,0,0,.85) 9%, rgba(0,0,0,0) 34%),
     linear-gradient(180deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 22%); }
   .seam { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; opacity: 0;
     box-shadow: 0 0 24px 6px rgba(255,255,255,.5); }
-  .slide.is-in .seam { animation: seam 1.25s var(--ease-inout); }
-  @keyframes seam { 0% { opacity: .9; transform: scaleY(.2); } 25% { opacity: .9; transform: scaleY(1); } 100% { opacity: 0; } }
 
   .slide.is-out .copy { opacity: 0; transform: translateX(calc(var(--dir, 1) * -30px)); transition: opacity .3s, transform .45s var(--ease-std); }
 
@@ -40,25 +37,25 @@
   .lock .logo img { max-width: 540px; max-height: 240px; }
   .lock .ctas { margin-top: 38px !important; }
   .rise > * { opacity: 0; transform: translateY(24px); }
-  .slide.is-in .rise > * { animation: rise .8s var(--ease-out) both; animation-delay: calc(.55s + var(--i) * 80ms); }
+  .slide.is-in .rise > * { animation: rise .6s var(--ease-std) both; animation-delay: .35s; }
 
   /* Right column: condensed headline + inline trailer */
   .edit { position: absolute; z-index: 5; left: 1160px; top: 190px; width: 520px; }
   .head { font: 800 104px/.92 var(--f-display); text-transform: uppercase; letter-spacing: -.04em; }
   .head .ln { display: block; overflow: hidden; padding: 4px 0; margin: -4px 0; }
-  .head .ln > span { display: inline-block; white-space: nowrap; transform: translateY(110%);
-    transition: transform 1s var(--ease-out); transition-delay: calc(.4s + var(--k) * 90ms); }
-  .slide.is-in .head .ln > span { transform: none; }
+  .head .ln > span { display: inline-block; white-space: nowrap; }
+  .head { opacity: 0; transition: opacity .6s var(--ease-std) .35s; }
+  .slide.is-in .head { opacity: 1; }
 
   .trail { display: flex; align-items: center; gap: 30px; margin-top: 54px; opacity: 0; transform: translateY(20px);
-    transition: opacity .7s var(--ease-out) .85s, transform .7s var(--ease-out) .85s; }
+    transition: opacity .6s var(--ease-std) .35s, transform .6s var(--ease-std) .35s; }
   .slide.is-in .trail { opacity: 1; transform: none; }
   .tthumb { position: relative; width: 224px; height: 126px; border-radius: var(--r-tile); overflow: hidden; flex: 0 0 auto;
-    box-shadow: 0 14px 34px rgba(0,0,0,.55); outline: 4px solid transparent; outline-offset: 5px; transition: outline-color .2s, transform .25s var(--ease-std); }
+    box-shadow: 0 14px 34px rgba(0,0,0,.55); outline: 4px solid transparent; outline-offset: 5px; transition: outline-color .2s; }
   .tthumb img { width: 100%; height: 100%; object-fit: cover; }
   .tplay { display: flex; align-items: center; gap: 18px; }
   .ring { width: 76px; height: 76px; border-radius: 50%; border: 3px solid rgba(255,255,255,.9); display: grid; place-items: center;
-    transition: background .2s, transform .25s var(--ease-std); }
+    transition: background .2s; }
   .ring svg { width: 26px; height: 26px; fill: #fff; margin-left: 5px; transition: fill .2s; }
   .tlabel { font: 700 22px/1.15 var(--f-display); text-transform: uppercase; letter-spacing: .02em; }
   .trail.is-focused .ring { background: #fff; }
@@ -70,7 +67,7 @@
     background: #111; box-shadow: -20px 0 60px rgba(0,0,0,.6); outline: 4px solid transparent; outline-offset: 5px;
     transform: translateX(140px); opacity: 0; transition: transform .9s var(--ease-out), opacity .6s var(--ease-std), outline-color .2s; }
   .peek.is-in { transform: none; opacity: 1; transition-delay: .5s, .5s, 0s; }
-  .peek.is-out { transform: translateX(-120px) scale(1.06); opacity: 0; transition-delay: 0s; }
+  .peek.is-out { transform: translateX(-120px); opacity: 0; transition-delay: 0s; }
   .peek > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) 50%; }
   .peek::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0) 45%), linear-gradient(90deg, rgba(0,0,0,.25), rgba(0,0,0,0) 40%); }
   .peek .plogo { position: absolute; z-index: 2; left: 18px; bottom: 22px; width: 124px; height: 64px; }
@@ -90,14 +87,14 @@
   <div class="ptimer" id="ptimer"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "C8 · Editorial Split",
-  notes: "An editorial split. The art opens from the center line like a curtain, the lockup holds the left column, and a huge condensed headline sits top-right with an inline trailer. A peek of the next title sits on the right edge, with the dwell timer running down beside it. Focus starts on the primary CTA; Right goes to +, the bell, then the trailer; Right again brings the peeked title into the hero with focus on its primary CTA. The peek never takes focus. Down goes to the rail, Up to the nav.",
+  notes: "An editorial split. The art dissolves in, the lockup holds the left column, and a huge condensed headline sits top-right with an inline trailer. A peek of the next title sits on the right edge, with the dwell timer running down beside it. Focus starts on the primary CTA; Right goes to +, the bell, then the trailer; Right again brings the peeked title into the hero with focus on its primary CTA. The peek never takes focus. Down goes to the rail, Up to the nav.",
   // Hero focus row = Watch · + · bell · inline trailer; the shared D-pad model pages past the trailer
   heroItems: () => (cur ? [...cur.querySelectorAll(".ctas .btn, .trail")] : []),
 });
@@ -108,7 +105,9 @@ const HEAD = {
   "best-medicine": ["New", "Season", "Streaming"],
   "accused": ["All-New", "Episodes"],
   "fc-juarez": ["Bravos", "de Juárez"],
-  "fox-soul": ["Black", "Culture", "Always On"],
+  "running-wild": ["Into", "the Wild"],
+  "name-that-tune": ["Celebrity", "Showdown"],
+  "memory-of-a-killer": ["Killer", "Instinct"],
 };
 const slidesEl = document.getElementById("slides");
 

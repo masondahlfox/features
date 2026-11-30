@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>05 · Parallax Depth — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   .slide { visibility: hidden; }
   .slide.is-active, .slide.is-out { visibility: visible; }
@@ -11,9 +11,6 @@
   /* Layers are oversized so idle drift + push never reveal an edge */
   .plx { position: absolute; inset: 0 -6%; }
   .plx > .art { inset: 0; }
-  .drift-mid { animation: drift 11s ease-in-out infinite alternate; }
-  .drift-fg { animation: drift 7s ease-in-out infinite alternate-reverse; --amp: 18px; }
-    @keyframes drift { from { transform: translateX(calc(var(--amp, 8px) * -1)); } to { transform: translateX(var(--amp, 8px)); } }
   .meta-wrap { position: absolute; inset: 0; z-index: 20; }
   .is-active .stagger > * { --delay: 700ms; }
 
@@ -30,14 +27,14 @@
   <div class="card" id="card"><div class="grain"></div></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "05 · Parallax Depth",
-  notes: "Push transition with layers travelling at different rates (bg 22%, mid 55%, fg 95%, text 40%), plus idle drift between transitions. Needs layered art (bg / mid / fg cut-outs); with flat key art or video it falls back to bg + text."
+  notes: "Simple push: the next title slides in a short way while it dissolves in (0.8s, TV-safe). Parallax rates and idle drift are retired for TV hardware."
 });
 const card = document.getElementById("card");
 const LAYERS = [["bg", .22], ["mid", .55], ["fg", .95]];
@@ -47,7 +44,7 @@ K.data.forEach((item) => {
 });
 card.insertAdjacentHTML("beforeend", `<div class="depth-meter"><div class="dm-row">${K.data.map((_, n) => `<span class="dm">${n + 1}<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/></svg></span>`).join("")}</div></div>`);
 const slides = [...card.querySelectorAll(".slide")], dms = [...card.querySelectorAll(".dm")];
-const W = 1680, DUR = 1300, EASE = "cubic-bezier(.65,0,.35,1)";
+const W = 1680, DUR = 800, EASE = "cubic-bezier(.2,.8,.2,1)";
 let running = [];
 
 function show(i, prev, dir) {
@@ -59,13 +56,13 @@ function show(i, prev, dir) {
   if (prev === undefined || prev === i) return;
   const inc = slides[i], out = slides[prev]; out.classList.add("is-out");
   const s = dir > 0 ? 1 : -1;
-  const FADE_IN = { bg: .45, mid: .6, fg: .75 };   // incoming layers resolve back-to-front
-  LAYERS.forEach(([l, k]) => {
+  /* TV-safe: all layers move together as one short slide + dissolve (no parallax rates, no idle drift) */
+  LAYERS.forEach(([l]) => {
     const a = inc.querySelector(`[data-l="${l}"]`), b = out.querySelector(`[data-l="${l}"]`);
-    if (a) running.push(a.animate([{ transform: `translateX(${s * W * k}px)`, opacity: 0 }, { opacity: 1, offset: FADE_IN[l] }, { transform: "none", opacity: 1 }], { duration: DUR, easing: EASE }));
-    if (b) running.push(b.animate([{ transform: "none", opacity: 1 }, { opacity: 0, offset: .7 }, { transform: `translateX(${-s * W * k}px)`, opacity: 0 }], { duration: DUR, easing: EASE, fill: "forwards" }));
+    if (a) running.push(a.animate([{ transform: `translateX(${s * 80}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 800, easing: EASE }));
+    if (b) running.push(b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, easing: EASE, fill: "forwards" }));
   });
-  running.push(out.querySelector(".meta-wrap").animate([{ transform: "none", opacity: 1 }, { transform: `translateX(${-s * W * .4}px)`, opacity: 0 }], { duration: DUR * .6, easing: EASE, fill: "forwards" }));
+  running.push(out.querySelector(".meta-wrap").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: EASE, fill: "forwards" }));
   const last = running[running.length - 1];
   last.onfinish = () => setTimeout(() => { out.classList.remove("is-out"); out.getAnimations({ subtree: true }).forEach((an) => an.effect && an.effect.getComputedTiming().fill === "forwards" && an.cancel()); }, DUR * .45);
 }

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>02 · Peek Carousel — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* Cards sit on a 1713px pitch (1680 card + 33 gap) so the prev/next card peeks 87px at each edge — matches template. */
   .pcard {
     position: absolute; z-index: 10; left: var(--card-x); top: var(--card-y); width: var(--card-w); height: var(--card-h);
     border-radius: var(--card-r); overflow: hidden; background: #0c0c0e; transform: translateX(calc(var(--o) * 1713px));
-    transition: transform .95s cubic-bezier(.65, 0, .35, 1);
+    transition: transform .8s var(--ease-std);
   }
   .pcard.no-anim, .pcard.no-anim * { transition: none !important; }
   /* Window parallax: art is wider than the card and counter-shifts as the card travels */
-  .pcard .art { inset: 0 -10%; transform: translateX(calc(var(--o) * -9%)); transition: transform .95s cubic-bezier(.65, 0, .35, 1); }
+  .pcard .art { inset: 0; }   /* no inner parallax (TV-safe) */
   .pcard .dim { position: absolute; inset: 0; background: #000; opacity: .55; transition: opacity .6s var(--ease-std); pointer-events: none; z-index: 25; }
   .pcard.is-active .dim { opacity: 0; }
   .pcard:not(.is-active) .meta-block { opacity: 0; transition: opacity .25s; }
@@ -21,7 +21,7 @@
 
   /* Pagination — centered in the 48px gutter between card and rail */
   .dots { display: none !important; position: absolute; z-index: 30; top: 948px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
-  .pdot { width: 10px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.3); overflow: hidden; transition: width .5s var(--ease-out), background .3s; }
+  .pdot { width: 10px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.3); overflow: hidden; transition: background .3s; }
   .pdot i { display: block; height: 100%; width: 0; background: #fff; }
   .pdot.is-active { width: 56px; background: rgba(255,255,255,.3); }
 </style>
@@ -29,10 +29,10 @@
 <body>
 <div class="viewport"><div class="stage" id="stage"><div id="track"></div></div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "02 · Peek Carousel",

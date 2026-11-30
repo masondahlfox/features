@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>04 · Diagonal Wipe — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   .slide { visibility: hidden; }
   .slide.is-active, .slide.is-out { visibility: visible; }
@@ -20,9 +20,6 @@
   .band.rev::before { left: 54px; background: linear-gradient(270deg, var(--acc), color-mix(in srgb, var(--acc) 30%, transparent)); }
   .band.rev::after { left: 34px; }
 
-  /* Title art reveals with a matching left→right mask after the wipe lands */
-  .is-active .stagger > .logo { animation: logoWipe .9s var(--ease-out) both; animation-delay: 620ms; }
-  @keyframes logoWipe { from { opacity: 1; clip-path: inset(-10% 100% -10% 0); transform: translateX(-12px); } to { opacity: 1; clip-path: inset(-10% -5% -10% 0); transform: none; } }
   .is-active .stagger > * { --delay: 560ms; }
 
   .ticks { display: none !important; position: absolute; z-index: 30; right: var(--pad); bottom: calc(var(--pad) + 20px); display: flex; gap: 14px; align-items: flex-end; }
@@ -36,14 +33,14 @@
   <div class="card" id="card"><div class="band" id="band"></div><div class="grain"></div></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "04 · Diagonal Wipe",
-  notes: "Broadcast-style transition: the next title wipes in on a 22.8° edge led by the title's accent color, echoing sports graphics packages. Title art then mask-reveals on the same axis. 1.0s wipe."
+  notes: "Simple push: the next title slides in over the current one (0.8s, transform only, TV-safe). The lockup dissolves in after it lands."
 });
 const card = document.getElementById("card"), band = document.getElementById("band");
 K.data.forEach((item) => card.insertAdjacentHTML("beforeend", `
@@ -64,17 +61,8 @@ function show(i, prev, dir) {
 
   const out = slides[prev]; out.classList.add("is-out");
   const fwd = dir > 0;
-  const from = fwd ? "polygon(120% 0, 140% 0, 140% 100%, 100% 100%)" : "polygon(-40% 0, -2% 0, -22% 100%, -40% 100%)";
-  const to   = fwd ? "polygon(-2% 0, 140% 0, 140% 100%, -22% 100%)" : "polygon(-40% 0, 122% 0, 102% 100%, -40% 100%)";
-  running.push(inc.animate([{ clipPath: from }, { clipPath: to }], { duration: DUR, easing: EASE }));
-  running.push(inc.querySelector(".art").animate([{ transform: `translateX(${fwd ? 6 : -6}%) scale(1.08)` }, { transform: "none" }], { duration: DUR + 400, easing: "cubic-bezier(.16,1,.3,1)" }));
-  running.push(out.querySelector(".art").animate([{ transform: "none", filter: "brightness(1)" }, { transform: `translateX(${fwd ? -4 : 4}%) scale(1.04)`, filter: "brightness(.45)" }], { duration: DUR, easing: EASE }));
-
-  // Band center tracks the edge midpoint: fwd 110% → -12%; rev -12% → 112%
-  band.style.setProperty("--acc", K.data[i].accent || "#2d6bff");
-  band.classList.toggle("rev", !fwd);
-  const x0 = fwd ? 1.10 * W : -0.12 * W - 150, x1 = fwd ? -0.12 * W : 1.12 * W - 150;
-  running.push(band.animate([{ transform: `translateX(${x0}px)`, opacity: 1 }, { opacity: 1, offset: .8 }, { transform: `translateX(${x1}px)`, opacity: 0 }], { duration: DUR, easing: EASE }));
+  /* TV-safe: the next title slides in over the current one (one transform, no masks, filters or band) */
+  running.push(inc.animate([{ transform: `translateX(${fwd ? 100 : -100}%)` }, { transform: "none" }], { duration: 800, easing: "cubic-bezier(.2,.8,.2,1)" }));
   const done = running[0]; done.onfinish = () => out.classList.remove("is-out");
 }
 

@@ -3,21 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>C9 · Spine Shelf — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* The rotation is a shelf. The current title is open as a wide panel; the rest stand beside it as
      angled spines with their title art turned on its side. The next spine is the peek: it is wider,
-     and its edge fills as the dwell timer. On advance the panel folds shut and the next spine swings open. */
+     and its edge fills as the dwell timer. On advance the shelf re-lays out and dissolves in (TV-safe). */
   .stage { background: radial-gradient(1200px 700px at 30% 45%, #17171b 0%, #050506 70%); }
-  .shelf { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; perspective: 2600px; perspective-origin: 1100px 540px; }
+  .shelf { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .shelf.swap { animation: dissolve .6s var(--ease-std) both; }   /* TV-safe: re-lay out in one step and dissolve in */
 
   .bk { position: absolute; top: 150px; height: 780px; border-radius: 22px; overflow: hidden; background: #0c0c0e;
-    transform-origin: 0 50%; transform-style: preserve-3d;
-    transition: left .95s var(--ease-inout), width .95s var(--ease-inout), transform .95s var(--ease-inout),
-                opacity .5s var(--ease-std), border-radius .95s var(--ease-inout), filter .95s var(--ease-inout);
+    transition: opacity .5s var(--ease-std);
     box-shadow: 0 30px 80px rgba(0,0,0,.55); }
   .bk.snap { transition: none !important; }
-  .bk.leaving { transition: left .8s var(--ease-inout), width .8s var(--ease-inout), transform .8s var(--ease-inout), opacity .7s cubic-bezier(.6,0,.9,.4); }
   .bk .art { position: absolute; inset: 0; }
   .bk .art > * { width: 100%; height: 100%; object-fit: cover; }
 
@@ -26,7 +24,7 @@
   .bk .spine-logo { position: absolute; left: 50%; bottom: 40px; width: 520px; height: 64px; transform-origin: 0 50%;
     transform: rotate(-90deg) translateY(-50%); display: flex; align-items: center; transition: opacity .5s var(--ease-std); }
   .bk .spine-logo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left center; filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
-  .bk .edge { position: absolute; left: 0; bottom: 0; width: 6px; height: 0; background: #fff; opacity: 0; box-shadow: 0 0 14px rgba(255,255,255,.7); }
+  .bk .edge { position: absolute; left: 0; bottom: 0; width: 6px; height: 0; background: #fff; opacity: 0; }
   .bk.peek .edge { opacity: 1; }
   .bk.peek .spine-logo { width: 560px; height: 92px; }
 
@@ -46,15 +44,15 @@
 <body>
 <div class="viewport"><div class="stage" id="stage"><div class="shelf" id="shelf"></div></div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
-<script src="shared/hero-focus.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
+<script src="shared/hero-focus.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "C9 · Spine Shelf",
-  notes: "The rotation is a shelf. The current title is an open panel; the others stand beside it as angled spines with their title art on its side. The next spine is the peek, and its edge fills as the timer. On advance the panel folds shut and goes to the back while the next spine swings open.",
+  notes: "The rotation is a shelf. The current title is an open panel; the others stand beside it as angled spines with their title art on its side. The next spine is the peek, and its edge fills as the timer. On advance (TV-safe) the shelf re-lays out with the next title open and dissolves in.",
   extraKeys: [["↑ ↓", "Nav / hero / rail"], ["→ past +", "Bring the next title into the hero"]],
 });
 
@@ -87,7 +85,7 @@ const books = K.data.map((d, i) => {
 function place(el, slot, instant) {
   const s = SLOTS[Math.min(slot, SLOTS.length - 1)];
   el.classList.toggle("snap", !!instant);
-  Object.assign(el.style, { left: s.x + "px", width: s.w + "px", transform: `rotateY(${s.ry}deg)`, zIndex: 20 - slot,
+  Object.assign(el.style, { left: s.x + "px", width: s.w + "px", zIndex: 20 - slot,
     opacity: slot >= SLOTS.length ? 0 : 1, borderRadius: slot === 0 ? "24px" : "14px", filter: slot > 1 ? `brightness(${1 - slot * .1})` : "none" });
   el.classList.toggle("open", slot === 0);
   el.classList.toggle("peek", slot === 1);
@@ -98,16 +96,7 @@ function show(i, prev, dir = 1) {
   books.forEach((el, k) => {
     const slot = (k - i + N) % N;
     const was = cur < 0 ? -1 : (k - cur + N) % N;
-    /* The panel that was open folds shut toward the left, then re-enters at the back of the shelf */
-    if (dir > 0 && was === 0 && cur >= 0) {
-      el.classList.remove("open", "is-active"); el.classList.add("leaving");
-      Object.assign(el.style, { transform: "rotateY(70deg) translateZ(-200px)", opacity: 0, left: "40px", width: "300px" });
-      setTimeout(() => { el.classList.remove("leaving"); place(el, slot + 1, true); void el.offsetWidth; place(el, slot); }, 650);
-    } else if (dir < 0 && slot === 0 && cur >= 0) {
-      /* Going back: the previous title slides out from the left edge */
-      place(el, 0, true); Object.assign(el.style, { transform: "rotateY(70deg)", opacity: 0, left: "40px", width: "300px" });
-      void el.offsetWidth; place(el, 0);
-    } else place(el, slot, cur < 0);
+    place(el, slot, true);
     el.querySelector(".edge").style.height = "0";
   });
   /* Copy + video live only on the open panel */
@@ -117,6 +106,7 @@ function show(i, prev, dir = 1) {
   el.insertAdjacentHTML("beforeend", copy(d));
   el.classList.remove("is-active"); void el.offsetWidth; el.classList.add("is-active");
   K.syncVideos(el);
+  if (prev !== undefined) { shelf.classList.remove("swap"); void shelf.offsetWidth; shelf.classList.add("swap"); }
   cur = i;
   focus && focus.refresh();
 }

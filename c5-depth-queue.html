@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>C5 · Depth Queue — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   .stage { background: #030304; }
-  .glow { position: absolute; inset: 0; transition: background 1.4s; background: radial-gradient(60% 70% at 66% 48%, color-mix(in srgb, var(--acc, #335) 30%, transparent), transparent 70%); }
-  .space { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 66% 44%; }
+  .glow { position: absolute; inset: 0; background: radial-gradient(60% 70% at 66% 48%, color-mix(in srgb, var(--acc, #335) 30%, transparent), transparent 70%); }
+  .space { position: absolute; inset: 0; }
   .plane { position: absolute; left: 1210px; top: 540px; width: 1080px; height: 608px; border-radius: var(--r-tile); overflow: hidden; background: #111;
     box-shadow: 0 40px 120px rgba(0,0,0,.6); transform-origin: 50% 50%; will-change: transform, opacity;
-    transition: transform 1.35s cubic-bezier(.6, 0, .2, 1), opacity 1.35s cubic-bezier(.6, 0, .2, 1); }
+    transition: transform .8s var(--ease-std), opacity .6s var(--ease-std); }
   .plane.snap { transition: none !important; }
   .plane .art { inset: 0; }
-  .plane .fog { position: absolute; inset: 0; background: #030304; transition: opacity 1.35s; pointer-events: none; }
+  .plane .fog { position: absolute; inset: 0; background: #030304; transition: opacity .8s var(--ease-std); pointer-events: none; }
   .plane .tag { position: absolute; left: 28px; top: 24px; display: flex; align-items: center; gap: 12px; font: 800 26px/1 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); transition: opacity .6s; }
   .plane .tag i { width: 14px; height: 14px; border-radius: 50%; background: var(--live-hot); animation: pulse 2.8s ease-in-out infinite; }
   .plane.front .tag { opacity: 0; }
@@ -42,18 +42,19 @@
   <div class="depth" id="depth"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "C5 · Depth Queue",
-  notes: "The rotation is a physical queue receding into depth, so you can see what's coming. Advancing flies the camera forward: the current title rushes past the lens and the next one settles into focus. Back (◀) pulls the last title in from behind the viewer.",
+  notes: "The rotation is a physical queue receding into depth, so you can see what's coming. Advancing (TV-safe): the front card dissolves out and the queue slides forward one step. Back dissolves the previous title in at the front.",
   rail: false,
 });
 const N = K.data.length, space = document.getElementById("space"), host = document.getElementById("host");
-const D = (k) => `translate(-50%, -50%) translate3d(${-k * 620}px, ${-k * 200}px, ${-k * 700}px) rotateY(${k > 0 ? 9 : k < 0 ? -4 : 0}deg)`;
+/* TV-safe: a flat 2D queue (no 3D perspective). Each card further back sits up-right and smaller; advancing slides the queue one step. */
+const D = (k) => `translate(-50%, -50%) translate(${Math.max(0, k) * 150}px, ${-Math.max(0, k) * 70}px) scale(${(1 - Math.max(0, k) * .14).toFixed(3)})`;
 const FOG = (k) => (k <= 0 ? 0 : Math.min(.8, .38 + (k - 1) * .18));
 
 const planes = K.data.map((d) => {
@@ -72,10 +73,10 @@ function show(i, prev, dir = 1) {
     const k = (j - i + N) % N;
     p.classList.toggle("front", k === 0); p.querySelector(".pr i").style.width = "0";
     if (prev !== undefined && dir > 0 && j === prev) {          // fly past the camera, then recycle to the back
-      put(p, -1.1, 0);
-      setTimeout(() => { snapTo(p, N, 0); requestAnimationFrame(() => put(p, (j - K.rot.index + N) % N, 1)); }, 1380);
+      put(p, 0, 0);                                           // the front card dissolves out, then rejoins at the back
+      setTimeout(() => { snapTo(p, N, 0); requestAnimationFrame(() => put(p, (j - K.rot.index + N) % N, 1)); }, 650);
     } else if (prev !== undefined && dir < 0 && j === i) {      // pulled in from behind the viewer
-      snapTo(p, -1.1, 0); requestAnimationFrame(() => put(p, 0, 1));
+      snapTo(p, 0, 0); requestAnimationFrame(() => put(p, 0, 1));
     } else put(p, k, k > N - 2 ? .9 : 1);
   });
   K.syncVideos(planes[i]);

@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>07 · Content-Type Tabs — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130g">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   .slide { opacity: 0; transition: opacity .8s var(--ease-std); }
   .slide.is-active { opacity: 1; z-index: 3; }
   .slide.is-prev { opacity: 1; z-index: 2; transition: none; }
-  .slide .art { transform: translateY(var(--from, 3%)) scale(1.04); transition: transform 1.4s var(--ease-out); }
   .slide.is-active .art { transform: none; }
   .slide.is-prev .meta-block { opacity: 0; transform: translateY(calc(var(--dir, 1) * -40px)); transition: opacity .3s, transform .4s var(--ease-std); }
   .stagger > * { transform: translateY(calc(var(--dir, 1) * 40px)); }
@@ -21,7 +20,7 @@
   .indicator { position: absolute; left: 0; top: 0; width: 124px; height: 124px; border-radius: var(--r-tile); box-shadow: inset 0 0 0 3px #fff;
     z-index: 2; pointer-events: none; transition: transform .7s var(--ease-inout); }
   .row { position: relative; width: 124px; height: 124px; border-radius: var(--r-tile); overflow: hidden; display: grid; place-items: center;
-    background: rgba(10,10,12,.5); backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2);
+    background: rgba(10,10,12,.72);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); transition: background .4s var(--ease-std); }
   .row img { display: block; max-width: 92px; max-height: 64px; width: auto; height: auto; object-fit: contain; opacity: .6; transition: opacity .4s var(--ease-std); }
   .row.is-active { background: rgba(255,255,255,.16); }
@@ -36,10 +35,10 @@
   <div class="card" id="card"><div class="grain"></div></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130g"></script>
-<script src="shared/lockups-data.js?v=20261130g"></script>
-<script src="shared/art.js?v=20261130g"></script>
-<script src="shared/stage.js?v=20261130g"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "07 · Content-Type Tabs",

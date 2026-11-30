@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>01 · Cinematic Crossfade — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130f">
+<link rel="stylesheet" href="shared/base.css?v=20261130i">
 <style>
   /* Crossfade: incoming slide fades over the outgoing one (no dip to black). */
-  .slide { opacity: 0; transition: opacity 1.1s var(--ease-std); }
+  .slide { opacity: 0; transition: opacity .8s var(--ease-std); }
   .slide.is-active { opacity: 1; z-index: 3; }
   .slide.is-prev { opacity: 1; z-index: 2; transition: none; }
   .slide.is-prev .meta-block { opacity: 0; transform: translateY(-10px); transition: opacity .3s, transform .3s; }
 
   /* Ken Burns — slow push on key art, direction alternates per slide */
-  .kb { position: absolute; inset: 0; animation: kb var(--dur, 12s) linear forwards; transform-origin: var(--ox, 70%) var(--oy, 40%); }
-  @keyframes kb { from { transform: scale(1.02); } to { transform: scale(1.12) translate(var(--kx, -1.5%), var(--ky, 0)); } }
+  .kb { position: absolute; inset: 0; }   /* still art: no Ken Burns zoom (TV-safe) */
 
   .is-active .stagger > * { --delay: 450ms; }
 
@@ -31,10 +30,10 @@
   <div class="card" id="card"><div class="grain"></div></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130f"></script>
-<script src="shared/lockups-data.js?v=20261130f"></script>
-<script src="shared/art.js?v=20261130f"></script>
-<script src="shared/stage.js?v=20261130f"></script>
+<script src="shared/data.js?v=20261130i"></script>
+<script src="shared/lockups-data.js?v=20261130i"></script>
+<script src="shared/art.js?v=20261130i"></script>
+<script src="shared/stage.js?v=20261130i"></script>
 <script>
 const K = HeroKit.init({
   title: "01 · Cinematic Crossfade",

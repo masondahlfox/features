@@ -160,11 +160,9 @@
   /** Render key art for an item. layer: 'all' | 'bg' | 'mid' | 'fg' */
   function render(item, layer = "all", opts = {}) {
     const a = item.art;
-    if (a.kind === "video") {
+    if (a.kind === "video") {                       // no video on TV prototypes: always the still
       if (layer !== "all" && layer !== "bg") return "";
-      const pos = `style="object-position:${Math.round((item.focusX ?? .5) * 100)}% 50%"`;
-      if (opts.still) return `<img src="${a.still || a.poster}" alt="" draggable="false" ${pos}>`;
-      return `<video src="${a.src}" poster="${a.poster}" ${opts.noAutoplay ? "" : "autoplay"} muted loop playsinline preload="auto" ${pos}></video>`;
+      return `<img src="${a.still || a.poster}" alt="" draggable="false" style="object-position:${Math.round((item.focusX ?? .5) * 100)}% 50%">`;
     }
     if (a.kind === "img") {
       if (layer === "all" || layer === "bg") return `<img src="${a.src}" alt="" draggable="false" style="object-position:${Math.round((item.focusX ?? .5) * 100)}% 50%">`;
