@@ -17,12 +17,8 @@
   .scrim { position: absolute; inset: 0; pointer-events: none;
     background:
       linear-gradient(180deg, rgba(5,6,10,.7) 0%, rgba(5,6,10,0) 18%),
-      linear-gradient(0deg, rgba(5,6,10,.97) 0%, rgba(5,6,10,.85) 22%, rgba(5,6,10,.15) 52%, rgba(5,6,10,0) 64%),
+      linear-gradient(0deg, rgba(5,6,10,.97) 0%, rgba(5,6,10,.92) 26%, rgba(5,6,10,.35) 52%, rgba(5,6,10,0) 64%),
       linear-gradient(90deg, rgba(5,6,10,.5) 0%, rgba(5,6,10,0) 40%); }
-  .tint { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: .5; transition: background .6s;
-    background: radial-gradient(70% 50% at 18% 100%, color-mix(in srgb, var(--acc) 38%, transparent), transparent 70%); }
-  #fx { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; mix-blend-mode: screen; transition: opacity .5s; }
-  .stage.no-fx #fx { opacity: 0; }
 
   /* ---------- Tile row ---------- */
   .row { position: absolute; z-index: 20; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; transition: opacity .4s, transform .5s var(--ease-std); }
@@ -38,19 +34,16 @@
   .tile.f .lg { transform: translate(-22px, 158px) scale(1.25); }
   .tile .lg img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
   .tile .in > .badge { position: absolute; z-index: 2; left: 18px; top: 18px; }
-  .tile .bar { position: absolute; z-index: 3; left: 0; bottom: 0; height: 6px; width: 0; background: var(--c); box-shadow: 0 0 14px var(--c); opacity: 0; }
+  .tile .bar { position: absolute; z-index: 3; left: 0; bottom: 0; height: 6px; width: 0; background: var(--c); opacity: 0; }
   .tile.f .bar { opacity: 1; }
   /* glow ring */
   .tile .ring { --a: 30deg; position: absolute; inset: -9px; border-radius: calc(var(--r-tile) + 9px); opacity: 0; transition: opacity .25s;
     background: conic-gradient(from var(--a), var(--c), #fff 12%, var(--c) 25%, color-mix(in srgb, var(--c) 30%, transparent) 50%, var(--c) 75%, #fff 87%, var(--c));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 4px;
     filter: drop-shadow(0 0 14px var(--c)); }
-  .tile .halo { position: absolute; inset: -30px; border-radius: 40px; opacity: 0; transition: opacity .3s; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 55%, transparent), transparent); filter: blur(10px); z-index: -1; }
   @keyframes spin { to { --a: 360deg; } }
   .tile.f .ring { opacity: 1; }
-  .tile.f .halo { opacity: .8; }
   .tile.f .in > img { filter: none; }
-  @keyframes pop { 40% { filter: brightness(1.35); } }
 
   /* ---------- Info ---------- */
   .info { position: absolute; z-index: 30; left: 120px; right: 96px; top: 800px; transition: opacity .4s, transform .5s var(--ease-std); }
@@ -59,9 +52,8 @@
   .info .meta { margin-top: 18px; }
   .info .tagline { margin-top: 14px; }
   .info .swap { will-change: transform, opacity; }
-  .info .swap.enter > :not(.ttl) { animation: up .8s var(--ease-out) both; }
-  .info .swap.enter .meta { animation-delay: .06s; } .info .swap.enter .tagline { animation-delay: .1s; }
-  @keyframes up { from { opacity: 0; transform: translateY(12px); } }
+  .info .swap.enter > :not(.ttl) { animation: fadein .6s var(--ease-std) both; }
+  @keyframes fadein { from { opacity: 0; } }
   /* ---------- Launch ---------- */
   .launch { position: absolute; z-index: 50; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .35s; }
   .launch .box { display: flex; flex-direction: column; align-items: center; gap: 40px; transform: scale(.96); transition: transform .9s var(--ease-out); }
@@ -81,8 +73,6 @@
 <div class="viewport"><div class="stage" id="stage">
   <div class="bd" id="bd"></div>
   <div class="scrim"></div>
-  <div class="tint"></div>
-  <canvas id="fx" width="960" height="540"></canvas>
 
 
   <div class="row" id="row"></div>
@@ -100,7 +90,6 @@ const K = HeroKit.init({
   notes: "A game-console dashboard for the hero. The focused title takes over the whole screen, and the hero IS a row of tiles: ← → snap focus from tile to tile with a glow ring, a shine sweep and a little overshoot, and OK plays. Under the row, just the title, one meta row and one line. ↓ always leaves for the Live Lineup row, ↑ goes to the nav.",
   rail: false,
   heroMode: "carousel",
-  extraKeys: [["P", "Particles on / off"]],
 });
 const N = K.data.length, stage = K.stage, row = document.getElementById("row"), info = document.getElementById("info"), bd = document.getElementById("bd");
 const name = (d) => d.logoAlt || d.id;
@@ -119,7 +108,7 @@ function makeTile(vi) {
   const d = K.data[((vi % N) + N) % N];
   const el = document.createElement("div"); el.className = "tile snap";
   el.style.setProperty("--c", d.type === "live" ? "#ff2a44" : d.accent);
-  el.innerHTML = `<div class="halo"></div><div class="ring"></div><div class="in">${K.art(d, "all", { still: true })}
+  el.innerHTML = `<div class="ring"></div><div class="in">${K.art(d, "all", { still: true })}
     ${K.ui.badge(d, { tile: true })}
     <div class="bar"></div></div><div class="lg"><img src="${d.logo}" alt=""></div>`;
   row.append(el); tiles.set(vi, el); return el;
@@ -158,28 +147,6 @@ K.rot = K.Rotator({
   onTick: (p) => { const f = tiles.get(v); if (f) f.querySelector(".bar").style.width = (p * 100).toFixed(1) + "%"; },
 });
 
-/* ---------- Ambient particles (embers tinted by the focused title) ---------- */
-const cv = document.getElementById("fx"), cx = cv.getContext("2d");
-const P = Array.from({ length: 70 }, () => ({}));
-const seed = (p, init) => { p.x = Math.random() * 960; p.y = init ? Math.random() * 540 : 540 + Math.random() * 40; p.r = .6 + Math.random() * 1.8; p.vy = .15 + Math.random() * .45; p.vx = (Math.random() - .5) * .2; p.ph = Math.random() * 6.28; p.a = .3 + Math.random() * .6; };
-P.forEach((p) => seed(p, true));
-let fxOn = true;
-(function draw(t) {
-  if (fxOn) {
-    cx.clearRect(0, 0, 960, 540);
-    const c = getComputedStyle(stage).getPropertyValue("--acc").trim() || "#fff";
-    cx.fillStyle = c; cx.shadowColor = c; cx.shadowBlur = 6;
-    for (const p of P) {
-      p.y -= p.vy; p.x += p.vx + Math.sin(t / 1400 + p.ph) * .15;
-      if (p.y < -10) seed(p);
-      const fade = Math.min(1, p.y / 140) * Math.min(1, (540 - p.y) / 60 + .2);
-      cx.globalAlpha = Math.max(0, p.a * fade * (.6 + .4 * Math.sin(t / 300 + p.ph)));
-      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
-    }
-  }
-  requestAnimationFrame(draw);
-})(0);
-
 /* ---------- Keys ---------- */
 let launchT = 0;
 K.onKey((e) => {
@@ -191,7 +158,6 @@ K.onKey((e) => {
     clearTimeout(launchT); launchT = setTimeout(() => { stage.classList.remove("launching"); K.rot.setPaused(false); K.rot.restartTimer(); }, 2600);
     return true;
   }
-  if (e.key === "p" || e.key === "P") { fxOn = !fxOn; stage.classList.toggle("no-fx", !fxOn); return true; }
 });
 
 show(0);
