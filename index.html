@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Multi-Hero Motion Options</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
@@ -31,7 +33,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Multi-Hero — Display Concepts</h1><a class="cta" href="lockups.html?v=20261130c">Hero Lockups</a></div>
+  <div class="head"><h1>Multi-Hero — Display Concepts</h1><a class="cta" href="lockups.html?v=20261130d">Hero Lockups</a></div>
   <div class="grid" id="concepts"></div>
   <h2 class="sec">Lockups</h2>
   <div class="grid" id="lockups"></div>
@@ -65,7 +67,7 @@ const card = ([f, th, t]) => `
     <h2>${t}</h2>
   </a>`;
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
-document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261130c", "lockups", "Hero Lockups"]);
+document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261130d", "lockups", "Hero Lockups"]);
 document.getElementById("grid").innerHTML = OPTS.map(card).join("");
 </script>
 </body>
