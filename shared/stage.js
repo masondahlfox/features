@@ -362,7 +362,7 @@
       hide.forEach((e) => tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" })));
       if (logo && ctas) {
         const sc = st.getBoundingClientRect().width / 1920 || 1;
-        const dy = (ctas.getBoundingClientRect().top - logo.getBoundingClientRect().bottom) / sc - (c.gap ?? 32);
+        const dy = c.dy ? c.dy() : (ctas.getBoundingClientRect().top - logo.getBoundingClientRect().bottom) / sc - (c.gap ?? 32);   // c.dy: layout-based, immune to in-flight transitions
         if (dy > 2) tok.anims.push(logo.animate([{ translate: "0 0" }, { translate: `0 ${dy.toFixed(1)}px` }], { duration: 700, delay: 150, easing: ease, fill: "forwards" }));
       }
     },
