@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Flex Row — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261201p">
+<link rel="stylesheet" href="shared/app.css?v=20261201r">
 <style>
   /* Flex row (Mason's reference): a row of equal-height cards where the selected one is wide and centered and its
      neighbours are narrow strips on both sides. Swipe: the row slides one step while the cards trade widths
@@ -30,10 +30,10 @@
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261201p"></script>
-<script src="shared/lockups-data.js?v=20261201p"></script>
-<script src="shared/stage.js?v=20261201p"></script>
-<script src="shared/app.js?v=20261201p"></script>
+<script src="shared/data.js?v=20261201r"></script>
+<script src="shared/lockups-data.js?v=20261201r"></script>
+<script src="shared/stage.js?v=20261201r"></script>
+<script src="shared/app.js?v=20261201r"></script>
 <script>
 AppKit.init({
   heroH: 650,
@@ -57,7 +57,7 @@ AppKit.init({
         if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); }
         else put(c, k);
       });
-      if (prev != null && prev !== i) cards[prev].querySelectorAll(".lk").forEach((o) => { o.classList.add("leave"); setTimeout(() => o.remove(), 320); });
+      if (prev != null && prev !== i) cards[prev].querySelectorAll(".lk").forEach((o) => K.fadeOut(o));
       K.swapLockup(cards[i].querySelector(".lkhost"), K.data[i]);
     }
     go(0);

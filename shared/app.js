@@ -104,9 +104,16 @@
     },
     /* Crossfade the lockup inside `host` (a bottom-anchored box): old one fades out, new one fades + rises in */
     swapLockup(host, item) {
-      host.querySelectorAll(".lk").forEach((o) => { o.classList.remove("enter"); o.classList.add("leave"); setTimeout(() => o.remove(), 320); });
+      host.querySelectorAll(".lk:not(.leave)").forEach((o) => this.fadeOut(o));
       host.insertAdjacentHTML("beforeend", lockup(item, "enter"));
       return host.lastElementChild;
+    },
+    /* Outgoing lockup: fades out smoothly from wherever it is (mid-entrance or trailer-collapsed), synced to the card move, then is removed */
+    fadeOut(o) {
+      if (!o || o.classList.contains("leave")) return;
+      const op = getComputedStyle(o).opacity;
+      o.classList.remove("enter"); o.classList.add("leave");
+      o.animate([{ opacity: op }, { opacity: 0 }], { duration: 520, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = () => o.remove();
     },
     next(m) { this.go(this.index + 1, 1, m); },
     prev(m) { this.go(this.index - 1, -1, m); },
@@ -149,7 +156,8 @@
     trailerStop() {
       const t = this._tr; if (!t) return; this._tr = null;
       clearTimeout(t.t);
-      t.anims.forEach((a) => { try { a.cancel(); } catch (e) {} });
+      /* keep the collapsed state on a lockup that is already fading out (no snap back), reset everything else */
+      t.anims.forEach((a) => { const el = a.effect && a.effect.target; if (el && el.closest && el.closest(".lk.leave")) return; try { a.cancel(); } catch (e) {} });
       if (t.bg) { const b = t.bg; const a = b.animate([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: 700, fill: "forwards" }); a.onfinish = () => { b.pause(); b.remove(); }; }
       if (t.vid) { const v = t.vid; v.pause(); const a = v.animate([{ opacity: getComputedStyle(v).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => v.remove(); }
       this.device.classList.remove("is-trailer");
