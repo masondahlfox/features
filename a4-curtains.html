@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A4 · Curtains — Fox One App Hero</title>
+<link rel="stylesheet" href="shared/app.css?v=20261201r">
+<style>
+  /* Curtains (from C13 Slit Reel, Mason 2026-12-01): the hero is full-bleed, edge to edge, split into vertical curtain panels
+     with no gaps. The selected title is the wide open panel; the next titles hang beside it as narrow folds out to the right
+     edge. Swipe left: the next fold draws open while the open one draws shut off the left edge (slide + resize).
+     The lockup sits on its own layer over the art and crossfades. Bottom edge fades into the backdrop (no hard edge). */
+  .reel { position: absolute; left: 0; top: 0; width: 390px; height: 100%; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 80%, transparent 100%); }
+  .sl { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; background: #111;
+    transition: left .75s var(--ease), width .75s var(--ease); }
+  .sl.snap { transition: none; }
+  .sl > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* fabric fold: shadow on the leading edge, soft sheen, darker trailing edge; drawn open = flat */
+  .sl .fold { position: absolute; inset: 0; pointer-events: none; transition: opacity .7s var(--ease);
+    background: linear-gradient(90deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.15) 35%, rgba(255,255,255,.07) 62%, rgba(0,0,0,.45) 100%), rgba(0,0,0,.3); }
+  .sl.open .fold { opacity: 0; }
+  .topshade { position: absolute; left: 0; right: 0; top: 0; height: 140px; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+  .botshade { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.5) 40%, rgba(0,0,0,0) 100%); }
+  .lkhost { bottom: 44px; }
+  .lk .ctas { gap: 8px; }
+</style>
+</head>
+<body>
+<script src="shared/data.js?v=20261201r"></script>
+<script src="shared/lockups-data.js?v=20261201r"></script>
+<script src="shared/stage.js?v=20261201r"></script>
+<script src="shared/app.js?v=20261201r"></script>
+<script>
+AppKit.init({
+  heroH: 650,
+  hero(el, K) {
+    el.innerHTML = `<div class="reel" id="reel"></div><div class="lkhost" id="lkh"></div>`;
+    const reel = el.querySelector("#reel"), lkh = el.querySelector("#lkh"), N = K.N;
+    const sl = K.data.map((d, j) => {
+      reel.insertAdjacentHTML("beforeend", `<div class="sl" data-j="${j}"><img class="art" src="${K.art(d)}" style="object-position:${K.pos(d)}" alt="" draggable="false"><div class="fold"></div></div>`);
+      return reel.lastElementChild;
+    });
+    reel.insertAdjacentHTML("beforeend", `<div class="topshade"></div><div class="botshade"></div>`);
+    /* slot k: 0 = open panel from the left screen edge (270); 1..4 = 30px folds filling to the right screen edge, touching;
+       -1 = drawn shut off the left edge (width 0) */
+    const OW = 270, F = 30;
+    const geo = (k) => k === 0 ? [0, OW] : k > 0 ? [OW + (k - 1) * F, F] : [0, 0];
+    const put = (s, k) => { const [x, w] = geo(k); s.style.left = x + "px"; s.style.width = w + "px"; s.style.zIndex = 10 - Math.abs(k); s.classList.toggle("open", k === 0); };
+    const rel = (j, i) => { let k = (j - i + N) % N; if (k === N - 1) k = -1; return k; };
+    function go(i, prev) {
+      sl.forEach((s, j) => {
+        const k = rel(j, i), was = prev == null ? k : rel(j, prev);
+        if (prev != null && Math.abs(k - was) > 1) { s.classList.add("snap"); put(s, k); void s.offsetWidth; s.classList.remove("snap"); }
+        else put(s, k);
+      });
+      K.swapLockup(lkh, K.data[i]);
+    }
+    go(0);
+    K.swipe(el, { onTap: (e) => { const s = e.target.closest(".sl"); if (s && !s.classList.contains("open")) K.go(+s.dataset.j, 1, true); } });
+    return {
+      go,
+      trailer: (i) => ({ host: sl[i], after: sl[i].querySelector(".art"), lk: lkh.querySelector(".lk:not(.leave)"), pos: K.pos(K.data[i]) }),
+    };
+  },
+});
+</script>
+</body>
+</html>
