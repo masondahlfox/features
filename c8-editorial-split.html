@@ -8,10 +8,10 @@
 <title>C8 · Editorial Split — Fox One Multi-Hero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="shared/base.css?v=20261201l">
+<link rel="stylesheet" href="shared/base.css?v=20261201m">
 <style>
   /* Editorial split: full-bleed cinematic art opens from the center, the lockup holds a strong left column,
-     a huge condensed headline sits top-right with an inline trailer, and the next title peeks in from the right edge. */
+     related clips (or an inline trailer) sit on the right, and the next title peeks in from the right edge. */
   .stage { background: #000; }
 
   .slides { position: absolute; inset: 0; z-index: 2; transition: opacity .35s var(--ease-std); }
@@ -43,14 +43,15 @@
   .slide.is-in .rise > * { animation: rise .6s var(--ease-std) both; animation-delay: .35s; }
 
   /* Right column: condensed headline + inline trailer */
-  .edit { position: absolute; z-index: 5; left: 1160px; top: 190px; width: 520px; }
+  /* No cover-line header (Mason 2026-12-01): just the clips/trailer, centred on the lockup's band */
+  .edit { position: absolute; z-index: 5; left: 1160px; top: 150px; bottom: 150px; width: 520px; display: flex; flex-direction: column; justify-content: center; }
   .head { font: 800 104px/.92 var(--f-display); text-transform: uppercase; letter-spacing: -.04em; }
   .head .ln { display: block; overflow: hidden; padding: 4px 0; margin: -4px 0; }
   .head .ln > span { display: inline-block; white-space: nowrap; }
   .head { opacity: 0; transition: opacity .6s var(--ease-std) .35s; }
   .slide.is-in .head { opacity: 1; }
 
-  .trail { display: flex; align-items: center; gap: 30px; margin-top: 54px; opacity: 0; transform: translateY(20px);
+  .trail { display: flex; align-items: center; gap: 30px; margin-top: 0; opacity: 0; transform: translateY(20px);
     transition: opacity .6s var(--ease-std) .35s, transform .6s var(--ease-std) .35s; }
   .slide.is-in .trail { opacity: 1; transform: none; }
   .tthumb { position: relative; width: 224px; height: 126px; border-radius: var(--r-tile); overflow: hidden; flex: 0 0 auto;
@@ -66,8 +67,7 @@
   .trail.is-focused .tthumb { outline-color: #fff; }
 
   /* Clips stack (titles that have clips): 16:9 thumb + title + duration, one row each */
-  .edit:has(.clips) { top: 140px; }
-  .clips { margin-top: 34px; display: flex; flex-direction: column; gap: 16px; opacity: 0; transform: translateY(20px);
+  .clips { margin-top: 0; display: flex; flex-direction: column; gap: 16px; opacity: 0; transform: translateY(20px);
     transition: opacity .6s var(--ease-std) .35s, transform .6s var(--ease-std) .35s; }
   .slide.is-in .clips { opacity: 1; transform: none; }
   .clip { display: flex; align-items: center; gap: 22px; }
@@ -107,14 +107,14 @@
   <div class="ptimer" id="ptimer"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201l"></script>
-<script src="shared/lockups-data.js?v=20261201l"></script>
-<script src="shared/art.js?v=20261201l"></script>
-<script src="shared/stage.js?v=20261201l"></script>
+<script src="shared/data.js?v=20261201m"></script>
+<script src="shared/lockups-data.js?v=20261201m"></script>
+<script src="shared/art.js?v=20261201m"></script>
+<script src="shared/stage.js?v=20261201m"></script>
 <script>
 const K = HeroKit.init({
   title: "C8 · Editorial Split",
-  notes: "An editorial split. The art dissolves in, the lockup holds the left column, and a huge condensed headline sits top-right with an inline trailer. A peek of the next title sits on the right edge, with the dwell timer running down beside it. Focus starts on the primary CTA; Right goes to +, the bell, then the trailer; Right again brings the peeked title into the hero with focus on its primary CTA. The peek never takes focus. Down goes to the rail, Up to the nav.",
+  notes: "An editorial split. The art dissolves in, the lockup holds the left column, and related clips (or an inline trailer) sit on the right. A peek of the next title sits on the right edge, with the dwell timer running down beside it. Focus starts on the primary CTA; Right goes to +, the bell, then the trailer; Right again brings the peeked title into the hero with focus on its primary CTA. The peek never takes focus. Down goes to the rail, Up to the nav.",
   // Hero focus row = Watch · + · bell · inline trailer; the shared D-pad model pages past the trailer
   heroItems: () => (cur ? [...cur.querySelectorAll(".ctas .btn, .trail, .clip")] : []),
 });
@@ -168,7 +168,6 @@ function slideHTML(it) {
     <div class="copy">
       <div class="lock rise">${lockParts.join("")}</div>
       <div class="edit">
-        <div class="head">${HEAD[it.id].map((l, k) => `<span class="ln"><span style="--k:${k}">${l}</span></span>`).join("")}</div>
         ${CLIPS[it.id] ? `<div class="clips">${CLIPS[it.id].map((c) => `
           <div class="clip"><div class="cthumb"><img src="${c.img || thumb}" alt=""><span class="cplay">${K.ICONS.play}</span></div>
             <div class="ctext"><div class="ct">${c.t}</div><div class="cd">${c.d}</div></div></div>`).join("")}</div>` : `
@@ -178,12 +177,6 @@ function slideHTML(it) {
         </div>`}
       </div>
     </div>`;
-}
-function fitHead(el) {
-  const head = el.querySelector(".head"), max = el.querySelector(".clips") ? 88 : 124;
-  head.style.fontSize = max + "px";
-  const w = Math.max(...[...head.querySelectorAll(".ln > span")].map((s) => s.offsetWidth));
-  head.style.fontSize = Math.min(max, max * 520 / w) + "px";
 }
 
 let cur = null;
@@ -196,8 +189,6 @@ function show(i, prev, dir) {
   el.innerHTML = slideHTML(D[i]);
   slidesEl.appendChild(el);
   cur = el;
-  fitHead(el);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fitHead(el));
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-in")));
   const v = el.querySelector("video"); if (v) v.play().catch(() => {});
   if (old) {
