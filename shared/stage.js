@@ -103,7 +103,7 @@
           <span class="fo-nav__item fo-nav__item--icon" title="Search">${ICONS.search}</span>
           ${["Home", "Live", "Hubs", "My Stuff"].map((t) => `<span class="fo-nav__item ${t === active ? "is-active" : ""}">${t}</span>`).join("")}
         </div>
-        <span class="fo-nav__profile" title="Profile">${ICONS.person}</span>
+        <span class="fo-nav__profile" title="Profile"><img src="assets/ui/profile.png" alt="Profile"></span>
       </nav>`;
     },
   };
