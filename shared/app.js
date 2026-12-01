@@ -23,11 +23,26 @@
     <svg viewBox="0 0 28 13" style="height:13px"><rect x=".5" y=".5" width="24" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="21" height="9" rx="2.2"/><path d="M26 4.5v4c.8-.3 1.4-1 1.4-2s-.6-1.7-1.4-2z" fill-opacity=".45"/></svg>
   </span></div><div class="island"></div>`;
 
+  /* CTA icons + buttons exactly as lockups.html: primary white (icon + text); others icon-only rounded squares, filled grey, no stroke */
+  const SVG = {
+    play: '<svg viewBox="0 0 24 24"><path d="M6 3.8v16.4c0 .8.9 1.3 1.6.8l12.5-8.2c.6-.4.6-1.3 0-1.7L7.6 3c-.7-.5-1.6 0-1.6.8z"/></svg>',
+    plus: '<svg class="st" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>',
+    check: '<svg class="st" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>',
+    restart: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.7 10.1l1.9-.6A6 6 0 1 0 7.8 7.8L10 10H3V3l2.4 2.4A8 8 0 0 1 12 4z"/></svg>',
+    info: '<svg class="st" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    bell: '<svg class="st" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg>',
+    arrow: '<svg class="st" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    grid: '<svg class="st" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  };
+  const ctas = (item) => `<div class="ctas">${item.ctas.map((c, i) => i === 0
+    ? `<span class="btn btn--primary">${SVG[c.icon] || ""}${esc(c.label)}</span>`
+    : `<span class="btn btn--ico">${SVG[c.icon] || ""}</span>`).join("")}</div>`;
+
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   function lockup(item, cls = "") {
     return `<div class="lk ${cls}" data-id="${item.id}">
       <div class="lk-logo"><img src="${item.logo}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
-      ${ui.metaRow(item)}${ui.extra(item)}${ui.ctas(item, { unfocused: true })}</div>`;
+      ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
   const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">
       ${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}<img class="l" src="${d.logo}" alt=""></div>`;
@@ -136,6 +151,7 @@
       const t = this._tr; if (!t) return; this._tr = null;
       clearTimeout(t.t);
       t.anims.forEach((a) => { try { a.cancel(); } catch (e) {} });
+      if (t.bg) { const b = t.bg; const a = b.animate([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: 700, fill: "forwards" }); a.onfinish = () => { b.pause(); b.remove(); }; }
       if (t.vid) { const v = t.vid; v.pause(); const a = v.animate([{ opacity: getComputedStyle(v).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => v.remove(); }
       this.device.classList.remove("is-trailer");
     },
@@ -149,8 +165,15 @@
       const media = c.after || [...c.host.children].filter((e) => e.tagName === "IMG").pop();   // c.after: the still the video sits on
       if (media) media.after(v); else c.host.prepend(v);
       tok.vid = v;
+      /* Immersive: the page backdrop becomes a large, blurred copy of the playing trailer (fades in over the blurred key art) */
+      const bg = document.createElement("video");
+      Object.assign(bg, { src: v.src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
+      bg.setAttribute("muted", ""); bg.setAttribute("playsinline", ""); bg.className = "bgv";
+      this.device.querySelector(".bgx").append(bg); tok.bg = bg;
       v.addEventListener("playing", () => {
         if (this._tr !== tok) return;
+        try { bg.currentTime = v.currentTime; } catch (e) {} bg.play().catch(() => {});
+        tok.anims.push(bg.animate([{ opacity: 0 }, { opacity: .95 }], { duration: 1000, easing: "ease", fill: "forwards" }));
         tok.anims.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
         this.device.classList.add("is-trailer");
         if (c.lk) this._collapse(tok, c.lk, c.gap ?? 14);
