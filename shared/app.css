@@ -123,3 +123,6 @@ video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; objec
 }
 .lk .insight span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lkhost { position: absolute; left: 0; right: 0; height: 0; z-index: 20; }
+
+/* No auto-advance (Mason 2026-12-01): hide the dwell/countdown bars on hero cards. */
+.pl .bar, .gt .bar { display: none !important; }

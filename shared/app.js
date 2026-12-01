@@ -114,9 +114,8 @@
       const step = (now) => {
         const dt = this._last ? now - this._last : 0; this._last = now;
         if (!this.paused && now > this.holdUntil && !this._touching) this.elapsed += dt;
-        const p = Math.min(this.elapsed / this.DWELL, 1);
-        this.ctrl.tick && this.ctrl.tick(p, this.index);
-        if (this.elapsed >= this.DWELL) this.next(false);
+        // NO auto-advance (Mason 2026-12-01): swipe/tap only; countdown fills always read 0
+        this.ctrl.tick && this.ctrl.tick(0, this.index);
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);

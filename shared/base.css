@@ -307,3 +307,6 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 
 /* ---------- Trailer layer (shared/stage.js): sits over the hero art, fades in after 4s ---------- */
 video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+
+/* No auto-advance anywhere (Mason 2026-12-01): hide every countdown/dwell bar. Live-event progress (.livebar) stays. */
+.peek__bar, .prog, .plane .pr, .np__bar, .thumb__bar, .row__bar, .tile .bar, .ptimer { display: none !important; }

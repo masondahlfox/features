@@ -190,9 +190,9 @@
       const dt = now - last; last = now;
       if (!paused) elapsed += dt;
       const d = Math.max(durationFor(i), kit.TRAILER_DWELL);   // 4s still + the trailer
-      onTick && onTick(Math.min(elapsed / d, 1), i, elapsed);
-      if (kit.peeks.length) { const w = (Math.min(elapsed / d, 1) * 100).toFixed(1) + "%"; kit.peeks.forEach((el) => (el.querySelector(".peek__bar i").style.width = w)); }
-      if (elapsed >= d) api.go(i + 1, 1);
+      // NO auto-advance (Mason 2026-12-01): titles change only on user input; the trailer just loops.
+      // elapsed still runs (e.g. 06's live takeover timing) but countdown fills always read 0.
+      onTick && onTick(0, i, elapsed);
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
