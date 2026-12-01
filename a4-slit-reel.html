@@ -10,14 +10,15 @@
 <link rel="stylesheet" href="shared/app.css?v=20261201b">
 <style>
   /* From C13 Slit Reel: the selected title is an open panel; the next titles stand beside it as narrow slits running off the
-     right edge, each with its logo upright at the bottom. Swipe left: the next slit opens into the panel and the open one
+     right edge, art only, no logos. Swipe left: the next slit opens into the panel and the open one
      closes and slides out left (smart-animate: slits slide and resize). The reel fills the hero; the lockup sits inside the open panel. */
   .reel { position: absolute; left: 0; top: 100px; width: 390px; height: 530px; }
-  .sl { position: absolute; top: 0; left: 0; height: 530px; border-radius: 14px; overflow: hidden; background: #111;
-    transition: left .7s var(--ease), width .7s var(--ease), opacity .6s var(--ease); }
+  .sl { position: absolute; top: 0; left: 0; height: 530px; border-radius: 6px; overflow: hidden; background: #111;
+    transition: left .7s var(--ease), width .7s var(--ease), opacity .6s var(--ease), border-radius .7s var(--ease); }
   .sl.snap { transition: none; }
   .sl > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .sl .dim { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.8), rgba(0,0,0,.25) 45%, rgba(0,0,0,.25)); transition: opacity .6s; pointer-events: none; }
+  .sl.open { border-radius: 18px; }
   .sl.open .dim { opacity: 0; }
   .sl .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 34%, rgba(0,0,0,0) 62%); opacity: 0; transition: opacity .6s; }
   .sl.open .shade { opacity: 1; }
@@ -29,8 +30,6 @@
   .sl .btn--ico { width: 40px; padding: 0; }
   .sl .btn--ico svg { width: 18px; height: 18px; }
   .sl .lk-logo img { max-width: 200px; max-height: 76px; }
-  .sl img.l { position: absolute; left: 50%; bottom: 12px; width: 20px; height: 80px; margin-left: -10px; object-fit: contain; object-position: 50% 100%; transition: opacity .4s; }
-  .sl.open img.l { opacity: 0; }
   .sl > .badge { position: absolute; left: 10px; top: 10px; opacity: 0; transition: opacity .4s; }
 </style>
 </head>
@@ -47,7 +46,7 @@ AppKit.init({
     const reel = el.querySelector("#reel"), N = K.N;
     const sl = K.data.map((d, j) => {
       reel.insertAdjacentHTML("beforeend", `<div class="sl" data-j="${j}"><img class="art" src="${K.art(d)}" style="object-position:${K.pos(d)}" alt="" draggable="false">
-        <div class="shade"></div><div class="lkhost"></div><div class="dim"></div><img class="l" src="${d.logo}" alt="">${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}</div>`);
+        <div class="shade"></div><div class="lkhost"></div><div class="dim"></div>${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}</div>`);
       return reel.lastElementChild;
     });
     /* slot k: 0 = open panel 290 wide at the margin; 1.. = 26px slits, 6px apart, off the right edge; -1 = closed off left */
