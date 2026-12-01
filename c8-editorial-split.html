@@ -8,7 +8,7 @@
 <title>C8 · Editorial Split — Fox One Multi-Hero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="shared/base.css?v=20261201a">
+<link rel="stylesheet" href="shared/base.css?v=20261201c">
 <style>
   /* Editorial split: full-bleed cinematic art opens from the center, the lockup holds a strong left column,
      a huge condensed headline sits top-right with an inline trailer, and the next title peeks in from the right edge. */
@@ -75,7 +75,7 @@
   .peek::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0) 45%), linear-gradient(90deg, rgba(0,0,0,.25), rgba(0,0,0,0) 40%); }
   .peek .plogo { position: absolute; z-index: 2; left: 18px; bottom: 22px; width: 124px; height: 64px; }
   .peek .plogo img { width: 100%; height: 100%; object-fit: contain; object-position: left bottom; }
-  .ptimer { position: absolute; z-index: 6; left: 1740px; top: 236px; width: 4px; height: 600px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .ptimer { display: none; position: absolute; z-index: 6; left: 1740px; top: 236px; width: 4px; height: 600px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
   .ptimer i { position: absolute; left: 0; right: 0; top: 0; height: var(--p, 0%); background: #fff; }
 
   /* Focus rings for nav and rail (outside the hero) */
@@ -90,10 +90,10 @@
   <div class="ptimer" id="ptimer"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201a"></script>
-<script src="shared/lockups-data.js?v=20261201a"></script>
-<script src="shared/art.js?v=20261201a"></script>
-<script src="shared/stage.js?v=20261201a"></script>
+<script src="shared/data.js?v=20261201c"></script>
+<script src="shared/lockups-data.js?v=20261201c"></script>
+<script src="shared/art.js?v=20261201c"></script>
+<script src="shared/stage.js?v=20261201c"></script>
 <script>
 const K = HeroKit.init({
   title: "C8 · Editorial Split",

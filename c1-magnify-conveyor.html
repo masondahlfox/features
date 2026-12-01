@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C1 · Magnify Conveyor — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261201a">
+<link rel="stylesheet" href="shared/base.css?v=20261201c">
 <style>
   .stage { --bgc: #070708; --fg: #fff; --fg2: rgba(255,255,255,.62); background: var(--bgc); transition: background .6s; }
   .stage.light { --bgc: #eeebe8; --fg: #121212; --fg2: rgba(0,0,0,.55); }
@@ -48,10 +48,10 @@
   <div class="prog" id="prog"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201a"></script>
-<script src="shared/lockups-data.js?v=20261201a"></script>
-<script src="shared/art.js?v=20261201a"></script>
-<script src="shared/stage.js?v=20261201a"></script>
+<script src="shared/data.js?v=20261201c"></script>
+<script src="shared/lockups-data.js?v=20261201c"></script>
+<script src="shared/art.js?v=20261201c"></script>
+<script src="shared/stage.js?v=20261201c"></script>
 <script>
 const K = HeroKit.init({
   title: "C1 · Magnify Conveyor",
@@ -63,7 +63,7 @@ const stage = K.stage, belt = document.getElementById("belt"), field = document.
 // SLOTS must be a multiple of N so the poster at the peak is always the title shown in the lockup
 const N = K.data.length, SLOTS = N * 2, HALF = SLOTS / 2;
 // Bell-curve sizing (px). Center-to-center spacing is the integral of width, so neighbours never overlap.
-const W_MAX = 900, W_MIN = 210, GAP = 24, A = 1.0, BASE = 1016, CX = 1800 - 900 / 2;   // selected tile is right-most, its right edge on the 120px margin
+const W_MAX = 900, W_MIN = 300, GAP = 24, A = 1.3, BASE = 1016, CX = 1800 - 900 / 2;   // selected tile is right-most, its right edge on the 120px margin
 const erf = (x) => { const t = 1 / (1 + .3275911 * Math.abs(x)); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
 const width = (u) => W_MIN + (W_MAX - W_MIN) * Math.exp(-((u / A) ** 2));
 /* integer slots: each tile sits GAP px left of its larger neighbour, so the spacing is even */

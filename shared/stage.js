@@ -329,7 +329,9 @@
       const v = document.createElement("video");
       Object.assign(v, { src: this.trailerSrc(tok.i), muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
       v.setAttribute("muted", ""); v.className = "k-trailer";
-      host.append(v); tok.vid = v;
+      /* sit right on top of the still, under any shade/scrim layered after it, so the page's fades still apply */
+      const media = [...host.children].filter((e) => e.tagName === "IMG" || e.classList.contains("art")).pop();
+      if (media) media.after(v); else host.prepend(v); tok.vid = v;
       const go = () => {
         if (this._tr !== tok) return;
         tok.anims.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
