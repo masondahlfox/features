@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A4 · Slit Reel — Fox One App Hero</title>
+<link rel="stylesheet" href="shared/app.css?v=20261201a">
+<style>
+  /* From C13 Slit Reel: the selected title is an open panel; the next titles stand beside it as narrow slits running off the
+     right edge, each with its logo upright at the bottom. Swipe left: the next slit opens into the panel and the open one
+     closes and slides out left (smart-animate: slits slide and resize). The lockup sits under the reel. */
+  .reel { position: absolute; left: 0; top: 98px; width: 390px; height: 290px; }
+  .sl { position: absolute; top: 0; left: 0; height: 290px; border-radius: 14px; overflow: hidden; background: #111;
+    transition: left .7s var(--ease), width .7s var(--ease), opacity .6s var(--ease); }
+  .sl.snap { transition: none; }
+  .sl > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .sl .dim { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.8), rgba(0,0,0,.25) 45%, rgba(0,0,0,.25)); transition: opacity .6s; pointer-events: none; }
+  .sl.open .dim { opacity: 0; }
+  .sl img.l { position: absolute; left: 50%; bottom: 12px; width: 26px; height: 64px; margin-left: -13px; object-fit: contain; object-position: 50% 100%; transition: opacity .4s; }
+  .sl.open img.l { opacity: 0; }
+  .sl .badge { position: absolute; left: 10px; top: 10px; opacity: 0; transition: opacity .4s; }
+  .sl.open .badge { opacity: 1; }
+  .lkhost { bottom: 22px; }
+</style>
+</head>
+<body>
+<script src="shared/data.js?v=20261201a"></script>
+<script src="shared/lockups-data.js?v=20261201a"></script>
+<script src="shared/stage.js?v=20261201a"></script>
+<script src="shared/app.js?v=20261201a"></script>
+<script>
+AppKit.init({
+  heroH: 670,
+  hero(el, K) {
+    el.innerHTML = `<div class="reel" id="reel"></div><div class="lkhost" id="lkh"></div>`;
+    const reel = el.querySelector("#reel"), lkh = el.querySelector("#lkh"), N = K.N;
+    const sl = K.data.map((d, j) => {
+      reel.insertAdjacentHTML("beforeend", `<div class="sl" data-j="${j}"><img class="art" src="${K.art(d)}" style="object-position:${K.pos(d)}" alt="" draggable="false">
+        <div class="dim"></div><img class="l" src="${d.logo}" alt="">${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}</div>`);
+      return reel.lastElementChild;
+    });
+    /* slot k: 0 = open panel 290 wide at the margin; 1.. = 26px slits, 6px apart, off the right edge; -1 = closed off left */
+    const PW = 280, S = 30, G = 6;
+    const geo = (k) => k === 0 ? [16, PW] : k > 0 ? [16 + PW + G + (k - 1) * (S + G), S] : [16 - G - S, S];
+    const put = (s, k) => { const [x, w] = geo(k); s.style.left = x + "px"; s.style.width = w + "px"; s.style.opacity = k < 0 ? 0 : 1; s.classList.toggle("open", k === 0); };
+    const rel = (j, i) => { let k = (j - i + N) % N; if (k === N - 1) k = -1; return k; };
+    function go(i, prev) {
+      sl.forEach((s, j) => {
+        const k = rel(j, i), was = prev == null ? k : rel(j, prev);
+        if (prev != null && Math.abs(k - was) > 1) { s.classList.add("snap"); put(s, k); void s.offsetWidth; s.classList.remove("snap"); }
+        else put(s, k);
+      });
+      K.swapLockup(lkh, K.data[i]);
+    }
+    go(0);
+    K.swipe(el, { onTap: (e) => { const s = e.target.closest(".sl"); if (s && !s.classList.contains("open")) K.go(+s.dataset.j, 1, true); } });
+    return {
+      go,
+      trailer: (i) => ({ host: sl[i], after: sl[i].querySelector(".art"), lk: lkh.querySelector(".lk:not(.leave)"), pos: K.pos(K.data[i]) }),
+    };
+  },
+});
+</script>
+</body>
+</html>

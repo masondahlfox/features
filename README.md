@@ -35,3 +35,13 @@ All metadata text in `shared/data.js` is still mock. Title art for C2's masks is
 - Stage is authored at 1920×1080 and scaled to fit the window. Press `F` for true 1:1 pixels.
 - Videos are transcoded to H.264 because source HEVC clips won't play reliably in Chrome.
 - The nav strip and rail strip are cropped from `22LR.template.home`.
+
+## App (iOS) concepts
+The index has an **LR / App** slider. LR = the living-room (TV) concepts above. App = iPhone hero concepts at 390×844 (portrait), built from the FOX One app template: status bar, FOX One logo top center, hub chips, rails, floating tab bar (Home, Live, Shorts, My Stuff) + search button.
+| File | LR source | Idea |
+|---|---|---|
+| `a1-magnify-swipe.html` | C1 Magnify Conveyor | Big portrait card with the lockup inside; the next card waits smaller on the right. |
+| `a2-depth-stack.html` | C5 Depth Queue | 16:9 card stack (trailer plays in the front card); lockup below. |
+| `a3-game-dash.html` | C7 Game Dash | Full-bleed art, lockup, and a tile row (selected tile leftmost and larger). |
+| `a4-slit-reel.html` | C13 Slit Reel | Open panel with the next titles as slits off the right edge; lockup below. |
+Swipe left/right on the hero (or ← → on desktop). Shared code: `shared/app.css` + `shared/app.js` (AppKit); lockups come from `shared/lockups-data.js` via `HeroKit.ui`.

@@ -1,0 +1,171 @@
+/* AppKit — iOS app hero prototypes (390×844 portrait).
+   Shared phone chrome from app.template.home (status bar, FOX One logo, hub chips, rails, floating tab bar + search),
+   lockups from HeroKit.ui + shared/lockups-data.js, the immersive blurred backdrop, auto-advance, swipe input,
+   and the trailer (still art 0–4s, then the trailer fades in; meta fades, logo glides down onto the buttons, buttons stay put).
+   Load order: data.js → lockups-data.js → stage.js (for HeroKit.ui / ICONS only; HeroKit.init is never called) → app.js.
+   A page calls AppKit.init({ hero(el, K) { …; return { go(i, prev, dir), trailer(i) → { host, lk } } } }). */
+(function () {
+  const HK = window.HeroKit, ui = HK.ui, ICONS = HK.ICONS;
+  const D = window.HERO_DATA || [], N = D.length;
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  const TAB = {
+    home: '<svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19z"/><path d="M11 14.2h2v4h-2z" fill="#3a3a3e"/></svg>',
+    live: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></svg>',
+    shorts: '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="15" rx="2"/><path d="M10.6 7.6v5l4-2.5z"/><path d="M10 21v.2M14 21v.2"/></svg>',
+    mystuff: '<svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11.5" rx="2"/><path d="M6 6.2h12M8 3.5h8M8.8 14.6l2.3 2.3 4.4-4.6"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.8 15.8 4.4 4.4"/></svg>',
+    hubs: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.4"/><rect x="13" y="3" width="8" height="8" rx="4"/><rect x="3" y="13" width="8" height="8" rx="2.4"/><rect x="13" y="13" width="8" height="8" rx="2.4"/></svg>',
+  };
+  const SBAR = `<div class="sbar"><b>9:41</b><span>
+    <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg>
+    <svg viewBox="0 0 16 12"><path d="M8 2.6c2.3 0 4.4.9 6 2.4l1.3-1.3A10.3 10.3 0 0 0 8 .7 10.3 10.3 0 0 0 .7 3.7L2 5c1.6-1.5 3.7-2.4 6-2.4zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.3A6.6 6.6 0 0 0 8 4.4c-1.8 0-3.5.7-4.7 1.9l1.3 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 10.8l2-2a2.8 2.8 0 0 0-4 0z"/></svg>
+    <svg viewBox="0 0 28 13" style="height:13px"><rect x=".5" y=".5" width="24" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="21" height="9" rx="2.2"/><path d="M26 4.5v4c.8-.3 1.4-1 1.4-2s-.6-1.7-1.4-2z" fill-opacity=".45"/></svg>
+  </span></div><div class="island"></div>`;
+
+  /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
+  function lockup(item, cls = "") {
+    return `<div class="lk ${cls}" data-id="${item.id}">
+      <div class="lk-logo"><img src="${item.logo}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
+      ${ui.metaRow(item)}${ui.extra(item)}${ui.ctas(item, { unfocused: true })}</div>`;
+  }
+  const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">
+      ${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}<img class="l" src="${d.logo}" alt=""></div>`;
+
+  const K = {
+    data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null,
+    DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000,
+    art: (d) => `assets/titles/${d.id}/key-16x9.jpg`,
+    pos: (d) => `${Math.round((d.focusX ?? .5) * 100)}% 50%`,
+    trailerSrc: (i) => `assets/titles/${D[i].id === "eagles-cowboys" ? "eagles-cowboys" : "accused"}/video.mp4`,
+
+    init(opts) {
+      document.body.innerHTML = `<div class="device" id="device">
+        <div class="bgx" aria-hidden="true">${D.map((d) => `<img src="assets/titles/${d.id}/bg-blur.jpg" alt="">`).join("")}</div>
+        <div class="scroll" id="scroll">
+          <div class="hero" id="hero"></div>
+          <div class="chips"><div class="chip chip--hubs">${TAB.hubs}Hubs</div><div class="chip">News</div><div class="chip">NFL</div><div class="chip">Sports</div><div class="chip">Reality</div></div>
+          <div class="row"><div class="tiles">${[1, 2, 3].map((k) => tile(D[k % N])).join("")}</div></div>
+          <div class="row"><h3 class="live">Live Lineup</h3><div class="tiles">${[0, 4, 5].map((k) => tile(D[k % N])).join("")}</div></div>
+          <div class="row"><h3>Trending</h3><div class="tiles">${[3, 2, 1].map((k) => tile(D[k % N])).join("")}</div></div>
+          <div class="pad-end"></div>
+        </div>
+        ${SBAR}<img class="foxlogo" src="assets/ui/fox-one-logo.png" alt="FOX One">
+        <nav class="tabbar">
+          <div class="tab on">${TAB.home}Home</div><div class="tab">${TAB.live}Live</div><div class="tab">${TAB.shorts}Shorts</div><div class="tab">${TAB.mystuff}My Stuff</div>
+        </nav><div class="searchbtn">${TAB.search}</div><div class="homebar"></div></div>`;
+      if (opts.heroH) document.documentElement.style.setProperty("--hero-h", opts.heroH + "px");
+      this.device = document.getElementById("device");
+      this.heroEl = document.getElementById("hero");
+      this._bgx = [...document.querySelectorAll(".bgx img")];
+      const fit = () => {
+        const phone = innerWidth < 520;
+        document.body.classList.toggle("bare", phone);
+        const pad = phone ? 0 : 48;
+        this.device.style.setProperty("--s", Math.min((innerWidth - pad) / 390, (innerHeight - pad) / 844));
+      };
+      addEventListener("resize", fit); fit();
+
+      this.ctrl = opts.hero(this.heroEl, this);
+      this.setBackdrop(0); this.trailerArm(0);
+      addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") this.next(true); else if (e.key === "ArrowLeft") this.prev(true);
+        else if (e.key === " ") this.paused = !this.paused; else return;
+        e.preventDefault();
+      });
+      this._loop();
+      return this;
+    },
+
+    /* ---------- Rotation: 16s per title (4s still + trailer); any touch holds it for 8s ---------- */
+    elapsed: 0, paused: false, holdUntil: 0, _last: 0, _lastGo: 0,
+    go(n, dir = 1, manual = false) {
+      const t = performance.now();
+      if (manual) { if (t - this._lastGo < 420) return; this.holdUntil = t + this.HOLD; }
+      this._lastGo = t;
+      const prev = this.index; this.index = ((n % N) + N) % N; this.elapsed = 0;
+      this.ctrl.go(this.index, prev, dir);
+      this.setBackdrop(this.index); this.trailerArm(this.index);
+    },
+    /* Crossfade the lockup inside `host` (a bottom-anchored box): old one fades out, new one fades + rises in */
+    swapLockup(host, item) {
+      host.querySelectorAll(".lk").forEach((o) => { o.classList.remove("enter"); o.classList.add("leave"); setTimeout(() => o.remove(), 320); });
+      host.insertAdjacentHTML("beforeend", lockup(item, "enter"));
+      return host.lastElementChild;
+    },
+    next(m) { this.go(this.index + 1, 1, m); },
+    prev(m) { this.go(this.index - 1, -1, m); },
+    _loop() {
+      const step = (now) => {
+        const dt = this._last ? now - this._last : 0; this._last = now;
+        if (!this.paused && now > this.holdUntil && !this._touching) this.elapsed += dt;
+        const p = Math.min(this.elapsed / this.DWELL, 1);
+        this.ctrl.tick && this.ctrl.tick(p, this.index);
+        if (this.elapsed >= this.DWELL) this.next(false);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    },
+    setBackdrop(i) { this._bgx.forEach((im, n) => im.classList.toggle("on", n === i)); },
+
+    /* ---------- Swipe: horizontal flick on `el` pages the hero; vertical drags still scroll the page ---------- */
+    swipe(el, { onTap } = {}) {
+      el.classList.add("swipe");
+      let x0 = 0, y0 = 0, id = null, moved = false;
+      el.addEventListener("pointerdown", (e) => { id = e.pointerId; x0 = e.clientX; y0 = e.clientY; moved = false; this._touching = true; });
+      el.addEventListener("pointermove", (e) => { if (e.pointerId === id && Math.abs(e.clientX - x0) > 8) moved = true; });
+      const end = (e) => {
+        if (e.pointerId !== id) return; id = null; this._touching = false;
+        const s = this.device.getBoundingClientRect().width / 390 || 1;
+        const dx = (e.clientX - x0) / s, dy = (e.clientY - y0) / s;
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? this.next(true) : this.prev(true); }
+        else if (!moved && onTap) onTap(e);
+      };
+      el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+      el.addEventListener("dragstart", (e) => e.preventDefault());
+    },
+
+    /* ---------- Trailer: 4s still, then video fades in over the hero art; lockup collapses to logo + buttons ---------- */
+    _tr: null,
+    trailerArm(i) {
+      this.trailerStop();
+      const tok = this._tr = { i, anims: [], vid: null };
+      tok.t = setTimeout(() => this._trailerStart(tok), this.TRAILER_AT);
+    },
+    trailerStop() {
+      const t = this._tr; if (!t) return; this._tr = null;
+      clearTimeout(t.t);
+      t.anims.forEach((a) => { try { a.cancel(); } catch (e) {} });
+      if (t.vid) { const v = t.vid; v.pause(); const a = v.animate([{ opacity: getComputedStyle(v).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => v.remove(); }
+      this.device.classList.remove("is-trailer");
+    },
+    _trailerStart(tok) {
+      if (this._tr !== tok) return;
+      const c = this.ctrl.trailer(tok.i); if (!c || !c.host) return;
+      const v = document.createElement("video");
+      Object.assign(v, { src: this.trailerSrc(tok.i), muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.className = "k-trailer";
+      v.style.objectPosition = c.pos || "50% 50%";
+      const media = c.after || [...c.host.children].filter((e) => e.tagName === "IMG").pop();   // c.after: the still the video sits on
+      if (media) media.after(v); else c.host.prepend(v);
+      tok.vid = v;
+      v.addEventListener("playing", () => {
+        if (this._tr !== tok) return;
+        tok.anims.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
+        this.device.classList.add("is-trailer");
+        if (c.lk) this._collapse(tok, c.lk, c.gap ?? 14);
+      }, { once: true });
+      v.play().catch(() => {});
+    },
+    /* Meta fades; the logo translates down to sit `gap` px above the CTAs. CTAs never move (lockup is bottom-anchored).
+       Distance is layout-based (offsetTop), so it is immune to in-flight transforms. */
+    _collapse(tok, lk, gap) {
+      const logo = lk.querySelector(".lk-logo"), ctas = lk.querySelector(".ctas");
+      [...lk.children].forEach((e) => { if (e !== logo && e !== ctas) tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" })); });
+      if (!logo || !ctas) return;
+      const dy = ctas.offsetTop - (logo.offsetTop + logo.offsetHeight) - gap;
+      if (dy > 2) tok.anims.push(logo.animate([{ transform: "none" }, { transform: `translateY(${dy.toFixed(1)}px)` }], { duration: 700, delay: 150, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" }));
+    },
+  };
+  window.AppKit = K;
+})();

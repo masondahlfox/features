@@ -1,0 +1,124 @@
+/* ============================================================
+   Fox One · iOS app hero prototypes (App tab on the index)
+   Authored at 390×844 CSS px (iPhone, portrait) from app.template.home and scaled to fit the window.
+   Chrome from the template: status bar · FOX One logo top center · hub chips row · rail ·
+   floating tab bar (Home, Live, Shorts, My Stuff) + separate round search button.
+   Lockups reuse HeroKit.ui (shared/stage.js) + shared/lockups-data.js, restyled here at phone size.
+   ============================================================ */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+:root {
+  --f-ui: Inter, -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --ink: #fff; --ink-2: rgba(255,255,255,.82); --ink-3: rgba(255,255,255,.55);
+  --live: #9e0022; --live-hot: #e0102f; --tagline: #4be34b;
+  --ease: cubic-bezier(.2,.8,.2,1); --ease-out: cubic-bezier(.16,1,.3,1);
+  --m: 16px;                 /* phone side margin */
+  --hero-h: 650px;           /* hero area: top of screen to the hub chips */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0b0d; }
+body { font-family: var(--f-ui); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+img { display: block; -webkit-user-drag: none; user-select: none; }
+
+/* ---------- Phone frame: 390×844, scaled to fit; full-bleed on a real phone ---------- */
+.device {
+  position: absolute; left: 50%; top: 50%; width: 390px; height: 844px;
+  transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center;
+  border-radius: 54px; overflow: hidden; background: #070708; isolation: isolate;
+  box-shadow: 0 0 0 10px #1c1c1f, 0 0 0 11px #3a3a3f, 0 40px 120px rgba(0,0,0,.7);
+}
+body.bare .device { border-radius: 0; box-shadow: none; }
+
+/* Immersive backdrop: current title's key art, pre-blurred, darkened, crossfades. Never plain black. */
+.bgx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #070708; }
+.bgx img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease); }
+.bgx img.on { opacity: .95; }
+.bgx::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(7,7,8,.55) 0%, rgba(7,7,8,.25) 30%, rgba(7,7,8,.55) 70%, rgba(7,7,8,.92) 100%); }
+
+/* Status bar + FOX One logo */
+.sbar { position: absolute; z-index: 90; left: 0; top: 0; width: 100%; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 4px 30px 0 46px; pointer-events: none; }
+.sbar b { font: 600 17px/1 var(--f-ui); letter-spacing: -.01em; }
+.sbar span { display: flex; gap: 6px; align-items: center; }
+.sbar svg { height: 12px; fill: #fff; }
+.island { position: absolute; z-index: 91; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
+body.bare .island { display: none; }
+.foxlogo { position: absolute; z-index: 80; left: 50%; top: 58px; width: 72px; height: 17px; margin-left: -36px; pointer-events: none; filter: drop-shadow(0 2px 10px rgba(0,0,0,.4)); }
+
+/* Scrolling page: hero, hub chips, rails. The tab bar floats over it. */
+.scroll { position: absolute; inset: 0; z-index: 10; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.hero { position: relative; height: var(--hero-h); }
+.chips { display: flex; gap: 8px; padding: 13px var(--m) 0; overflow: hidden; }
+.chip { flex: none; width: 82px; height: 53px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; text-align: center;
+  background: linear-gradient(180deg, rgba(40,40,44,.92), rgba(22,22,25,.92)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); font: 700 12px/1.15 var(--f-ui); }
+.chip svg { width: 15px; height: 15px; fill: #fff; flex: none; }
+.chip--hubs { font-size: 14px; }
+.row { padding-top: 22px; }
+.row h3 { padding: 0 var(--m) 10px; font: 700 17px/1 var(--f-ui); letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+.row h3.live::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--live-hot); }
+.tiles { display: flex; gap: 10px; padding: 0 var(--m); overflow: hidden; }
+.tile { position: relative; flex: none; width: 229px; height: 129px; border-radius: 10px; overflow: hidden; background: #15161a; }
+.tile img.a { width: 100%; height: 100%; object-fit: cover; }
+.tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,0) 55%); }
+.tile img.l { position: absolute; z-index: 1; left: 12px; bottom: 12px; max-width: 110px; max-height: 34px; object-fit: contain; object-position: left bottom; }
+.tile .badge { position: absolute; z-index: 2; left: 8px; top: 8px; }
+.pad-end { height: 130px; }
+
+/* Floating tab bar + separate search button (template) */
+.tabbar { position: absolute; z-index: 95; left: 20px; bottom: 16px; width: 279px; height: 61px; border-radius: 31px; display: flex; align-items: center; padding: 0 4px;
+  background: rgba(58,58,62,.72); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.35); }
+.tab { flex: 1; height: 53px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 500 10.5px/1 var(--f-ui); color: rgba(255,255,255,.78); }
+.tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tab.on { flex: 1.15; background: rgba(255,255,255,.14); color: #fff; }
+.tab.on svg { fill: currentColor; stroke: none; }
+.searchbtn { position: absolute; z-index: 95; left: 310px; bottom: 16px; width: 61px; height: 61px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(58,58,62,.72); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.35); }
+.searchbtn svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.homebar { position: absolute; z-index: 96; left: 50%; bottom: 6px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgba(255,255,255,.85); pointer-events: none; }
+
+/* ---------- Lockup (phone scale): title logo · meta row · lockup lines · CTAs. Bottom-anchored so CTAs never move. ---------- */
+.lk { position: absolute; left: var(--m); right: var(--m); bottom: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.lk > * + * { margin-top: 8px; }
+.lk > .lk-logo + * { margin-top: 12px; }
+.lk-logo { transform-origin: left bottom; }
+.lk-logo img { max-width: 220px; max-height: 84px; width: auto; height: auto; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 18px rgba(0,0,0,.4)); }
+.lk .meta { display: flex; flex-wrap: wrap; row-gap: 6px; align-items: center; gap: 6px 12px; font: 500 11.5px/1 var(--f-ui); letter-spacing: .02em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.lk .meta .net { font-weight: 900; font-size: 12.5px; letter-spacing: -.04em; }
+.badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; font: 700 11.5px/1 var(--f-ui); text-transform: none; letter-spacing: 0; white-space: nowrap; background: #000; color: #fff; }
+.badge--live { background: var(--live); }
+.badge--premiere { background: linear-gradient(90deg, #c9a24b, #f3d98b); color: #1b1400; }
+.lk .tagline { font: 700 11.5px/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .02em; color: var(--tagline); }
+.lk .ep { font: 600 13px/1.25 var(--f-ui); }
+.lk .insight { display: flex; gap: 8px; font: 400 12.5px/1.35 var(--f-ui); color: var(--ink-2); max-width: 340px; }
+.lk .insight i { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 9px; background: radial-gradient(circle at 35% 30%, #8a8a92, #2a2a30); }
+.lk .desc { font: 400 12.5px/1.38 var(--f-ui); color: var(--ink-2); max-width: 340px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lk .lk-prog { display: flex; align-items: center; gap: 10px; font: 500 11px/1 var(--f-ui); text-transform: uppercase; color: var(--ink-2); }
+.lk .lk-prog__bar { width: 150px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); overflow: hidden; }
+.lk .lk-prog__bar i { display: block; height: 100%; width: var(--p); background: #fff; }
+.lk .lk-prog--live .lk-prog__bar i { background: var(--live-hot); }
+/* CTAs: first = primary (white, icon + text); others = icon-only round secondaries */
+.lk .ctas { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.btn { height: 44px; padding: 0 20px 0 16px; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #000; font: 600 15px/1 var(--f-ui); white-space: nowrap; }
+.btn svg { width: 17px; height: 17px; fill: currentColor; }
+.btn svg.st { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn--round { width: 44px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(0,0,0,.18); color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); }
+.btn--round svg { width: 20px; height: 20px; }
+
+/* Lockup in/out: one simple fade + short rise for the whole group */
+.lk.enter { animation: lkIn .55s var(--ease) both; animation-delay: .12s; }
+.lk.leave { opacity: 0; transition: opacity .3s; }
+@keyframes lkIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Trailer layer: sits over the still art, fades in after 4s */
+video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+
+/* Hero swipe surfaces */
+.swipe { touch-action: pan-y; cursor: grab; }
+.swipe:active { cursor: grabbing; }
+
+@media (prefers-reduced-motion: reduce) {
+  .device *, .device *::before, .device *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+.lk .insight span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lkhost { position: absolute; left: 0; right: 0; height: 0; z-index: 20; }
