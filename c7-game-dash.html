@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C7 · Game Dash — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261201d">
+<link rel="stylesheet" href="shared/base.css?v=20261201e">
 <style>
   @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .stage { background: #05060a; --acc: #00a5b5; }
@@ -40,6 +40,7 @@
   /* focus ring: plain white ring, no glow or spin (TV-safe) */
   .tile .ring { position: absolute; inset: -8px; border-radius: calc(var(--r-tile) + 8px); opacity: 0; transition: opacity .25s; box-shadow: inset 0 0 0 4px #fff; }
   .tile.f .ring { opacity: 1; }
+  .stage:has(.info .btn.is-focused) .tile.f .ring { opacity: 0; }   /* focus moved into the lockup buttons */
   .tile.f .in > img { filter: none; }
 
   /* ---------- Info ---------- */
@@ -78,16 +79,17 @@
   <div class="launch"><div class="box"><img id="lLogo" alt=""><div class="ld"><i></i></div><p id="lTxt">Starting</p></div></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201d"></script>
-<script src="shared/lockups-data.js?v=20261201d"></script>
-<script src="shared/art.js?v=20261201d"></script>
-<script src="shared/stage.js?v=20261201d"></script>
+<script src="shared/data.js?v=20261201e"></script>
+<script src="shared/lockups-data.js?v=20261201e"></script>
+<script src="shared/art.js?v=20261201e"></script>
+<script src="shared/stage.js?v=20261201e"></script>
 <script>
 const K = HeroKit.init({
   title: "C7 · Game Dash",
   notes: "A game-console dashboard for the hero. The focused title takes over the whole screen, and the hero IS a row of tiles: ← → snap focus from tile to tile with a glow ring, a shine sweep and a little overshoot, and OK plays. Under the row, just the title, one meta row and one line. ↓ always leaves for the Live Lineup row, ↑ goes to the nav.",
   rail: false,
-  heroMode: "carousel",
+  heroMode: "split",
+  heroItems: () => [...document.querySelectorAll("#info .swap .ctas .btn"), document.querySelector("#row .tile.f")].filter(Boolean),
 });
 const N = K.data.length, stage = K.stage, row = document.getElementById("row"), info = document.getElementById("info"), bd = document.getElementById("bd");
 const name = (d) => d.logoAlt || d.id;
@@ -150,7 +152,7 @@ K.rot = K.Rotator({
 /* ---------- Keys ---------- */
 let launchT = 0;
 K.onKey((e) => {
-  if (e.key === "Enter" && K.zone === "hero") {
+  if (e.key === "Enter" && K.zone === "hero" && !info.querySelector(".ctas .btn.is-focused:not(:first-child)")) {
     if (stage.classList.contains("launching")) return true;
     const d = K.data[K.rot.index];
     document.getElementById("lTxt").textContent = d.type === "live" ? "Joining live" : "Starting";
@@ -160,7 +162,7 @@ K.onKey((e) => {
   }
 });
 
-K.trailerCfg = { host: () => layers[K.rot.index], root: () => info.querySelector(".swap"), logo: () => info.querySelector(".swap .ttl") };
+K.trailerCfg = { host: () => layers[K.rot.index], root: () => info.querySelector(".swap"), logo: () => { const f = tiles.get(v); return f && f.querySelector(".lg"); } };   // the visible title is the focused tile's logo, parked in the lockup
 show(0);
 K.refreshHud();
 </script>

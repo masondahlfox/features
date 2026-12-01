@@ -212,7 +212,7 @@
      No vertical scrolling inside the hero. */
   function Focus(kit, opts) {
     const stage = kit.stage, mode = opts.heroMode || "ctas", HOLD = 8000;
-    const st = { zone: "hero", cta: 0, nav: 1, tile: 0, userPaused: false, holdUntil: 0, want: null };
+    const st = { zone: "hero", cta: mode === "split" ? 99 : 0, nav: 1, tile: 0, userPaused: false, holdUntil: 0, want: null };
     let heroItems = opts.heroItems;
     const navEls = () => [...stage.querySelectorAll(".fo-nav__item, .fo-nav__profile")];
     const tiles = () => [...stage.querySelectorAll(".rail-tiles .tile-p")];
@@ -230,7 +230,7 @@
       stage.classList.toggle("at-rail", st.zone === "rail");
       stage.classList.toggle("nav-focus", st.zone === "nav");
       stage.classList.toggle("hero-focus", st.zone === "hero");
-      if (st.zone === "hero" && mode === "ctas") {
+      if (st.zone === "hero" && (mode === "ctas" || mode === "split")) {
         // Every rendered CTA row mirrors the focused index, so crossfading slides never flash the wrong state
         if (heroItems) { const b = heroItems() || []; const n = Math.min(st.cta, b.length - 1); if (b[n]) b[n].classList.add("is-focused"); }
         else stage.querySelectorAll(".ctas").forEach((g) => { const b = g.querySelectorAll(".btn"); const n = Math.min(st.cta, b.length - 1); if (b[n]) b[n].classList.add("is-focused"); });
@@ -280,7 +280,14 @@
         } else {
           if (k === "ArrowUp") st.zone = "nav";
           else if (k === "ArrowDown") st.zone = "rail";
-          else if (mode === "carousel") {
+          else if (mode === "split") {
+            // "split": focus row is [CTA buttons…, focused tile]. → on the tile always pages; ← walks back into the
+            // buttons and stops on the first CTA; → from the buttons returns to the tile.
+            const items = heroBtns(), n = items.length || 1, cur = Math.min(st.cta, n - 1);
+            if (k === "ArrowRight") { if (cur >= n - 1) { page(1); st.cta = 99; } else st.cta = cur + 1; }
+            else if (k === "ArrowLeft") st.cta = Math.max(0, cur - 1);
+            else if (k === "Enter") press(items[cur]);
+          } else if (mode === "carousel") {
             if (k === "ArrowRight") page(1); else if (k === "ArrowLeft") page(-1); else return false;
           } else {
             const n = heroBtns().length || 1;
