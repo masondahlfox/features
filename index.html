@@ -78,7 +78,7 @@ const OPTS = [
 const APP = [
   ["a1-magnify-swipe.html?v=20261201r", "a1", "Magnify Swipe"],
   ["a2-depth-stack.html?v=20261201r", "a2", "Depth Stack"],
-  ["a4-curtains.html?v=20261201s", "a4", "Curtains"],
+  ["a4-curtains.html?v=20261201t", "a4", "Curtains"],
   ["a5-card-stack.html?v=20261201r", "a5", "Card Stack"],
   ["a6-scroll-wheel.html?v=20261201r", "a6", "Scroll Wheel"],
   ["a7-flex-row.html?v=20261201r", "a7", "Flex Row"],
@@ -91,7 +91,7 @@ const card = ([f, th, t]) => `
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
 document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261201p", "lockups", "Hero Lockups"]);
 document.getElementById("grid").innerHTML = OPTS.map(card).join("");
-document.getElementById("app").innerHTML = APP.map(card).join("").replace(/\.jpg\?v=\w+/g, ".jpg?v=20261201s");
+document.getElementById("app").innerHTML = APP.map(card).join("").replace(/\.jpg\?v=\w+/g, ".jpg?v=20261201t");
 /* LR / App slider: LR = living-room (TV) concepts, App = iOS app concepts. Choice is kept in the URL hash (#app). */
 const seg = document.getElementById("seg");
 function view(v) {
