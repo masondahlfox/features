@@ -89,14 +89,14 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
   height: var(--ctl-h); padding: 0 24px; border-radius: var(--r-ctl); display: inline-flex; align-items: center;
   font: 500 var(--t-nav)/1 var(--f-ui); color: var(--ink-2); white-space: nowrap;
 }
-.fo-nav__item svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.fo-nav__item svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.5;   /* search glyph drawn ~43px, equal to the 44px profile icon */ stroke-linecap: round; }
 .fo-nav__item--icon { width: var(--ctl-h); padding: 0; justify-content: center; }
 .fo-nav__item.is-active { background: var(--pill); color: #fff; font-weight: 600; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .fo-nav__profile {
   margin-left: auto; width: var(--ctl-h); height: var(--ctl-h); border-radius: var(--r-ctl); overflow: hidden;
   display: grid; place-items: center; border-radius: 50%; color: rgba(255,255,255,.85);
 }
-.fo-nav__profile img { width: 48px; height: 48px; display: block; }   /* FOX One profile asset (Mason, 2026-12-01) */
+.fo-nav__profile img { width: 44px; height: 44px; display: block; }   /* FOX One profile asset (Mason, 2026-12-01) */
 
 /* ---------- Next rail: Live Lineup row below the hero (D-pad ↓ destination) ---------- */
 .page-rail {
