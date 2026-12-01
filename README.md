@@ -43,5 +43,8 @@ The index has an **LR / App** slider. LR = the living-room (TV) concepts above. 
 | `a1-magnify-swipe.html` | C1 Magnify Conveyor | Big portrait card with the lockup inside; the next card waits smaller on the right. |
 | `a2-depth-stack.html` | C5 Depth Queue | 16:9 card stack (trailer plays in the front card); lockup below. |
 | `a3-game-dash.html` | C7 Game Dash | Full-bleed art, lockup, and a tile row (selected tile leftmost and larger). |
-| `a4-slit-reel.html` | C13 Slit Reel | Open panel with the next titles as slits off the right edge; lockup below. |
+| `a4-slit-reel.html` | C13 Slit Reel | Open panel with the next titles as slits off the right edge. |
+| `a5-card-stack.html` | Mason's card-stack reference | Big front card; next titles stacked straight up behind it, centered. |
+| `a6-scroll-wheel.html` | Mason's scroll-wheel reference | Cards on the rim of a wheel; swipe turns it one notch. |
+| `a7-flex-row.html` | Mason's flex-row reference | Wide centered card with narrow strips on both sides; cards trade widths as you swipe. |
 Swipe left/right on the hero (or ← → on desktop). Shared code: `shared/app.css` + `shared/app.js` (AppKit); lockups come from `shared/lockups-data.js` via `HeroKit.ui`.

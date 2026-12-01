@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A6 · Scroll Wheel — Fox One App Hero</title>
+<link rel="stylesheet" href="shared/app.css?v=20261201p">
+<style>
+  /* Scroll wheel (Mason's reference): the titles stand on the rim of a big wheel whose hub sits far below the screen.
+     The selected card stands upright, front and center; its neighbours lean away on either side as the peek.
+     Swipe: the whole wheel turns one notch (one rotate transform per card, pivot = wheel hub). */
+  .wrap { position: absolute; inset: 0; }
+  .wh { position: absolute; left: 45px; top: 140px; width: 300px; height: 488px; border-radius: 20px; overflow: hidden; background: #111;
+    transform-origin: 50% 1300px; box-shadow: 0 24px 60px rgba(0,0,0,.5);
+    transition: transform .75s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
+  .wh.snap { transition: none; }
+  .wh > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .wh .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 36%, rgba(0,0,0,0) 64%); }
+  .wh .fog { position: absolute; inset: 0; background: #070708; pointer-events: none; transition: opacity .7s var(--ease); }
+  .wh .lkhost { bottom: 22px; }
+  .wh .lk .ctas { gap: 6px; }
+  .wh .btn { height: 40px; font-size: 13px; padding: 0 12px 0 11px; gap: 6px; }
+  .wh .btn svg { width: 15px; height: 15px; }
+  .wh .btn--ico { width: 40px; padding: 0; }
+  .wh .btn--ico svg { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+<script src="shared/data.js?v=20261201p"></script>
+<script src="shared/lockups-data.js?v=20261201p"></script>
+<script src="shared/stage.js?v=20261201p"></script>
+<script src="shared/app.js?v=20261201p"></script>
+<script>
+AppKit.init({
+  heroH: 650,
+  hero(el, K) {
+    el.innerHTML = `<div class="wrap" id="wrap"></div>`;
+    const wrap = el.querySelector("#wrap"), N = K.N;
+    const cards = K.data.map((d, j) => { wrap.insertAdjacentHTML("beforeend", `<div class="wh" data-j="${j}"><img class="art" src="${K.art(d)}" style="object-position:${K.pos(d)}" alt="" draggable="false"><div class="shade"></div><div class="lkhost"></div><div class="fog"></div></div>`); return wrap.lastElementChild; });
+    /* slot k: angle on the wheel. ±1 lean out as the peeks, ±2 sit off-screen, the rest hidden */
+    const STEP = 14.5;
+    const put = (c, k) => {
+      c.style.transform = `rotate(${(k * STEP).toFixed(2)}deg)`;
+      c.style.opacity = Math.abs(k) > 2 ? 0 : 1; c.style.zIndex = 20 - Math.abs(k);
+      c.querySelector(".fog").style.opacity = k === 0 ? 0 : .45;
+    };
+    const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };   // -2..3 for 6 titles
+    function go(i, prev) {
+      cards.forEach((c, j) => {
+        const k = rel(j, i), was = prev == null ? k : rel(j, prev);
+        c.classList.toggle("cur", k === 0);
+        if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); }
+        else put(c, k);
+      });
+      if (prev != null && prev !== i) cards[prev].querySelectorAll(".lk").forEach((o) => { o.classList.add("leave"); setTimeout(() => o.remove(), 320); });
+      K.swapLockup(cards[i].querySelector(".lkhost"), K.data[i]);
+    }
+    go(0);
+    K.swipe(el, { onTap: (e) => { const c = e.target.closest(".wh"); if (c && !c.classList.contains("cur")) K.go(+c.dataset.j, 1, true); } });
+    return {
+      go,
+      trailer: (i) => ({ host: cards[i], after: cards[i].querySelector(".art"), lk: cards[i].querySelector(".lk:not(.leave)"), pos: K.pos(K.data[i]) }),
+    };
+  },
+});
+</script>
+</body>
+</html>

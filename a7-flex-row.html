@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A7 · Flex Row — Fox One App Hero</title>
+<link rel="stylesheet" href="shared/app.css?v=20261201p">
+<style>
+  /* Flex row (Mason's reference): a row of equal-height cards where the selected one is wide and centered and its
+     neighbours are narrow strips on both sides. Swipe: the row slides one step while the cards trade widths
+     (smart-animate: slide + resize). */
+  .wrap { position: absolute; inset: 0; }
+  .fx { position: absolute; left: 0; top: 112px; height: 518px; border-radius: 8px; overflow: hidden; background: #111;
+    transition: left .7s var(--ease), width .7s var(--ease), border-radius .7s var(--ease), opacity .6s var(--ease); }
+  .fx.snap { transition: none; }
+  .fx.cur { border-radius: 20px; }
+  .fx > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fx .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 36%, rgba(0,0,0,0) 64%); }
+  .fx .fog { position: absolute; inset: 0; background: #070708; pointer-events: none; transition: opacity .7s var(--ease); }
+  .fx .lkhost { bottom: 22px; }
+  .fx .lk .ctas { gap: 6px; }
+  .fx .btn { height: 40px; font-size: 13px; padding: 0 12px 0 11px; gap: 6px; }
+  .fx .btn svg { width: 15px; height: 15px; }
+  .fx .btn--ico { width: 40px; padding: 0; }
+  .fx .btn--ico svg { width: 18px; height: 18px; }
+  .fx .lkhost { width: 310px; right: auto; }
+</style>
+</head>
+<body>
+<script src="shared/data.js?v=20261201p"></script>
+<script src="shared/lockups-data.js?v=20261201p"></script>
+<script src="shared/stage.js?v=20261201p"></script>
+<script src="shared/app.js?v=20261201p"></script>
+<script>
+AppKit.init({
+  heroH: 650,
+  hero(el, K) {
+    el.innerHTML = `<div class="wrap" id="wrap"></div>`;
+    const wrap = el.querySelector("#wrap"), N = K.N;
+    const cards = K.data.map((d, j) => { wrap.insertAdjacentHTML("beforeend", `<div class="fx" data-j="${j}"><img class="art" src="${K.art(d)}" style="object-position:${K.pos(d)}" alt="" draggable="false"><div class="shade"></div><div class="lkhost"></div><div class="fog"></div></div>`); return wrap.lastElementChild; });
+    /* slot k: 0 = wide card centered (310); ±1 = 44px strips beside it, ±2.. off-screen */
+    const CW = 310, SW = 44, G = 8, CX = (390 - CW) / 2;
+    const geo = (k) => k === 0 ? [CX, CW] : k > 0 ? [CX + CW + G + (k - 1) * (SW + G), SW] : [CX - G - SW + (k + 1) * (SW + G), SW];
+    const put = (c, k) => {
+      const [x, w] = geo(k); c.style.left = x + "px"; c.style.width = w + "px";
+      c.style.opacity = Math.abs(k) > 2 ? 0 : 1;
+      c.querySelector(".fog").style.opacity = k === 0 ? 0 : .35;
+    };
+    const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };   // -2..3 for 6 titles
+    function go(i, prev) {
+      cards.forEach((c, j) => {
+        const k = rel(j, i), was = prev == null ? k : rel(j, prev);
+        c.classList.toggle("cur", k === 0);
+        if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); }
+        else put(c, k);
+      });
+      if (prev != null && prev !== i) cards[prev].querySelectorAll(".lk").forEach((o) => { o.classList.add("leave"); setTimeout(() => o.remove(), 320); });
+      K.swapLockup(cards[i].querySelector(".lkhost"), K.data[i]);
+    }
+    go(0);
+    K.swipe(el, { onTap: (e) => { const c = e.target.closest(".fx"); if (c && !c.classList.contains("cur")) K.go(+c.dataset.j, 1, true); } });
+    return {
+      go,
+      trailer: (i) => ({ host: cards[i], after: cards[i].querySelector(".art"), lk: cards[i].querySelector(".lk:not(.leave)"), pos: K.pos(K.data[i]) }),
+    };
+  },
+});
+</script>
+</body>
+</html>
