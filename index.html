@@ -63,7 +63,7 @@ const CONCEPTS = [
   ["c8-editorial-split.html?v=20261201p", "c8", "Editorial Split"],
   ["c9-spine-shelf.html?v=20261201p", "c9", "Spine Shelf"],
   ["c12-signal-hue.html?v=20261201p", "c12", "Signal Hue"],
-  ["c13-slit-reel.html?v=20261201p", "c13", "Slit Reel"],
+  ["c13-slit-reel.html?v=20261201v", "c13", "Curtains"],
   ["c14-strip-wave.html?v=20261201p", "c14", "Strip Wave"],
 ];
 const OPTS = [
@@ -85,7 +85,7 @@ const APP = [
 ];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261201p" alt="" loading="lazy"></div>
+    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261201v" alt="" loading="lazy"></div>
     <h2>${t}</h2>
   </a>`;
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");

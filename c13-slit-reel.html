@@ -5,53 +5,45 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>C13 · Slit Reel — Fox One Multi-Hero</title>
+<title>C13 · Curtains — Fox One Multi-Hero</title>
 <link rel="stylesheet" href="shared/base.css?v=20261201p">
 <style>
-  /* A scrolling bookshelf of slits. The focused title is always open as a wide panel INSIDE the shelf,
-     with dimmed slits on both sides, so moving between titles is one step: the slits smart-animate into their new places.
-     It never leaves for full screen. The next title (right of the panel) shows in colour as the peek. */
+  /* Curtains (Mason 2026-12-01, same treatment as the app Curtains): the hero is full-bleed, edge to edge under the nav,
+     split into flat vertical panels with no gaps. The selected title is the wide open panel from the left screen edge; the next
+     two titles hang beside it as narrow panels out to the right edge. Moving between titles is one smart-animate: the next panel
+     draws open while the open one draws shut off the left edge. Bottom fades into the backdrop (no hard edge). */
   .stage { background: #0c0c0c; }
 
-  .shelf { position: absolute; inset: 0; z-index: 2; }
-  .sl { position: absolute; top: 136px; height: 804px; overflow: hidden; border-radius: var(--r-tile); background: #161616;
+  .shelf { position: absolute; inset: 0; z-index: 2;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 760px, transparent 930px); mask-image: linear-gradient(180deg, #000 0, #000 760px, transparent 930px); }
+  .sl { position: absolute; top: 0; height: 930px; overflow: hidden; background: #161616;
         transition: left .7s var(--ease-std), width .7s var(--ease-std), opacity .6s var(--ease-std); }
   /* Smart-animate: on left/right every slit slides to its new place; the open panel narrows into a slit while the next slit widens into the panel. One ease, nothing else. */
   .sl.new { opacity: 0; }
   .sl > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) 50%;
               }
-  .sl::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; opacity: .45; transition: opacity .7s var(--ease-std); pointer-events: none; }
-  .sl.open::before { opacity: 0; }
+
   /* open panel: the title's video / key art fades in on top once it has opened */
   .sl .vid { position: absolute; inset: 0; opacity: 0; transition: opacity .7s var(--ease-std); }
   .sl .vid .art { position: absolute; inset: 0; }
   .sl.open.live .vid { opacity: 1; }
   .sl .scrim { position: absolute; inset: 0; opacity: 0; transition: opacity .7s var(--ease-std); background:
       linear-gradient(90deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.45) 38%, rgba(0,0,0,0) 66%),
-      linear-gradient(0deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,0) 45%); }
+      linear-gradient(0deg, rgba(0,0,0,.75) 0%, rgba(0,0,0,0) 45%),
+      linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 18%); }
   .sl.open .scrim { opacity: 1; }
-  /* Every non-selected slit shows its title logo upright, scaled to the slit width, anchored near the bottom (rides with the slit) */
-  .sl .pl { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 28px; height: 90px; display: flex; align-items: flex-end; justify-content: center;
-            opacity: 1; transition: opacity .5s var(--ease-std); pointer-events: none; }
-  .sl .pl img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 2px 10px rgba(0,0,0,.6)); }
-  .sl.next .pl { left: 14px; right: 14px; height: 110px; }
-  .sl::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; z-index: 1; pointer-events: none;
-               background: linear-gradient(0deg, rgba(0,0,0,.7), rgba(0,0,0,0)); opacity: 1; transition: opacity .5s var(--ease-std); }
-  .sl.open::after { opacity: 0; }
-  .sl.open .pl { opacity: 0; }
-  .sl .badge { position: absolute; z-index: 2; left: 12px; top: 12px; opacity: 0; transition: opacity .6s var(--ease-std); }
-  .sl.next .badge { opacity: 1; }
+  .sl .badge { display: none; }
 
   /* Lockup sits inside the open panel */
-  .copy { position: absolute; z-index: 20; left: 184px; bottom: 270px; width: 900px; display: flex; flex-direction: column; align-items: flex-start;
+  .copy { position: absolute; z-index: 20; left: 120px; bottom: 270px; width: 900px; display: flex; flex-direction: column; align-items: flex-start;
           opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease-std), transform .7s var(--ease-out); }
   .copy.is-in { opacity: 1; transform: none; transition-delay: .35s; }
-  .copy.out { opacity: 0; transform: none; transition: opacity .35s var(--ease-std); transition-delay: 0s; }
+  .copy.out { opacity: 0; transition: opacity .55s cubic-bezier(.4,0,.2,1); transition-delay: 0s; }
   .copy > * + * { margin-top: 16px; }
-  .c13-sp { position: absolute; z-index: 20; left: 184px; top: 180px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }   /* sponsor: top-left corner of the open panel */
+  .c13-sp { position: absolute; z-index: 20; left: 120px; top: 180px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }   /* sponsor: top-left corner of the open panel */
   .copy .logo img { max-width: 480px; max-height: 140px; }
   /* The button row stays put while titles change under it, so the chevron can be pressed again and again */
-  .row { position: absolute; z-index: 21; left: 184px; bottom: 184px; display: flex; }
+  .row { position: absolute; z-index: 21; left: 120px; bottom: 184px; display: flex; }
   .row .btn--primary span { transition: opacity .35s var(--ease-std); }
 </style>
 </head>
@@ -71,8 +63,8 @@
 <script src="shared/hero-focus.js?v=20261201p"></script>
 <script>
 const K = HeroKit.init({
-  title: "C13 · Slit Reel",
-  notes: "The bell is replaced by a › chevron: OK on it opens the next title and focus stays on it, so repeated OKs scroll quickly through the shelf. A scrolling bookshelf of full-colour slits, dimmed except the open one. The focused title is open as a wide panel inside the shelf, with slits on both sides; the next title's logo shows on the slit right of the panel as the peek. → past the last button is one step: a simple smart-animate, every slit slides over and the next slit widens into the open panel while the old one narrows back into a slit. It never goes full screen and never auto-advances.",
+  title: "C13 · Curtains",
+  notes: "The bell is replaced by a › chevron: OK on it opens the next title and focus stays on it, so repeated OKs scroll quickly through the shelf. Curtains: the hero is full-bleed, split into flat touching panels; the open title is the wide panel, the next two hang beside it to the right edge. → past the last button is one step: a simple smart-animate, the next panel draws open while the old one draws shut off the left edge. It never goes full screen and never auto-advances.",
   extraKeys: [["OK on ›", "Next title, focus stays on ›"], ["→ past ›", "Next title, focus on Watch"]],
 });
 
@@ -84,13 +76,12 @@ const still = (d) => d.art.kind === "video" ? (d.art.still || d.art.poster) : d.
 /* Shelf geometry (stage px): dimmed slits 96 wide, the open panel 1100, the next (peek) slit 150 */
 /* The open panel is left-aligned to the page margin (with the FOX One logo). Slits run to the right only;
    once the user has moved right, one slit for the previous title peeks in the left margin. */
-const SW = 96, NW = 150, G = 12, PW = 1100, PX = 120, K_MIN = -3, K_MAX = 7;
+const F = 150, PW = 1920 - 2 * F, K_MIN = -3, K_MAX = 5;
 let moved = false;
 function geo(k) {                       // k = slot relative to the open title
-  if (k === 0) return [PX, PW];
-  if (k < 0) return [PX + k * (SW + G), SW];          // k = -1 sits in the left margin (x 12), the rest off screen
-  if (k === 1) return [PX + PW + G, NW];
-  return [PX + PW + G + NW + G + (k - 2) * (SW + G), SW];
+  if (k === 0) return [0, PW];          // open panel: left screen edge to 1620
+  if (k < 0) return [0, 0];             // previous titles: drawn shut at the left edge
+  return [PW + (k - 1) * F, F];         // next two: 150px panels to the right edge (1920); the rest wait off screen
 }
 
 const els = new Map();                  // virtual index → element
@@ -99,9 +90,9 @@ function make(vi, k) {
   const d = D(vi), el = document.createElement("div");
   el.className = "sl new"; el.style.setProperty("--fx", Math.round((d.focusX ?? .5) * 100) + "%");
   el.innerHTML = `<img src="${still(d)}" alt="" draggable="false"><div class="vid"></div><div class="scrim"></div>
-    ${d.type === "live" ? K.ui.badge(d, { tile: true }) : ""}<div class="pl"><img src="${d.logo}" alt=""></div>`;
+    ${d.type === "live" ? K.ui.badge(d, { tile: true }) : ""}`;
   const [x0] = geo(k + (k > 0 ? 1 : -1));            // starts one place further out, then slides in as it fades up
-  el.style.left = x0 + "px"; el.style.width = SW + "px";
+  el.style.left = x0 + "px"; el.style.width = F + "px";
   shelf.append(el); els.set(vi, el); void el.offsetWidth; return el;
 }
 function layout(instant) {
@@ -111,7 +102,7 @@ function layout(instant) {
     const [x, w] = geo(k);
     el.style.left = x + "px"; el.style.width = w + "px";
     el.classList.remove("new");
-    el.style.opacity = k < -1 || (k === -1 && !moved) ? 0 : "";
+    el.style.opacity = k < -1 ? 0 : "";
     el.classList.toggle("next", k === 1);
     if (instant) { void el.offsetWidth; el.style.transition = ""; }
   }
@@ -153,7 +144,10 @@ function show(i, prev, dir = 1) {
   layout(prev === undefined);
   open(v);
   const old = copyHost.querySelector(".copy:not(.out)");
-  if (old) { old.classList.add("out"); setTimeout(() => old.remove(), 400); }
+  if (old) {   // smooth fade from wherever it is: keep any trailer collapse in place (no snap back), then fade out
+    old.getAnimations({ subtree: true }).forEach((a) => { try { a.commitStyles(); } catch (e) {} });
+    old.classList.add("out"); setTimeout(() => old.remove(), 600);
+  }
   const d = D(v);
   copyHost.insertAdjacentHTML("beforeend", `<div class="copy">${K.ui.title(d)}${K.ui.metaRow(d)}${K.ui.extra(d)}</div>`);
   setLabel(d.ctas[0].label);
