@@ -1,5 +1,5 @@
 /* Multi-hero content. Only titles with a folder in assets/titles/ are listed; the carousel loops through them.
-   Art is the real asset per title (assets/titles/<id>/): key-16x9.jpg + logo.png. Still images only, no video.
+   Art is the real asset per title (assets/titles/<id>/): key-16x9.jpg + logo.png. Still key art; after 4s the trailer (shared/stage.js) plays over it.
    Metadata text (meta, taglines, scores, social lines) is still MOCK for prototyping — swap for feed values.
    type: 'live' | 'show' | 'special'
    (no video: every title is a still image)
@@ -7,7 +7,7 @@
    Offsets (startedMinAgo) are relative to page load so the demo always reads "live". */
 (function () {
   const A = (id, f) => `assets/titles/${id}/${f}`;
-  /* No video anywhere (TV hardware): every title shows its still 16:9 key art. */
+  /* Every title shows its still 16:9 key art; the shared trailer player takes over after 4s. */
   const T = (id, o) => Object.assign({
     id, focusX: 0.6, logo: A(id, "logo.png"), art: { kind: "img", src: A(id, "key-16x9.jpg") },
     type: "show", meta: ["FOX"], ctas: [{ label: "Watch Now", icon: "play" }, { icon: "plus", label: "My Stuff" }, { icon: "info", label: "Info" }], dwell: 8000,

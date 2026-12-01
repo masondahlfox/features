@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C1 · Magnify Conveyor — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261130q">
+<link rel="stylesheet" href="shared/base.css?v=20261201a">
 <style>
   .stage { --bgc: #070708; --fg: #fff; --fg2: rgba(255,255,255,.62); background: var(--bgc); transition: background .6s; }
   .stage.light { --bgc: #eeebe8; --fg: #121212; --fg2: rgba(0,0,0,.55); }
@@ -48,10 +48,10 @@
   <div class="prog" id="prog"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261130q"></script>
-<script src="shared/lockups-data.js?v=20261130q"></script>
-<script src="shared/art.js?v=20261130q"></script>
-<script src="shared/stage.js?v=20261130q"></script>
+<script src="shared/data.js?v=20261201a"></script>
+<script src="shared/lockups-data.js?v=20261201a"></script>
+<script src="shared/art.js?v=20261201a"></script>
+<script src="shared/stage.js?v=20261201a"></script>
 <script>
 const K = HeroKit.init({
   title: "C1 · Magnify Conveyor",
@@ -118,6 +118,10 @@ K.rot = K.Rotator({
 K.onKey((e) => {
   if (e.key === "t" || e.key === "T") { stage.classList.toggle("light"); return true; }
 });
+K.trailerCfg = {   // trailer plays inside the selected (right-most) tile
+  host: () => { const j = lastU.findIndex((u) => u === 0); return j < 0 ? null : cards[j].el.querySelector(".art"); },
+  root: () => field.querySelector(".fwrap:not(.out) .meta-block"),
+};
 layout();
 K.refreshHud();
 </script>

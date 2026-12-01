@@ -175,6 +175,7 @@
         const prev = i; i = ((n % count) + count) % count; elapsed = 0;
         if (prev !== i || manual) onChange && onChange(i, prev, dir || 1);
         kit.setBackdrop(i);
+        kit.trailerArm(i);
         kit.focus && kit.focus.refresh();
         updatePeeks(i);
         kit.refreshHud(); return true;
@@ -188,7 +189,7 @@
     function loop(now) {
       const dt = now - last; last = now;
       if (!paused) elapsed += dt;
-      const d = durationFor(i);
+      const d = Math.max(durationFor(i), kit.TRAILER_DWELL);   // 4s still + the trailer
       onTick && onTick(Math.min(elapsed / d, 1), i, elapsed);
       if (kit.peeks.length) { const w = (Math.min(elapsed / d, 1) * 100).toFixed(1) + "%"; kit.peeks.forEach((el) => (el.querySelector(".peek__bar i").style.width = w)); }
       if (elapsed >= d) api.go(i + 1, 1);
@@ -196,6 +197,7 @@
     }
     requestAnimationFrame(loop);
     updatePeeks(0);
+    kit.trailerArm(0);
     return api;
   }
 
@@ -300,6 +302,61 @@
     keyHandlers: [],
     get zone() { return this.focus ? this.focus.zone : "hero"; },
     onKey(fn) { this.keyHandlers.push(fn); },
+
+    /* ---------- Trailer: still art for 4s, then the title's trailer fades in over the hero art and the lockup
+       collapses to logo + buttons (meta fades out, logo glides down to sit on the buttons). Opacity/translate only. ----------
+       Pages set K.trailerCfg = { host(): element the video goes in, root(): lockup element, ctas?(), logo?(), hide?(): extra elements }.
+       Defaults cover the slide/meta-block pages. */
+    TRAILER_AT: 4000, TRAILER_DWELL: 16000, trailerCfg: {}, _tr: null,
+    trailerSrc(i) { const d = (window.HERO_DATA || [])[i]; return `assets/titles/${d && d.id === "eagles-cowboys" ? "eagles-cowboys" : "accused"}/video.mp4`; },
+    trailerArm(i) {
+      this.trailerStop();
+      const tok = this._tr = { i, anims: [], vid: null };
+      tok.t = setTimeout(() => this._trailerStart(tok), this.TRAILER_AT);
+    },
+    trailerStop() {
+      const t = this._tr; if (!t) return; this._tr = null;
+      clearTimeout(t.t); clearTimeout(t.t2);
+      t.anims.forEach((a) => { try { a.cancel(); } catch (e) {} });
+      if (t.vid) { const v = t.vid; v.pause(); const a = v.animate([{ opacity: getComputedStyle(v).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => v.remove(); }
+      this.stage && this.stage.classList.remove("is-trailer");
+    },
+    _trailerStart(tok) {
+      if (this._tr !== tok) return;
+      const c = this.trailerCfg || {}, st = this.stage;
+      const host = c.host ? c.host() : st.querySelector(".slide.is-active .art, .pcard.is-active .art");
+      if (!host) return;
+      const v = document.createElement("video");
+      Object.assign(v, { src: this.trailerSrc(tok.i), muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
+      v.setAttribute("muted", ""); v.className = "k-trailer";
+      host.append(v); tok.vid = v;
+      const go = () => {
+        if (this._tr !== tok) return;
+        tok.anims.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
+        st.classList.add("is-trailer");
+        this._collapse(tok, c, host);
+      };
+      v.addEventListener("playing", go, { once: true });
+      v.play().catch(() => {});
+    },
+    _collapse(tok, c, host) {
+      const st = this.stage;
+      const root = c.root ? c.root() : (host.closest(".slide, .pcard") || st).querySelector(".meta-block");
+      if (!root) return;
+      const ctas = c.ctas ? c.ctas() : root.querySelector(".ctas");
+      const logo = c.logo ? c.logo() : root.querySelector(".logo, .lg, .vt, .ttl, .title");
+      const keep = [logo, ctas].filter(Boolean);
+      const hide = new Set();
+      keep.forEach((k) => { for (let n = k; n && n !== root && root.contains(n); n = n.parentElement) [...n.parentElement.children].forEach((sib) => { if (!keep.some((x) => sib.contains(x))) hide.add(sib); }); });
+      (c.hide ? c.hide() : []).forEach((e) => e && hide.add(e));
+      const ease = "cubic-bezier(.2,.7,.2,1)";
+      hide.forEach((e) => tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" })));
+      if (logo && ctas) {
+        const sc = st.getBoundingClientRect().width / 1920 || 1;
+        const dy = (ctas.getBoundingClientRect().top - logo.getBoundingClientRect().bottom) / sc - (c.gap ?? 32);
+        if (dy > 2) tok.anims.push(logo.animate([{ translate: "0 0" }, { translate: `0 ${dy.toFixed(1)}px` }], { duration: 700, delay: 150, easing: ease, fill: "forwards" }));
+      }
+    },
 
     setBackdrop(i) { (this._bgx || []).forEach((im, n) => im.classList.toggle("on", n === i)); },
 
