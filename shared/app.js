@@ -40,7 +40,7 @@
 
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   function lockup(item, cls = "") {
-    return `<div class="lk ${cls}" data-id="${item.id}">
+    return `<div class="lk ${cls}" data-id="${item.id}">${ui.sponsor()}
       <div class="lk-logo"><img src="${item.logo}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }

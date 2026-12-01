@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C14 · Strip Wave — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261201n">
+<link rel="stylesheet" href="shared/base.css?v=20261201p">
 <style>
   /* Built frame by frame from Mason's reference clip.
      Rest: a full-bleed picture with a light two-line title bottom-left, a small label + meta beside it, and an
@@ -77,11 +77,11 @@
   <div id="pkHost"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201n"></script>
-<script src="shared/lockups-data.js?v=20261201n"></script>
-<script src="shared/art.js?v=20261201n"></script>
-<script src="shared/stage.js?v=20261201n"></script>
-<script src="shared/hero-focus.js?v=20261201n"></script>
+<script src="shared/data.js?v=20261201p"></script>
+<script src="shared/lockups-data.js?v=20261201p"></script>
+<script src="shared/art.js?v=20261201p"></script>
+<script src="shared/stage.js?v=20261201p"></script>
+<script src="shared/hero-focus.js?v=20261201p"></script>
 <script>
 const K = HeroKit.init({
   title: "C14 · Strip Wave",
@@ -209,7 +209,7 @@ function freeze(bd, d) {
 function copyHtml(d) {
   let j = 0;
   /* Stacked lockup: title logo (never text), meta row, lockup lines, CTAs */
-  return `<div class="copy"><div class="lg"><img src="${d.logo}" alt="${d.logoAlt}" draggable="false"></div>${K.ui.metaRow(d)}<div class="xl">${K.ui.extra(d)}</div>${K.ui.ctas(d)}</div>`;
+  return `<div class="copy">${K.ui.sponsor()}<div class="lg"><img src="${d.logo}" alt="${d.logoAlt}" draggable="false"></div>${K.ui.metaRow(d)}<div class="xl">${K.ui.extra(d)}</div>${K.ui.ctas(d)}</div>`;
 }
 function copyIn(d) {
   copyHost.querySelectorAll(".copy").forEach((c) => c.remove());

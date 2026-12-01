@@ -38,6 +38,8 @@
   /* ---------- FOX One components (match LR.template.home) ---------- */
   const SPEC = /^(4K|HD|UHD|HDR)$/i;   // ratings (TV-14 etc.) stay plain text, as in the lockups
   const ui = {
+    /* Sponsorship slot (Mason 2026-12-01): same treatment as lockups.html; placement is decided per concept */
+    sponsor(cls = "") { return `<div class="sponsor ${cls}">Presented by <b>American</b></div>`; },
     /* Status badge: LIVE (red, dot) or a white NEW EPISODE style badge. tile:true = tile chip geometry */
     badge(item, { tile = false, label } = {}) {
       const t = tile ? " badge--tile" : "";
@@ -133,8 +135,8 @@
   /* ---------- Metadata block ---------- */
   function metaBlock(item, opts = {}) {
     // Minimal lockup (Mason): title art · light meta row with Live / black-white badge · one short line · CTAs.
-    // No scores, progress bars, countdowns, sponsor or social lines.
-    const parts = [ui.title(item), ui.metaRow(item)];
+    // No scores, progress bars, countdowns or social lines. Sponsor line sits above the title art.
+    const parts = [...(opts.noSponsor ? [] : [ui.sponsor()]), ui.title(item), ui.metaRow(item)];
     parts.push(ui.extra(item, { tagline: !opts.noTagline }));
     parts.push(ui.ctas(item, opts));
     const html = parts.map((p, i) => p.replace(/^<(\w+) class="/, `<$1 style="--i:${i}" class="`)).join("");
@@ -325,7 +327,7 @@
       const t = this._tr; if (!t) return; this._tr = null;
       clearTimeout(t.t); clearTimeout(t.t2);
       t.anims.forEach((a) => { try { a.cancel(); } catch (e) {} });
-      if (t.vid) { const v = t.vid; v.pause(); const a = v.animate([{ opacity: getComputedStyle(v).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => v.remove(); }
+      [t.vid, t.bg].forEach((v) => { if (!v) return; v.pause(); const a = v.animate([{ opacity: getComputedStyle(v).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => v.remove(); });
       this.stage && this.stage.classList.remove("is-trailer");
     },
     _trailerStart(tok) {
@@ -339,8 +341,16 @@
       /* sit right on top of the still, under any shade/scrim layered after it, so the page's fades still apply */
       const media = [...host.children].filter((e) => e.tagName === "IMG" || e.classList.contains("art")).pop();
       if (media) media.after(v); else host.prepend(v); tok.vid = v;
+      /* Immersive (Mason): the full-bleed page backdrop becomes a large, blurred, darkened copy of the playing trailer,
+         crossfading over the blurred key art. Same treatment as the app pages. */
+      const bgx = st.querySelector(".bgx"), bg = document.createElement("video");
+      Object.assign(bg, { src: v.src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
+      bg.setAttribute("muted", ""); bg.className = "bgv";
+      if (bgx) { bgx.append(bg); tok.bg = bg; }
       const go = () => {
         if (this._tr !== tok) return;
+        if (tok.bg) { try { bg.currentTime = v.currentTime; } catch (e) {} bg.play().catch(() => {});
+          tok.anims.push(bg.animate([{ opacity: 0 }, { opacity: .95 }], { duration: 1000, easing: "ease", fill: "forwards" })); }
         tok.anims.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
         st.classList.add("is-trailer");
         this._collapse(tok, c, host);

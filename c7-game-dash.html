@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C7 · Game Dash — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261201n">
+<link rel="stylesheet" href="shared/base.css?v=20261201p">
 <style>
   @property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   .stage { background: #05060a; --acc: #00a5b5; }
@@ -47,6 +47,7 @@
   .info { position: absolute; z-index: 30; left: 120px; width: 640px; bottom: 120px;   /* bottom-anchored: the CTA row sits on the tiles' baseline for every title */ transition: opacity .4s, transform .5s var(--ease-std); }
   /* Title slot: the focused tile's logo travels into this space, so no duplicate text title. */
   .ttl { height: 110px; }
+  .c7-sp { position: absolute; z-index: 30; left: 1168px; top: 700px; text-shadow: 0 2px 10px rgba(0,0,0,.6); }   /* sponsor: heads the up-next tile row */
   .info .swap > * + * { margin-top: 12px; }
   .info .swap > .meta { margin-top: 20px; }
   .info .ctas { margin-top: 26px !important; }
@@ -75,14 +76,15 @@
 
   <div class="row" id="row"></div>
   <div class="info" id="info"></div>
+  <div class="sponsor c7-sp">Presented by <b>American</b></div>
 
   <div class="launch"><div class="box"><img id="lLogo" alt=""><div class="ld"><i></i></div><p id="lTxt">Starting</p></div></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201n"></script>
-<script src="shared/lockups-data.js?v=20261201n"></script>
-<script src="shared/art.js?v=20261201n"></script>
-<script src="shared/stage.js?v=20261201n"></script>
+<script src="shared/data.js?v=20261201p"></script>
+<script src="shared/lockups-data.js?v=20261201p"></script>
+<script src="shared/art.js?v=20261201p"></script>
+<script src="shared/stage.js?v=20261201p"></script>
 <script>
 const K = HeroKit.init({
   title: "C7 · Game Dash",

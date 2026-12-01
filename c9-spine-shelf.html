@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C9 · Spine Shelf — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261201n">
+<link rel="stylesheet" href="shared/base.css?v=20261201p">
 <style>
   /* The rotation is a shelf. The current title is open as a wide panel; the rest stand beside it as
      angled spines with their title art turned on its side. The next spine is the peek: it is wider,
@@ -47,11 +47,11 @@
 <body>
 <div class="viewport"><div class="stage" id="stage"><div class="shelf" id="shelf"></div></div></div>
 
-<script src="shared/data.js?v=20261201n"></script>
-<script src="shared/lockups-data.js?v=20261201n"></script>
-<script src="shared/art.js?v=20261201n"></script>
-<script src="shared/stage.js?v=20261201n"></script>
-<script src="shared/hero-focus.js?v=20261201n"></script>
+<script src="shared/data.js?v=20261201p"></script>
+<script src="shared/lockups-data.js?v=20261201p"></script>
+<script src="shared/art.js?v=20261201p"></script>
+<script src="shared/stage.js?v=20261201p"></script>
+<script src="shared/hero-focus.js?v=20261201p"></script>
 <script>
 const K = HeroKit.init({
   title: "C9 · Spine Shelf",
@@ -73,7 +73,7 @@ const still = (d) => d.art.kind === "video" ? (d.art.still || d.art.poster) : d.
 function copy(d) {
   // Shared FOX One lockup: title art · meta row (Live / New Episode badge inline) · one short line · CTAs
   const st = (h, i) => h.replace(/^<(\w+) class="/, `<$1 style="--i:${i}" class="`);
-  return `<div class="copy stagger">${st(K.ui.title(d), 0)}${st(K.ui.metaRow(d), 1)}${K.ui.extra(d, { i: 2 })}${st(K.ui.ctas(d), 3)}</div>`;
+  return `<div class="copy stagger">${K.ui.sponsor()}${st(K.ui.title(d), 0)}${st(K.ui.metaRow(d), 1)}${K.ui.extra(d, { i: 2 })}${st(K.ui.ctas(d), 3)}</div>`;
 }
 
 /* One element per title; each gets a slot from its distance to the current index */

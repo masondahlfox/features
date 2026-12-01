@@ -8,7 +8,7 @@
 <title>C8 · Editorial Split — Fox One Multi-Hero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="shared/base.css?v=20261201n">
+<link rel="stylesheet" href="shared/base.css?v=20261201p">
 <style>
   /* Editorial split: full-bleed cinematic art opens from the center, the lockup holds a strong left column,
      related clips (or an inline trailer) sit on the right, and the next title peeks in from the right edge. */
@@ -51,6 +51,7 @@
   .head { opacity: 0; transition: opacity .6s var(--ease-std) .35s; }
   .slide.is-in .head { opacity: 1; }
 
+  .edit .ed-sp { margin-bottom: 22px; }   /* sponsor heads the clips column */
   .trail { display: flex; align-items: center; gap: 30px; margin-top: 0; opacity: 0; transform: translateY(20px);
     transition: opacity .6s var(--ease-std) .35s, transform .6s var(--ease-std) .35s; }
   .slide.is-in .trail { opacity: 1; transform: none; }
@@ -107,10 +108,10 @@
   <div class="ptimer" id="ptimer"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201n"></script>
-<script src="shared/lockups-data.js?v=20261201n"></script>
-<script src="shared/art.js?v=20261201n"></script>
-<script src="shared/stage.js?v=20261201n"></script>
+<script src="shared/data.js?v=20261201p"></script>
+<script src="shared/lockups-data.js?v=20261201p"></script>
+<script src="shared/art.js?v=20261201p"></script>
+<script src="shared/stage.js?v=20261201p"></script>
 <script>
 const K = HeroKit.init({
   title: "C8 · Editorial Split",
@@ -167,7 +168,7 @@ function slideHTML(it) {
     <div class="seam"></div>
     <div class="copy">
       <div class="lock rise">${lockParts.join("")}</div>
-      <div class="edit">
+      <div class="edit">${K.ui.sponsor("ed-sp")}
         ${CLIPS[it.id] ? `<div class="clips">${CLIPS[it.id].map((c) => `
           <div class="clip"><div class="cthumb"><img src="${c.img || thumb}" alt=""><span class="cplay">${K.ICONS.play}</span></div>
             <div class="ctext"><div class="ct">${c.t}</div><div class="cd">${c.d}</div></div></div>`).join("")}</div>` : `

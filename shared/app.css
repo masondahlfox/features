@@ -126,3 +126,7 @@ video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; objec
 
 /* No auto-advance (Mason 2026-12-01): hide the dwell/countdown bars on hero cards. */
 .pl .bar, .gt .bar { display: none !important; }
+
+/* Sponsorship slot (Mason 2026-12-01): "Presented by American" above the title logo, same treatment as lockups.html */
+.lk .sponsor { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; font: 500 12px/1 Inter, system-ui, sans-serif; color: rgba(255,255,255,.6); text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.lk .sponsor b { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.85); }
