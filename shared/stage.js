@@ -317,7 +317,7 @@
        Pages set K.trailerCfg = { host(): element the video goes in, root(): lockup element, ctas?(), logo?(), hide?(): extra elements }.
        Defaults cover the slide/meta-block pages. */
     TRAILER_AT: 4000, TRAILER_DWELL: 16000, trailerCfg: {}, _tr: null,
-    trailerSrc(i) { const d = (window.HERO_DATA || [])[i]; return `assets/titles/${d && d.id === "eagles-cowboys" ? "eagles-cowboys" : "accused"}/video.mp4`; },
+    trailerSrc(i) { const d = (window.HERO_DATA || [])[i]; return `assets/titles/${d ? d.id : "accused"}/video.mp4`; },   // every title has its own trailer
     trailerArm(i) {
       this.trailerStop();
       const tok = this._tr = { i, anims: [], vid: null };

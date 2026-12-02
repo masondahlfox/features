@@ -10,13 +10,13 @@
   const P = (label, icon = "play") => ({ label, icon });
 
 /* Text for each title */
-  const G = { title: "eagles-cowboys", net: "FOX", tag: "NFL Thanksgiving 2026", insight: "The Eagles can follow a 19-16 win with another at Dallas and make it into the playoffs" };
-  const D = { title: "name-that-tune", net: "FOX", date: "Mon, Nov 30", rating: "TV-PG", desc: "Celebrities race to name songs from the first few notes, playing for the charity of their choice." };
+  const G = { title: "jets-bears", net: "FOX", tag: "NFL on FOX", insight: "Chicago's defense meets a Jets offense looking for its first road win of the season" };
+  const D = { title: "baywatch", net: "FOX", date: "Mon, Nov 30", rating: "TV-14", desc: "A new crew of lifeguards takes on rescues, rivalries and rip currents on the most famous beach in the world." };
   const N = { title: "accused", net: "FOX", se: "S2 E4", ep: "Danny's Story", rating: "TV-14", desc: "A father's attempt to protect his son from a dangerous crowd spirals into a choice that puts him on trial." };
-  const S = { title: "best-medicine", net: "FOX", rating: "TV-14", tag: "The science behind laughter", desc: "A blunt yet brilliant surgeon becomes the only doctor in a small seaside town that isn't sure it wants him." };
-  const SP = { title: "running-wild", net: "FOX", rating: "TV-PG", desc: "A two-hour special: Bear Grylls and a celebrity cross the Costa Rican rainforest with only what they carry." };
-  const M = { title: "memory-of-a-killer", net: "FOX", rating: "TV-14", desc: "A hitman hiding his trade from his family finds his memory slipping just as his past catches up with him." };
-  const RW = { title: "running-wild", net: "FOX", se: "S1 E3", ep: "Into the Rainforest", rating: "TV-PG", desc: "Bear Grylls takes a celebrity deep into the wild for a survival adventure neither will forget." };
+  const S = { title: "best-medicine", net: "FOX", rating: "TV-14", tag: "New season", desc: "A blunt yet brilliant surgeon becomes the only doctor in a small seaside town that isn't sure it wants him." };
+  const SP = { title: "doc", net: "FOX", rating: "TV-14", desc: "Season premiere: a brilliant doctor who lost eight years of memory keeps rebuilding her life at Westside Hospital." };
+  const M = { title: "murder-small-town", net: "FOX", rating: "TV-14", desc: "A big-city cop starts over as police chief of a quiet coastal town, where every case turns personal." };
+  const RW = { title: "doc", net: "FOX", se: "S3 E2", ep: "Second Opinion", rating: "TV-14", desc: "Amy takes on a case that forces her to confront what she still can't remember." };
 
 /* Lockup data: badge [kind, text], meta [...], plus optional tag / insight / se+ep / desc / prog / chips / ctas */
   const L = {
@@ -26,9 +26,9 @@
     "Restart":            { ...G, badge: ["live", "Live"], meta: [], insight: null, prog: ["live", 62, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
     "Other streams":      { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, chips: ["Main feed", "Alt cast", "Sideline cam"], ctas: [P("Watch Live"), STREAMS, RS] },
     "Just ended":         { ...G, badge: ["dark", "Just Ended"], meta: ["Final"], insight: "Defense ruled the first half. The second half is worth the full replay.", ctas: [P("Watch Replay"), MY, IN] },
-    "Replay":             { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, desc: "Week 13 · AT&T Stadium", ctas: [P("Watch Replay"), MY, IN] },
+    "Replay":             { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Replay"), MY, IN] },
     "Continue watching":  { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, prog: ["left", 40, "1h 40m left"], ctas: [P("Resume"), RS, IN] },
-    "Live, signed out":   { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, desc: "Week 13 · AT&T Stadium", ctas: [P("Watch Live Free for 3 Days"), IN] },
+    "Live, signed out":   { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Live Free for 3 Days"), IN] },
   },
   daily: {
     "Upcoming":           { ...D, badge: ["dark", "Upcoming"], meta: ["Tonight · 7:00P PT", D.rating], ctas: [P("Watch Preview"), MY, IN] },
@@ -67,13 +67,13 @@
     "Game":               { ...G, badge: ["rec", "Rec"], meta: ["Recorded Sun, Nov 29"], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
   },
   override: {
-    "Featured hub":       { title: "eagles-cowboys", net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
+    "Featured hub":       { title: "jets-bears", net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
     "Breaking news":      { title: null, text: "Breaking News", net: "FOX NEWS", badge: ["dark", "Breaking News"], meta: ["Live coverage"], desc: "Live coverage as the story develops.", ctas: [P("Watch Live")] },
   },
   any: {
     "Upsell, not entitled":   { ...RW, badge: ["premiere", "Upgrade"], meta: [RW.rating], ctas: [P("Upgrade to Watch"), IN] },
     "Signed out, not live":   { ...RW, badge: ["outline", "Included with FOX One"], meta: [RW.rating], ctas: [P("Watch 3 Days Free"), IN] },
-    "Fallback, no title art": { ...SP, title: null, text: "Running Wild with Bear Grylls", badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
+    "Fallback, no title art": { ...SP, title: null, text: "Doc", badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
   },
 };
 

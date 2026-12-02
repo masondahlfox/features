@@ -8,7 +8,7 @@
 <title>C8 · Editorial Split — Fox One Multi-Hero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="shared/base.css?v=20261201p">
+<link rel="stylesheet" href="shared/base.css?v=20261202a">
 <style>
   /* Editorial split: full-bleed cinematic art opens from the center, the lockup holds a strong left column,
      related clips (or an inline trailer) sit on the right, and the next title peeks in from the right edge. */
@@ -108,10 +108,10 @@
   <div class="ptimer" id="ptimer"><i></i></div>
 </div></div>
 
-<script src="shared/data.js?v=20261201p"></script>
-<script src="shared/lockups-data.js?v=20261201p"></script>
-<script src="shared/art.js?v=20261201p"></script>
-<script src="shared/stage.js?v=20261201p"></script>
+<script src="shared/data.js?v=20261202a"></script>
+<script src="shared/lockups-data.js?v=20261202a"></script>
+<script src="shared/art.js?v=20261202a"></script>
+<script src="shared/stage.js?v=20261202a"></script>
 <script>
 const K = HeroKit.init({
   title: "C8 · Editorial Split",
@@ -121,21 +121,13 @@ const K = HeroKit.init({
 });
 
 const D = K.data;
-const HEAD = {
-  "eagles-cowboys": ["NFC East", "Rivalry"],
-  "best-medicine": ["New", "Season", "Streaming"],
-  "accused": ["All-New", "Episodes"],
-  "running-wild": ["Into", "the Wild"],
-  "name-that-tune": ["Celebrity", "Showdown"],
-  "memory-of-a-killer": ["Killer", "Instinct"],
-};
 /* Clips feature: the cover line plus a stack of related 16:9 clips (frames from the game footage, no text over them) */
 const CLIPS = {
-  "eagles-cowboys": [
-    { t: "Rivalry Week Trailer", d: "1:30" },
-    { img: "assets/titles/eagles-cowboys/clips/clip1.jpg", t: "Goal-Line Stand in the 4th", d: "2:14" },
-    { img: "assets/titles/eagles-cowboys/clips/clip2.jpg", t: "The Final Drive", d: "4:02" },
-    { img: "assets/titles/eagles-cowboys/clips/clip3.jpg", t: "Ground Game Highlights", d: "1:48" },
+  "jets-bears": [
+    { img: "assets/titles/jets-bears/key-16x9.jpg", t: "Jets vs Bears Preview", d: "1:30" },
+    { img: "assets/titles/jets-bears/clips/clip1.jpg", t: "Inside the Jets Locker Room", d: "2:14" },
+    { img: "assets/titles/jets-bears/clips/clip2.jpg", t: "The Pregame Speech", d: "4:02" },
+    { img: "assets/titles/jets-bears/clips/clip3.jpg", t: "Ready for Soldier Field", d: "1:48" },
   ],
 };
 const slidesEl = document.getElementById("slides");

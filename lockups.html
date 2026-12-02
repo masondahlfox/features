@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261201p">
+<link rel="stylesheet" href="shared/base.css?v=20261202a">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -92,10 +92,10 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261201p"></script>
+<script src="shared/lockups-data.js?v=20261202a"></script>
 <script>
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, id });
-const EC = T("eagles-cowboys"), BM = T("best-medicine"), AC = T("accused"), RW = T("running-wild"), NT = T("name-that-tune"), MK = T("memory-of-a-killer");
+const JB = T("jets-bears"), BM = T("best-medicine"), AC = T("accused"), BW = T("baywatch"), DC = T("doc"), MS = T("murder-small-town");
 // all titles use key-16x9.jpg stills
 
 const SVG = {
@@ -110,7 +110,7 @@ const SVG = {
 };
 
 const { states: L, types: TYPES } = window.HERO_LOCKUPS;
-const TT = { "eagles-cowboys": EC, "best-medicine": BM, "accused": AC, "running-wild": RW, "name-that-tune": NT, "memory-of-a-killer": MK };
+const TT = { "jets-bears": JB, "best-medicine": BM, "accused": AC, "baywatch": BW, "doc": DC, "murder-small-town": MS };
 Object.values(L).forEach(g => Object.values(g).forEach(v => { if (typeof v.title === "string") v.title = TT[v.title]; }));
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");

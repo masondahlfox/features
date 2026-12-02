@@ -52,7 +52,7 @@
     DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000,
     art: (d) => `assets/titles/${d.id}/key-16x9.jpg`,
     pos: (d) => `${Math.round((d.focusX ?? .5) * 100)}% 50%`,
-    trailerSrc: (i) => `assets/titles/${D[i].id === "eagles-cowboys" ? "eagles-cowboys" : "accused"}/video.mp4`,
+    trailerSrc: (i) => `assets/titles/${D[i].id}/video.mp4`,   // every title has its own trailer
 
     init(opts) {
       document.body.innerHTML = `<div class="device" id="device">

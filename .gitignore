@@ -1,2 +1,6 @@
 .DS_Store
 assets/titles/*/_source/
+
+# Mason's raw content drop (built into assets/titles/)
+content/
+.tmpc/
