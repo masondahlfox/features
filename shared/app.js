@@ -191,11 +191,12 @@
         const cv = L.map(([bl, r0, r1, res]) => { const e = document.createElement("canvas");
           e.width = Math.round(W * res); e.height = Math.round(H * res); e.style.height = H + "px";
           if (bl) e.style.filter = `blur(${bl}px) saturate(1.1)`;
-          const m = `linear-gradient(180deg, transparent ${(hv + r0).toFixed(1)}px, #000 ${(hv + r1).toFixed(1)}px)`;
-          e.style.webkitMaskImage = e.style.maskImage = m; w.append(e); return e; });
+          if (bl) { const m = `linear-gradient(180deg, transparent ${(hv + r0).toFixed(1)}px, #000 ${(hv + r1).toFixed(1)}px)`; e.style.webkitMaskImage = e.style.maskImage = m; }
+          w.append(e); return e; });   // layer 0 is unmasked and opaque: it draws the top video too, so the seam is inside one image
         const tint = document.createElement("div"); tint.className = "k-tint"; tint.style.top = hv + "px"; w.append(tint);
-        const paint = (e) => { const x = e.getContext("2d"), cw = e.width, th = cw * 9 / 16;
-          for (let k = 0; k * th < e.height; k++) { if (k % 2) { x.save(); x.translate(0, (k + 1) * th); x.scale(1, -1); x.drawImage(v, 0, 0, cw, th); x.restore(); } else x.drawImage(v, 0, k * th, cw, th); } };
+        /* the trailers carry a darker last row / brighter first row (screen recordings): crop a few source rows so the mirror edge is clean */
+        const paint = (e) => { const x = e.getContext("2d"), cw = e.width, th = cw * 9 / 16, vw = v.videoWidth, vh = v.videoHeight, sy = Math.round(vh * .006), sh = vh - sy - Math.round(vh * .014);
+          for (let k = 0; k * th < e.height; k++) { if (k % 2) { x.save(); x.translate(0, (k + 1) * th); x.scale(1, -1); x.drawImage(v, 0, sy, vw, sh, 0, 0, cw, th); x.restore(); } else x.drawImage(v, 0, sy, vw, sh, 0, k * th, cw, th); } };
         const tick = () => { if (tok.stopDraw) return; if (v.readyState >= 2) cv.forEach(paint);
           if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
         v.addEventListener("playing", tick, { once: true });
