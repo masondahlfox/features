@@ -227,7 +227,7 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 .lk-prog { display: flex; align-items: center; gap: 16px; font: 500 20px/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; }
 .lk-prog__bar { width: 280px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
 .lk-prog__bar i { display: block; height: 100%; width: var(--p); border-radius: 3px; background: #fff; }
-.lk-prog--live .lk-prog__bar i { background: var(--live-hot); }
+.lk-prog--live .lk-prog__bar i { background: var(--live); }   /* same red as the Live badge (Mason 2026-12-07) */
 .social { display: flex; align-items: center; gap: 10px; font: 400 var(--t-body)/1.35 var(--f-ui); color: var(--ink-2); max-width: 620px; }
 .social .ico { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; }
 .social .ico svg { width: 22px; height: 22px; fill: currentColor; opacity: .9; }

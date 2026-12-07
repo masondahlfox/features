@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261207q">
+<link rel="stylesheet" href="shared/base.css?v=20261207z">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -57,7 +57,7 @@
   .lk-prog { display: flex; align-items: center; gap: 16px; font: 500 20px/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; }
   .lk-prog__bar { width: 280px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
   .lk-prog__bar i { display: block; height: 100%; width: var(--p); border-radius: 3px; background: #fff; }
-  .lk-prog--live .lk-prog__bar i { background: var(--live-hot); }
+  .lk-prog--live .lk-prog__bar i { background: var(--live); }
   .chips { display: flex; gap: 12px; }
   .chips span { height: 40px; padding: 0 16px; border-radius: 8px; display: inline-flex; align-items: center; font: 600 19px/1 var(--f-ui); background: rgba(255,255,255,.12); color: var(--ink-2); }
   .chips span:first-child { background: rgba(255,255,255,.28); color: #fff; }
@@ -93,7 +93,7 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261207q"></script>
+<script src="shared/lockups-data.js?v=20261207z"></script>
 <script>
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, id });
 const JB = T("jets-bears"), BM = T("best-medicine"), AC = T("accused"), BW = T("baywatch"), DC = T("doc"), MS = T("murder-small-town");
