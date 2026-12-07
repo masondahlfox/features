@@ -31,7 +31,7 @@
     "Live, signed out":   { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Live Free for 3 Days"), IN] },
   },
   daily: {
-    "Upcoming":           { ...D, badge: ["dark", "Upcoming"], meta: ["Tonight · 7:00P PT", D.rating], ctas: [P("Watch Preview"), MY, IN] },
+    "Upcoming":           { ...D, badge: ["dark", "Upcoming"], meta: ["Tonight 7pm pt", D.rating], ctas: [P("Watch Preview"), MY, IN] },
     "Live":               { ...D, badge: ["live", "Live"], meta: ["Weeknights 10P ET", D.rating], ctas: [P("Watch Live"), MY, IN] },
     "Restart":            { ...D, badge: ["live", "Live"], meta: [D.date, D.rating], desc: null, prog: ["live", 35, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
     "Just ended":         { ...D, badge: ["dark", "Just Ended"], meta: ["Ended 9 min ago", D.rating], ctas: [P("From Start", "restart"), MY, IN] },
@@ -40,20 +40,20 @@
     "Continue watching":  { ...D, meta: [D.date, D.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },
   nondaily: {
-    "Upcoming":           { ...N, badge: ["dark", "Upcoming"], meta: ["Tue · 8:00P ET", N.rating], ctas: [P("Watch Preview"), MY, IN] },
+    "Upcoming":           { ...N, badge: ["dark", "Upcoming"], meta: ["Tue 8pm et", N.rating], ctas: [P("Watch Preview"), MY, IN] },
     "Live":               { ...N, badge: ["live", "Live"], meta: ["New Episode", N.rating], ctas: [P("Watch Live"), MY, IN] },
     "Restart":            { ...N, badge: ["live", "Live"], meta: [N.rating], desc: null, prog: ["live", 30, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
     "VOD, new episode":   { ...N, badge: ["light", "New Episode"], meta: [N.rating], ctas: [P("Watch Now"), MY, IN] },
     "Continue watching":  { ...N, meta: [N.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },
   series: {
-    "Upcoming, new season": { ...S, badge: ["dark", "Upcoming"], meta: ["Season 2 · Tue 8:00P ET", S.rating], ctas: [P("Watch Preview"), MY, IN] },
+    "Upcoming, new season": { ...S, badge: ["dark", "Upcoming"], meta: ["Season 2 · Tue 8pm et", S.rating], ctas: [P("Watch Preview"), MY, IN] },
     "New to series":      { ...S, meta: [S.rating], tag: null, se: "S1 E1", ep: "Docked", ctas: [P("Watch S1 E1"), MY, IN] },
     "VOD, watch latest":  { ...S, badge: ["light", "New Episode"], meta: [S.rating], ctas: [P("Watch Latest"), MY, IN] },
     "Continue watching":  { ...S, meta: [S.rating], tag: null, desc: null, se: "S1 E2", ep: "Bedside Manner", prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },
   special: {
-    "Upcoming, premiere": { ...SP, badge: ["dark", "Upcoming"], meta: ["Premieres Sat · 9:00P ET", SP.rating], ctas: [P("Watch Preview"), MY, IN] },
+    "Upcoming, premiere": { ...SP, badge: ["dark", "Upcoming"], meta: ["Premieres Sat 9pm et", SP.rating], ctas: [P("Watch Preview"), MY, IN] },
     "VOD":                { ...SP, badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
     "Continue watching":  { ...SP, meta: [SP.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },

@@ -90,8 +90,9 @@ body.bare .island { display: none; }
 .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; font: 700 11.5px/1 var(--f-ui); text-transform: none; letter-spacing: 0; white-space: nowrap; background: #000; color: #fff; }
 .badge--live { background: var(--live); }
 .badge--premiere { background: linear-gradient(90deg, #c9a24b, #f3d98b); color: #1b1400; }
+.lk .meta .when { text-transform: none; }   /* dates read "Tue 8pm et" exactly */
 .lk .tagline { font: 700 11.5px/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .02em; color: var(--tagline); }
-.lk .ep { font: 600 13px/1.25 var(--f-ui); }
+.lk .ep { font: 400 12.5px/1.38 var(--f-ui); color: var(--ink-2); }   /* styled like the description (Mason 2026-12-07) */
 .lk .insight { display: flex; gap: 8px; font: 400 12.5px/1.35 var(--f-ui); color: var(--ink-2); max-width: 340px; }
 .lk .insight i { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 9px; background: radial-gradient(circle at 35% 30%, #8a8a92, #2a2a30); }
 .lk .desc { font: 400 12.5px/1.38 var(--f-ui); color: var(--ink-2); max-width: 340px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

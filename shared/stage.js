@@ -50,7 +50,7 @@
     },
     /* Meta row: [status] NET [spec] text text */
     metaRow(item, { status = true } = {}) {
-      const bits = item.meta.map((m, i) => i === 0 ? `<span class="net">${m}</span>` : SPEC.test(m) ? `<span class="badge badge--spec">${m}</span>` : `<span>${m}</span>`);
+      const bits = item.meta.map((m, i) => i === 0 ? `<span class="net">${m}</span>` : SPEC.test(m) ? `<span class="badge badge--spec">${m}</span>` : /\d(am|pm)\b/.test(m) ? `<span class="when">${m}</span>` : `<span>${m}</span>`);
       return `<div class="meta">${status ? ui.badge(item) : ""}${bits.join("")}</div>`;
     },
     score(item) {
@@ -77,7 +77,7 @@
       if (v.se) out.push(`<div class="ep">${v.se} · ${e(v.ep)}</div>`);
       if (tagline && item.tagline) out.push(`<div class="tagline">${e(item.tagline)}</div>`);
       if (v.insight) out.push(`<div class="insight"><i>✦</i><span>${e(v.insight)}</span></div>`);
-      if (v.desc) out.push(`<div class="desc">${e(v.desc)}</div>`);
+      /* descriptions hidden on every lockup (Mason 2026-12-07) */
       if (v.chips) out.push(`<div class="desc">${v.chips.join(" · ")}</div>`);
       if (v.prog) out.push(`<div class="lk-prog lk-prog--${v.prog[0]}"><span class="lk-prog__bar"><i style="--p:${v.prog[1]}%"></i></span>${v.prog[2]}</div>`);
       if (i == null) return out.join("");
