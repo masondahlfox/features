@@ -49,7 +49,7 @@
 
   const K = {
     data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null,
-    DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000,
+    DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000, collapseOnTrailer: false,
     art: (d) => `assets/titles/${d.id}/key-16x9.jpg`,
     pos: (d) => `${Math.round((d.focusX ?? .5) * 100)}% 50%`,
     trailerSrc: (i) => `assets/titles/${D[i].id}/video.mp4`,   // every title has its own trailer
@@ -183,7 +183,8 @@
         tok.anims.push(bg.animate([{ opacity: 0 }, { opacity: .95 }], { duration: 1000, easing: "ease", fill: "forwards" }));
         tok.anims.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
         this.device.classList.add("is-trailer");
-        if (c.lk) this._collapse(tok, c.lk, c.gap ?? 14);
+        /* Mason 2026-12-07: on mobile the lockup stays fully visible while the trailer plays (no meta fade, no logo move). TV concepts keep the collapse. */
+        if (c.lk && this.collapseOnTrailer) this._collapse(tok, c.lk, c.gap ?? 14);
       }, { once: true });
       v.play().catch(() => {});
     },
