@@ -85,6 +85,8 @@
       addEventListener("resize", fit); fit();
 
       this.ctrl = opts.hero(this.heroEl, this);
+      /* Mason 2026-12-07: peek cards show a fully blurred copy of their art; the selected card dissolves to sharp (opacity only, the blur itself never animates) */
+      this.heroEl.querySelectorAll("img.art").forEach((im) => { const b = im.cloneNode(); b.className = "art-blur"; b.alt = ""; im.after(b); });
       this.setBackdrop(0); this.trailerArm(0);
       addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") this.next(true); else if (e.key === "ArrowLeft") this.prev(true);
