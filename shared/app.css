@@ -130,3 +130,14 @@ video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; objec
 /* Sponsorship slot (Mason 2026-12-01): "Presented by American" above the title logo, same treatment as lockups.html */
 .lk .sponsor { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; font: 500 12px/1 Inter, system-ui, sans-serif; color: rgba(255,255,255,.6); text-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .lk .sponsor b { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.85); }
+
+/* Trailer reflection (Mason 2026-12-07): the 16:9 trailer at the top of the card, 123.8% of the card width (408 over 330) so its
+   sides crop; a flipped copy fills the rest, a light blur near the seam fading into a heavy blur lower down. */
+.k-refl { position: absolute; top: 0; bottom: 0; left: -11.9%; width: 123.8%; display: flex; flex-direction: column; opacity: 0; pointer-events: none; background: #0b0b0c; overflow: hidden; }
+.k-refl > video.k-top { position: relative; inset: auto; flex: none; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; opacity: 1; }
+.k-refl .k-mirw { position: relative; flex: 1; overflow: hidden; }
+.k-refl .k-mirw > video.k-m2 { position: absolute; left: -8%; top: -10%; width: 116%; height: 130%; object-fit: cover; object-position: 50% 100%; transform: scaleY(-1); filter: blur(24px) saturate(1.15); }
+.k-refl .k-m1 { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 22%, transparent 62%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 22%, transparent 62%); }
+.k-refl .k-m1 > video { width: 100%; height: 100%; object-fit: cover; transform: scaleY(-1); filter: blur(5px); }
+.k-refl .k-mirw::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.18) 45%, rgba(0,0,0,.42) 100%); }

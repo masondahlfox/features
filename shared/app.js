@@ -50,6 +50,7 @@
   const K = {
     data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null,
     DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000, collapseOnTrailer: false,
+    reflect: true,
     art: (d) => `assets/titles/${d.id}/key-16x9.jpg`,
     pos: (d) => `${Math.round((d.focusX ?? .5) * 100)}% 50%`,
     trailerSrc: (i) => `assets/titles/${D[i].id}/video.mp4`,   // every title has its own trailer
@@ -159,30 +160,52 @@
       /* keep the collapsed state on a lockup that is already fading out (no snap back), reset everything else */
       t.anims.forEach((a) => { const el = a.effect && a.effect.target; if (el && el.closest && el.closest(".lk.leave")) return; try { a.cancel(); } catch (e) {} });
       if (t.bg) { const b = t.bg; const a = b.animate([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: 700, fill: "forwards" }); a.onfinish = () => { b.pause(); b.remove(); }; }
-      if (t.vid) { const v = t.vid; v.pause(); const a = v.animate([{ opacity: getComputedStyle(v).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => v.remove(); }
+      clearInterval(t.sync);
+      if (t.host) t.host.classList.remove("k-refl-on", "k-has-refl");
+      if (t.fade) { const f = t.fade; const vids = f.tagName === "VIDEO" ? [f] : [...f.querySelectorAll("video")]; vids.forEach((x) => x.pause());
+        const a = f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => f.remove(); }
       this.device.classList.remove("is-trailer");
     },
     _trailerStart(tok) {
       if (this._tr !== tok) return;
       const c = this.ctrl.trailer(tok.i); if (!c || !c.host) return;
-      const v = document.createElement("video");
-      Object.assign(v, { src: this.trailerSrc(tok.i), muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
-      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.className = "k-trailer";
-      v.style.objectPosition = c.pos || "50% 50%";
+      const src = this.trailerSrc(tok.i);
+      const mk = (cls) => { const e = document.createElement("video");
+        Object.assign(e, { src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
+        e.setAttribute("muted", ""); e.setAttribute("playsinline", ""); if (cls) e.className = cls; return e; };
+      const v = mk("k-trailer");
       const media = c.after || [...c.host.children].filter((e) => e.tagName === "IMG").pop();   // c.after: the still the video sits on
-      if (media) media.after(v); else c.host.prepend(v);
-      tok.vid = v;
+      /* Mason 2026-12-07 (reflection): the trailer stays 16:9. It sits at the top of the card, a little wider than the card so
+         its sides crop (408 over a 330 card), and a flipped copy below it, blurring more the further down it goes, fills the rest. */
+      const reflect = this.reflect && c.reflect !== false;
+      let fadeEl = v, mirrors = [];
+      if (reflect) {
+        const w = document.createElement("div"); w.className = "k-refl";
+        const mw = document.createElement("div"); mw.className = "k-mirw";
+        const m1 = document.createElement("div"); m1.className = "k-m1";
+        const a = mk("k-m2"), b = mk(); m1.append(b); mw.append(a, m1);
+        v.classList.add("k-top"); w.append(v, mw);
+        mirrors = [a, b]; fadeEl = w;
+        if (media) media.after(w); else c.host.prepend(w);
+        c.host.classList.add("k-has-refl");
+      } else {
+        v.style.objectPosition = c.pos || "50% 50%";
+        if (media) media.after(v); else c.host.prepend(v);
+      }
+      tok.vid = v; tok.fade = fadeEl; tok.host = reflect ? c.host : null;
       /* Immersive: the page backdrop becomes a large, blurred copy of the playing trailer (fades in over the blurred key art) */
-      const bg = document.createElement("video");
-      Object.assign(bg, { src: v.src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
-      bg.setAttribute("muted", ""); bg.setAttribute("playsinline", ""); bg.className = "bgv";
+      const bg = mk("bgv");
       this.device.querySelector(".bgx").append(bg); tok.bg = bg;
+      const followers = [bg, ...mirrors];
       v.addEventListener("playing", () => {
         if (this._tr !== tok) return;
-        try { bg.currentTime = v.currentTime; } catch (e) {} bg.play().catch(() => {});
+        followers.forEach((f) => { try { f.currentTime = v.currentTime; } catch (e) {} f.play().catch(() => {}); });
+        /* keep the copies frame-locked to the main video */
+        tok.sync = setInterval(() => followers.forEach((f) => { if (Math.abs(f.currentTime - v.currentTime) > .12) try { f.currentTime = v.currentTime; } catch (e) {} }), 1500);
         tok.anims.push(bg.animate([{ opacity: 0 }, { opacity: .95 }], { duration: 1000, easing: "ease", fill: "forwards" }));
-        tok.anims.push(v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
+        tok.anims.push(fadeEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
         this.device.classList.add("is-trailer");
+        if (tok.host) tok.host.classList.add("k-refl-on");
         /* Mason 2026-12-07: on mobile the lockup stays fully visible while the trailer plays (no meta fade, no logo move). TV concepts keep the collapse. */
         if (c.lk && this.collapseOnTrailer) this._collapse(tok, c.lk, c.gap ?? 14);
       }, { once: true });
