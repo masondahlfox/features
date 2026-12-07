@@ -26,14 +26,14 @@
   .is-trailer .gbgs { opacity: 0; }   /* the trailer's blurred backdrop takes over */
   .gbg { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
   .gbg.snap { transition: none; }
-  .gbx { position: absolute; left: -30px; top: -64px; width: 390px; height: 702px;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 16px, rgba(0,0,0,0.2) 36px, rgba(0,0,0,0.42) 56px, rgba(0,0,0,0.66) 76px, rgba(0,0,0,0.86) 94px, #000 110px, #000 556px, rgba(0,0,0,0.86) 572px, rgba(0,0,0,0.66) 590px, rgba(0,0,0,0.42) 610px, rgba(0,0,0,0.2) 630px, rgba(0,0,0,0.06) 650px, rgba(0,0,0,0) 666px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 16px, rgba(0,0,0,0.2) 36px, rgba(0,0,0,0.42) 56px, rgba(0,0,0,0.66) 76px, rgba(0,0,0,0.86) 94px, #000 110px, #000 556px, rgba(0,0,0,0.86) 572px, rgba(0,0,0,0.66) 590px, rgba(0,0,0,0.42) 610px, rgba(0,0,0,0.2) 630px, rgba(0,0,0,0.06) 650px, rgba(0,0,0,0) 666px); }
+  .gbx { position: absolute; left: -30px; top: -20px; width: 390px; height: 700px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 26px, rgba(0,0,0,0.42) 40px, rgba(0,0,0,0.66) 54px, rgba(0,0,0,0.86) 67px, #000 80px, #000 498px, rgba(0,0,0,0.86) 511px, rgba(0,0,0,0.66) 524px, rgba(0,0,0,0.42) 538px, rgba(0,0,0,0.2) 552px, rgba(0,0,0,0.06) 566px, rgba(0,0,0,0) 578px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 26px, rgba(0,0,0,0.42) 40px, rgba(0,0,0,0.66) 54px, rgba(0,0,0,0.86) 67px, #000 80px, #000 498px, rgba(0,0,0,0.86) 511px, rgba(0,0,0,0.66) 524px, rgba(0,0,0,0.42) 538px, rgba(0,0,0,0.2) 552px, rgba(0,0,0,0.06) 566px, rgba(0,0,0,0) 578px); }
   .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
   .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.42); }
-  .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 41%, #000 52%); mask-image: linear-gradient(180deg, transparent 41%, #000 52%); }
-  .gbx .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 49%, #000 63%); mask-image: linear-gradient(180deg, transparent 49%, #000 63%); }
-  .gbx .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 58%, #000 76%); mask-image: linear-gradient(180deg, transparent 58%, #000 76%); }
+  .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 35%, #000 46%); mask-image: linear-gradient(180deg, transparent 35%, #000 46%); }
+  .gbx .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 43%, #000 57%); mask-image: linear-gradient(180deg, transparent 43%, #000 57%); }
+  .gbx .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 52%, #000 70%); mask-image: linear-gradient(180deg, transparent 52%, #000 70%); }
   .gc > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gc video.k-trailer { z-index: 0; }
   /* frosted lower half: a pre-blurred copy of the card's own art (and of the trailer while it plays), oversized so the blur
@@ -82,10 +82,10 @@
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
 const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg" };
 /* Mason 2026-12-07: the card is a clipped window onto the page backdrop. Both draw the same art in the same box
-   (full screen width, 390 x 702 from 64px above the card to 100px below it, art top-aligned so heads stay in the card), so it overflows above, below and beside the card, so the art runs continuously across the card edge; outside it is dimmed. */
+   (full screen width, 390 x 700 from 20px above the card, art top-aligned so heads stay in the card; equal soft fades above and below), so it overflows above, below and beside the card, so the art runs continuously across the card edge; outside it is dimmed. */
 const ART = (d) => PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
 const POS = (d) => PORTRAIT[d.id] ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
-const WIN = "left:-30px;top:-64px;width:390px;height:702px";
+const WIN = "left:-30px;top:-20px;width:390px;height:700px";
 AppKit.init({
   heroH: 650,
   hero(el, K) {
