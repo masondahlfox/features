@@ -31,8 +31,13 @@ body.bare .device { border-radius: 0; box-shadow: none; }
 
 /* Immersive backdrop: current title's key art, pre-blurred, darkened, crossfades. Never plain black. */
 .bgx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #070708; }
-.bgx img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease); }
-.bgx img.on { opacity: .95; }
+.bgx .bgp { position: absolute; inset: 0; opacity: 0; transition: opacity .9s var(--ease); }
+.bgx .bgp.on { opacity: .95; }
+/* backdrop still: the title's key art, sharp at the top and progressively blurred toward the bottom (Mason 2026-12-07) */
+.bgx .bgp img { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; }
+.bgx .bgp .p1 { filter: blur(6px); -webkit-mask-image: linear-gradient(180deg, transparent 18%, #000 38%); mask-image: linear-gradient(180deg, transparent 18%, #000 38%); }
+.bgx .bgp .p2 { filter: blur(16px); -webkit-mask-image: linear-gradient(180deg, transparent 32%, #000 56%); mask-image: linear-gradient(180deg, transparent 32%, #000 56%); }
+.bgx .bgp .p3 { filter: blur(34px) saturate(1.15); -webkit-mask-image: linear-gradient(180deg, transparent 48%, #000 74%); mask-image: linear-gradient(180deg, transparent 48%, #000 74%); }
 .bgx video.bgv { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(34px) saturate(1.15); }
 .bgx::after { content: ""; position: absolute; inset: 0;
   /* Mason 2026-12-07: backdrop (still and blurred trailer) fades to black at the top of the screen and toward the bottom */
@@ -151,3 +156,9 @@ img.art-blur { position: absolute; inset: -14%; width: 128%; height: 128%; objec
 .cur > img.art-blur, .front > img.art-blur, .open > img.art-blur { opacity: 0; }
 /* single-line wide title logos (e.g. app Jets vs Bears) get more width so they keep similar visual weight */
 .lk-logo--wide img { max-width: 230px; }
+
+/* card still: progressive blur, sharp top to blurred bottom (Mason 2026-12-07) */
+img.art-prog { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+img.art-prog.ap1 { filter: blur(4px); -webkit-mask-image: linear-gradient(180deg, transparent 38%, #000 54%); mask-image: linear-gradient(180deg, transparent 38%, #000 54%); }
+img.art-prog.ap2 { filter: blur(11px); -webkit-mask-image: linear-gradient(180deg, transparent 50%, #000 68%); mask-image: linear-gradient(180deg, transparent 50%, #000 68%); }
+img.art-prog.ap3 { filter: blur(24px) saturate(1.1); -webkit-mask-image: linear-gradient(180deg, transparent 62%, #000 84%); mask-image: linear-gradient(180deg, transparent 62%, #000 84%); }

@@ -61,7 +61,7 @@
 
     init(opts) {
       document.body.innerHTML = `<div class="device" id="device">
-        <div class="bgx" aria-hidden="true">${D.map((d) => `<img src="assets/titles/${d.id}/bg-blur.jpg" alt="">`).join("")}</div>
+        <div class="bgx" aria-hidden="true">${D.map((d) => `<div class="bgp">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="assets/titles/${d.id}/key-16x9.jpg" style="object-position:${Math.round((d.focusX ?? .5) * 100)}% 30%" alt="">`).join("")}</div>`).join("")}</div>
         <div class="scroll" id="scroll">
           <div class="hero" id="hero"></div>
           <div class="chips"><div class="chip chip--hubs">${TAB.hubs}Hubs</div><div class="chip">News</div><div class="chip">NFL</div><div class="chip">Sports</div><div class="chip">Reality</div></div>
@@ -77,7 +77,7 @@
       if (opts.heroH) document.documentElement.style.setProperty("--hero-h", opts.heroH + "px");
       this.device = document.getElementById("device");
       this.heroEl = document.getElementById("hero");
-      this._bgx = [...document.querySelectorAll(".bgx img")];
+      this._bgx = [...document.querySelectorAll(".bgx .bgp")];
       const fit = () => {
         const phone = innerWidth < 520;
         document.body.classList.toggle("bare", phone);
@@ -88,7 +88,10 @@
 
       this.ctrl = opts.hero(this.heroEl, this);
       /* Mason 2026-12-07: peek cards show a fully blurred copy of their art; the selected card dissolves to sharp (opacity only, the blur itself never animates) */
-      this.heroEl.querySelectorAll("img.art").forEach((im) => { const b = im.cloneNode(); b.className = "art-blur"; b.alt = ""; im.after(b); });
+      this.heroEl.querySelectorAll("img.art").forEach((im) => {
+        /* progressive blur on the still (Mason 2026-12-07): sharp at the top, stronger blurs fade in toward the bottom, so the art "overflows" */
+        const layers = [1, 2, 3].map((n) => { const p = im.cloneNode(); p.className = "art-prog ap" + n; p.alt = ""; return p; });
+        const b = im.cloneNode(); b.className = "art-blur"; b.alt = ""; im.after(...layers, b); });
       this.setBackdrop(0); this.trailerArm(0);
       addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") this.next(true); else if (e.key === "ArrowLeft") this.prev(true);
