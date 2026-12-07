@@ -83,7 +83,7 @@ body.bare .island { display: none; }
 .lk > * + * { margin-top: 8px; }
 .lk > .lk-logo + * { margin-top: 12px; }
 .lk-logo { transform-origin: left bottom; }
-.lk-logo img { max-width: 220px; max-height: 84px; width: auto; height: auto; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 18px rgba(0,0,0,.4)); }
+.lk-logo img { max-width: 176px; max-height: 67px; width: auto; height: auto; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 4px 18px rgba(0,0,0,.4)); }
 .lk .meta { display: flex; flex-wrap: wrap; row-gap: 6px; align-items: center; gap: 6px 12px; font: 500 11.5px/1 var(--f-ui); letter-spacing: .02em; text-transform: uppercase; color: #fff; white-space: nowrap; }
 .lk .meta .net { font-weight: 900; font-size: 12.5px; letter-spacing: -.04em; }
 .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; font: 700 11.5px/1 var(--f-ui); text-transform: none; letter-spacing: 0; white-space: nowrap; background: #000; color: #fff; }
