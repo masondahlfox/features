@@ -149,3 +149,5 @@ video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; objec
 /* blurred peeks (Mason 2026-12-07): every non-selected card shows a heavily blurred copy of its art; the selected card dissolves to sharp */
 img.art-blur { position: absolute; inset: -14%; width: 128%; height: 128%; object-fit: cover; filter: blur(22px) saturate(1.1); opacity: 1; pointer-events: none; transition: opacity .6s ease; }
 .cur > img.art-blur, .front > img.art-blur, .open > img.art-blur { opacity: 0; }
+/* single-line wide title logos (e.g. app Jets vs Bears) get more width so they keep similar visual weight */
+.lk-logo--wide img { max-width: 230px; }

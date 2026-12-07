@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261207r">
+<link rel="stylesheet" href="shared/app.css?v=20261207s">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -42,6 +42,7 @@
   .gc .lk { align-items: center; text-align: center; left: 24px; right: 24px; }
   .gc .lk-logo { transform-origin: center bottom; }
   .gc .lk-logo img { max-width: 176px; max-height: 62px; object-position: center bottom; }
+  .gc .lk-logo--wide img { max-width: 230px; }
   .gc .lk .sponsor { justify-content: center; }
   .gc .lk .meta { justify-content: center; gap: 6px 14px; font-size: 13px; text-transform: none; letter-spacing: 0; }
   .gc .lk .meta .net { font-size: 15px; }
@@ -58,7 +59,7 @@
 <script src="shared/data.js?v=20261207q"></script>
 <script src="shared/lockups-data.js?v=20261207q"></script>
 <script src="shared/stage.js?v=20261207q"></script>
-<script src="shared/app.js?v=20261207r"></script>
+<script src="shared/app.js?v=20261207s"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
