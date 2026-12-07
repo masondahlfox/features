@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261207t">
+<link rel="stylesheet" href="shared/app.css?v=20261207u">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -18,6 +18,14 @@
     clip-path: inset(0 round 26px);   /* hard-clip every layer (canvas, video, blur) to the rounded corners; overflow+radius alone let a square corner through */
     transition: transform .7s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
   .gc.snap { transition: none; }
+  /* backdrop box matches the card art box exactly; progressive blur masks are shared so it stays continuous across the card edge */
+  .bgx .bgp img { inset: auto; left: 0; top: 94px; width: 390px; height: 538px; }
+  .bgx .bgp { -webkit-mask-image: linear-gradient(180deg, transparent 94px, #000 190px); mask-image: linear-gradient(180deg, transparent 94px, #000 190px); }   /* soft top: no edge where the art box starts */
+  .bgx .bgp .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 42%, #000 56%); mask-image: linear-gradient(180deg, transparent 42%, #000 56%); }
+  .bgx .bgp .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 52%, #000 70%); mask-image: linear-gradient(180deg, transparent 52%, #000 70%); }
+  .bgx .bgp .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 64%, #000 88%); mask-image: linear-gradient(180deg, transparent 64%, #000 88%); }
+  .bgx .bgp .p1 { filter: blur(4px); } .bgx .bgp .p2 { filter: blur(11px); } .bgx .bgp .p3 { filter: blur(24px) saturate(1.1); }
+  .bgx::after { background: linear-gradient(180deg, #000 0%, #000 9%, rgba(0,0,0,.6) 17%, rgba(0,0,0,.5) 30%, rgba(0,0,0,.55) 62%, rgba(0,0,0,.85) 72%, #000 80%); }
   .gc > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gc video.k-trailer { z-index: 0; }
   /* frosted lower half: a pre-blurred copy of the card's own art (and of the trailer while it plays), oversized so the blur
@@ -60,19 +68,24 @@
 <script src="shared/data.js?v=20261207q"></script>
 <script src="shared/lockups-data.js?v=20261207q"></script>
 <script src="shared/stage.js?v=20261207q"></script>
-<script src="shared/app.js?v=20261207t"></script>
+<script src="shared/app.js?v=20261207u"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
 const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg" };
+/* Mason 2026-12-07: the card is a clipped window onto the page backdrop. Both draw the same art in the same box
+   (full screen width, card top to card bottom: 390 x 538 at y 94), so the art runs continuously across the card edge; outside it is dimmed. */
+const ART = (d) => PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
+const POS = (d) => PORTRAIT[d.id] ? "50% 20%" : `${Math.round((d.focusX ?? .5) * 100)}% 50%`;
+const WIN = "left:-30px;top:0;width:390px;height:538px";
 AppKit.init({
-  heroH: 650,
+  heroH: 650, bgArt: ART, bgPos: POS,
   hero(el, K) {
     el.innerHTML = `<div class="wrap" id="wrap"></div>`;
     const wrap = el.querySelector("#wrap"), N = K.N;
     const cards = K.data.map((d, j) => {
-      const src = PORTRAIT[d.id] || K.art(d), pos = PORTRAIT[d.id] ? "50% 20%" : K.pos(d);
-      wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="art" src="${src}" style="object-position:${pos}" alt="" draggable="false">
+      const src = ART(d), pos = POS(d);
+      wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="art" src="${src}" style="object-position:${pos};${WIN}" alt="" draggable="false">
         <div class="glass"><img src="${src}" style="object-position:${pos}" alt=""></div><div class="lkhost"></div><div class="rim"></div><div class="fog"></div></div>`);
       return wrap.lastElementChild;
     });

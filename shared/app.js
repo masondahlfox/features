@@ -61,7 +61,7 @@
 
     init(opts) {
       document.body.innerHTML = `<div class="device" id="device">
-        <div class="bgx" aria-hidden="true">${D.map((d) => `<div class="bgp">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="assets/titles/${d.id}/key-16x9.jpg" style="object-position:${Math.round((d.focusX ?? .5) * 100)}% 30%" alt="">`).join("")}</div>`).join("")}</div>
+        <div class="bgx" aria-hidden="true">${D.map((d) => `<div class="bgp">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${opts.bgArt ? opts.bgArt(d) : `assets/titles/${d.id}/key-16x9.jpg`}" style="object-position:${opts.bgPos ? opts.bgPos(d) : `${Math.round((d.focusX ?? .5) * 100)}% 30%`}" alt="">`).join("")}</div>`).join("")}</div>
         <div class="scroll" id="scroll">
           <div class="hero" id="hero"></div>
           <div class="chips"><div class="chip chip--hubs">${TAB.hubs}Hubs</div><div class="chip">News</div><div class="chip">NFL</div><div class="chip">Sports</div><div class="chip">Reality</div></div>
