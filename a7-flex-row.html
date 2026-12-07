@@ -19,14 +19,21 @@
     transition: transform .7s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
   .gc.snap { transition: none; }
   /* backdrop box matches the card art box exactly; progressive blur masks are shared so it stays continuous across the card edge */
-  .bgx .bgp { transition: opacity .2s ease; } .bgx .bgp.on { transition: opacity .22s ease-out; }
-  .bgx .bgp img { inset: auto; left: 0; top: 20px; width: 390px; height: 700px; }
-  .bgx .bgp { -webkit-mask-image: linear-gradient(180deg, transparent 20px, #000 120px, #000 560px, transparent 720px); mask-image: linear-gradient(180deg, transparent 20px, #000 120px, #000 560px, transparent 720px); }   /* soft top and a long soft bottom: no edge where the art box starts or ends */
-  .bgx .bgp .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 43%, #000 54%); mask-image: linear-gradient(180deg, transparent 43%, #000 54%); }
-  .bgx .bgp .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 51%, #000 64%); mask-image: linear-gradient(180deg, transparent 51%, #000 64%); }
-  .bgx .bgp .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 60%, #000 78%); mask-image: linear-gradient(180deg, transparent 60%, #000 78%); }
-  .bgx .bgp .p1 { filter: blur(4px); } .bgx .bgp .p2 { filter: blur(11px); } .bgx .bgp .p3 { filter: blur(24px) saturate(1.1); }
-  .bgx::after { background: linear-gradient(180deg, #000 0%, rgba(0,0,0,.7) 6%, rgba(0,0,0,.5) 14%, rgba(0,0,0,.5) 66%, rgba(0,0,0,.8) 78%, #000 88%); }
+  /* Per-card backdrop (Mason 2026-12-07): each card carries its own aligned copy of the art behind it, moving in lockstep with the card
+     (same transform) and crossfading with it, so the art stays continuous across the card edge during the swipe too. */
+  .bgx .bgp { display: none; }
+  .gbgs { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity .7s ease; }
+  .is-trailer .gbgs { opacity: 0; }   /* the trailer's blurred backdrop takes over */
+  .gbg { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
+  .gbg.snap { transition: none; }
+  .gbx { position: absolute; left: -30px; top: -74px; width: 390px; height: 700px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 100px, #000 540px, transparent 700px); mask-image: linear-gradient(180deg, transparent 0, #000 100px, #000 540px, transparent 700px); }
+  .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
+  .gbx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.5) 30%, rgba(0,0,0,.5) 70%, rgba(0,0,0,.8) 100%); }
+  .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 43%, #000 54%); mask-image: linear-gradient(180deg, transparent 43%, #000 54%); }
+  .gbx .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 51%, #000 64%); mask-image: linear-gradient(180deg, transparent 51%, #000 64%); }
+  .gbx .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 60%, #000 78%); mask-image: linear-gradient(180deg, transparent 60%, #000 78%); }
   .gc > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gc video.k-trailer { z-index: 0; }
   /* frosted lower half: a pre-blurred copy of the card's own art (and of the trailer while it plays), oversized so the blur
@@ -80,15 +87,18 @@ const ART = (d) => PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
 const POS = (d) => PORTRAIT[d.id] ? "50% 20%" : `${Math.round((d.focusX ?? .5) * 100)}% 50%`;
 const WIN = "left:-30px;top:-74px;width:390px;height:700px";
 AppKit.init({
-  heroH: 650, bgArt: ART, bgPos: POS, bgDelay: 580,
+  heroH: 650,
   hero(el, K) {
-    el.innerHTML = `<div class="wrap" id="wrap"></div>`;
+    el.innerHTML = `<div class="wrap" id="wrap"><div class="gbgs"></div></div>`;
     const wrap = el.querySelector("#wrap"), N = K.N;
     const cards = K.data.map((d, j) => {
       const src = ART(d), pos = POS(d);
       wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="art" src="${src}" style="object-position:${pos};${WIN}" alt="" draggable="false">
         <div class="glass"><img src="${src}" style="object-position:${pos}" alt=""></div><div class="lkhost"></div><div class="rim"></div><div class="fog"></div></div>`);
-      return wrap.lastElementChild;
+      const c = wrap.lastElementChild;
+      wrap.querySelector(".gbgs").insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${src}" style="object-position:${pos}" alt="">`).join("")}</div></div>`);
+      c._bg = wrap.querySelector(".gbgs").lastElementChild;
+      return c;
     });
     /* trailer: mirror the playing video into the glass layer (blurred) so the frost stays continuous to the edges */
     cards.forEach((c) => new MutationObserver(() => {
@@ -105,6 +115,7 @@ AppKit.init({
       c.style.transform = `translateX(${k * STEP}px)`;
       c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;   // first load: right peek only; once swiped, the previous card peeks on the left too
       c.style.zIndex = 10 - Math.abs(k);
+      c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;   // backdrop rides with its card and crossfades with the swipe
       c.querySelector(".fog").style.opacity = k === 0 ? 0 : .3;
     };
     const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
@@ -113,7 +124,7 @@ AppKit.init({
       cards.forEach((c, j) => {
         const k = rel(j, i), was = prev == null ? k : rel(j, prev);
         c.classList.toggle("cur", k === 0);
-        if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); }
+        if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); c._bg.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); c._bg.classList.remove("snap"); }
         else put(c, k);
       });
       if (prev != null && prev !== i) cards[prev].querySelectorAll(".lk").forEach((o) => K.fadeOut(o));
