@@ -26,9 +26,11 @@
   .is-trailer .gbgs { opacity: 0; }   /* the trailer's blurred backdrop takes over */
   .gbg { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
   .gbg.snap { transition: none; }
-  .gbx { position: absolute; left: -30px; top: -20px; width: 390px; height: 700px;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 26px, rgba(0,0,0,0.42) 40px, rgba(0,0,0,0.66) 54px, rgba(0,0,0,0.86) 67px, #000 80px, #000 498px, rgba(0,0,0,0.86) 511px, rgba(0,0,0,0.66) 524px, rgba(0,0,0,0.42) 538px, rgba(0,0,0,0.2) 552px, rgba(0,0,0,0.06) 566px, rgba(0,0,0,0) 578px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 26px, rgba(0,0,0,0.42) 40px, rgba(0,0,0,0.66) 54px, rgba(0,0,0,0.86) 67px, #000 80px, #000 498px, rgba(0,0,0,0.86) 511px, rgba(0,0,0,0.66) 524px, rgba(0,0,0,0.42) 538px, rgba(0,0,0,0.2) 552px, rgba(0,0,0,0.06) 566px, rgba(0,0,0,0) 578px); }
-  .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gbx { position: absolute; left: -30px; top: -130px; width: 390px; height: 810px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 30px, rgba(0,0,0,0.06) 45px, rgba(0,0,0,0.2) 62px, rgba(0,0,0,0.42) 80px, rgba(0,0,0,0.66) 98px, rgba(0,0,0,0.86) 114px, #000 130px, #000 668px, rgba(0,0,0,0.86) 684px, rgba(0,0,0,0.66) 700px, rgba(0,0,0,0.42) 718px, rgba(0,0,0,0.2) 736px, rgba(0,0,0,0.06) 753px, rgba(0,0,0,0) 768px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 30px, rgba(0,0,0,0.06) 45px, rgba(0,0,0,0.2) 62px, rgba(0,0,0,0.42) 80px, rgba(0,0,0,0.66) 98px, rgba(0,0,0,0.86) 114px, #000 130px, #000 668px, rgba(0,0,0,0.86) 684px, rgba(0,0,0,0.66) 700px, rgba(0,0,0,0.42) 718px, rgba(0,0,0,0.2) 736px, rgba(0,0,0,0.06) 753px, rgba(0,0,0,0) 768px); }   /* fades start at the card edges and run 100px outward, mirrored */
+  .gbx img { position: absolute; left: 0; top: 110px; width: 390px; height: 700px; object-fit: cover; }
+  /* above the art's top edge: a flipped, softened copy continues it, so art shows above the card without moving or scaling it */
+  .gbx img.mir { top: -590px; transform: scaleY(-1); }
   .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
   .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.42); }
   .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 35%, #000 46%); mask-image: linear-gradient(180deg, transparent 35%, #000 46%); }
@@ -96,7 +98,7 @@ AppKit.init({
       wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="art" src="${src}" style="object-position:${pos};${WIN}" alt="" draggable="false">
         <div class="glass"><img src="${src}" style="object-position:${pos}" alt=""></div><div class="lkhost"></div><div class="rim"></div><div class="fog"></div></div>`);
       const c = wrap.lastElementChild;
-      wrap.querySelector(".gbgs").insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${src}" style="object-position:${pos}" alt="">`).join("")}</div></div>`);
+      wrap.querySelector(".gbgs").insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx"><img class="mir" src="${src}" style="object-position:${pos}" alt="">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${src}" style="object-position:${pos}" alt="">`).join("")}</div></div>`);
       c._bg = wrap.querySelector(".gbgs").lastElementChild;
       return c;
     });
