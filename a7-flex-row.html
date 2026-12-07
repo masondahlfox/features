@@ -21,7 +21,7 @@
   /* backdrop box matches the card art box exactly; progressive blur masks are shared so it stays continuous across the card edge */
   .bgx .bgp { transition: opacity .3s ease; } .bgx .bgp.on { transition: opacity .6s ease; }
   .bgx .bgp img { inset: auto; left: 0; top: 94px; width: 390px; height: 538px; }
-  .bgx .bgp { -webkit-mask-image: linear-gradient(180deg, transparent 94px, #000 190px); mask-image: linear-gradient(180deg, transparent 94px, #000 190px); }   /* soft top: no edge where the art box starts */
+  .bgx .bgp { -webkit-mask-image: linear-gradient(180deg, transparent 94px, #000 190px, #000 470px, transparent 628px); mask-image: linear-gradient(180deg, transparent 94px, #000 190px, #000 470px, transparent 628px); }   /* soft top and a long soft bottom: no edge where the art box starts or ends */
   .bgx .bgp .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 42%, #000 56%); mask-image: linear-gradient(180deg, transparent 42%, #000 56%); }
   .bgx .bgp .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 52%, #000 70%); mask-image: linear-gradient(180deg, transparent 52%, #000 70%); }
   .bgx .bgp .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 64%, #000 88%); mask-image: linear-gradient(180deg, transparent 64%, #000 88%); }
