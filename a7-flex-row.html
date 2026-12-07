@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261207a">
+<link rel="stylesheet" href="shared/app.css?v=20261207b">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -44,10 +44,10 @@
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261207a"></script>
-<script src="shared/lockups-data.js?v=20261207a"></script>
-<script src="shared/stage.js?v=20261207a"></script>
-<script src="shared/app.js?v=20261207a"></script>
+<script src="shared/data.js?v=20261207b"></script>
+<script src="shared/lockups-data.js?v=20261207b"></script>
+<script src="shared/stage.js?v=20261207b"></script>
+<script src="shared/app.js?v=20261207b"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
@@ -63,15 +63,16 @@ AppKit.init({
         <div class="glass"></div><div class="lkhost"></div><div class="rim"></div><div class="fog"></div></div>`);
       return wrap.lastElementChild;
     });
-    /* slot k: 0 = card at x 30; 1 = next card peeking at the right edge (x 377); -1 = slid off left and faded; others hidden */
-    const STEP = 347;
+    /* slot k: 0 = card at x 30; 1 = next card peeking at the right edge (x 377); -1 = previous card peeking at the left edge (after the first swipe); others hidden */
+    const STEP = 347; let moved = false;
     const put = (c, k) => {
       c.style.transform = `translateX(${k * STEP}px)`;
-      c.style.opacity = k === 0 || k === 1 ? 1 : 0;   // no left peek (Figma): the previous card fades as it slides away c.style.zIndex = 10 - Math.abs(k);
+      c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;   // first load: right peek only; once swiped, the previous card peeks on the left too c.style.zIndex = 10 - Math.abs(k);
       c.querySelector(".fog").style.opacity = k === 0 ? 0 : .3;
     };
     const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
     function go(i, prev) {
+      if (prev != null && prev !== i) moved = true;
       cards.forEach((c, j) => {
         const k = rel(j, i), was = prev == null ? k : rel(j, prev);
         c.classList.toggle("cur", k === 0);
