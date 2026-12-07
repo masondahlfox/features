@@ -6,50 +6,71 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>A7 · Flex Row — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261202a">
+<title>A7 · Glass Card — Fox One App Hero</title>
+<link rel="stylesheet" href="shared/app.css?v=20261207a">
 <style>
-  /* Flex row (Mason's reference): a row of equal-height cards where the selected one is wide and centered and its
-     neighbours are narrow strips on both sides. Swipe: the row slides one step while the cards trade widths
-     (smart-animate: slide + resize). */
+  /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
+     Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
+     title logo, network + rating, two-line description, Watch Now + icon-only secondaries.
+     Swipe: the row slides one card (transform only); the lockup crossfades. */
   .wrap { position: absolute; inset: 0; }
-  .fx { position: absolute; left: 0; top: 112px; height: 518px; border-radius: 8px; overflow: hidden; background: #111;
-    transition: left .7s var(--ease), width .7s var(--ease), border-radius .7s var(--ease), opacity .6s var(--ease); }
-  .fx.snap { transition: none; }
-  .fx.cur { border-radius: 20px; }
-  .fx > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .fx .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 36%, rgba(0,0,0,0) 64%); }
-  .fx .fog { position: absolute; inset: 0; background: #070708; pointer-events: none; transition: opacity .7s var(--ease); }
-  .fx .lkhost { bottom: 22px; }
-  .fx .lk .ctas { gap: 6px; }
-  .fx .btn { height: 40px; font-size: 13px; padding: 0 12px 0 11px; gap: 6px; }
-  .fx .btn svg { width: 15px; height: 15px; }
-  .fx .btn--ico { width: 40px; padding: 0; }
-  .fx .btn--ico svg { width: 18px; height: 18px; }
-  .fx .lkhost { width: 310px; right: auto; }
+  .gc { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; border-radius: 26px; overflow: hidden; background: #15161a;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 24px 60px rgba(0,0,0,.45);
+    transition: transform .7s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
+  .gc.snap { transition: none; }
+  .gc > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gc video.k-trailer { z-index: 0; }
+  /* frosted lower half: blur what is under it, fade the blur in from the middle of the card */
+  .gc .glass { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 44%, #000 66%); mask-image: linear-gradient(180deg, transparent 0%, transparent 44%, #000 66%);
+    background: linear-gradient(180deg, rgba(20,20,22,0) 44%, rgba(20,20,22,.45) 70%, rgba(20,20,22,.62) 100%); }
+  .gc .rim { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .gc .fog { position: absolute; inset: 0; z-index: 4; background: #070708; opacity: 0; pointer-events: none; transition: opacity .6s var(--ease); }
+  /* centered lockup inside the card */
+  .gc .lkhost { z-index: 2; bottom: 36px; }
+  .gc .lk { align-items: center; text-align: center; left: 24px; right: 24px; }
+  .gc .lk-logo { transform-origin: center bottom; }
+  .gc .lk-logo img { max-width: 220px; max-height: 78px; object-position: center bottom; }
+  .gc .lk .sponsor { justify-content: center; }
+  .gc .lk .meta { justify-content: center; gap: 6px 22px; font-size: 13px; text-transform: none; letter-spacing: 0; }
+  .gc .lk .meta .net { font-size: 15px; }
+  .gc .lk .desc, .gc .lk .insight, .gc .lk .ep, .gc .lk .tagline { text-align: center; margin-left: auto; margin-right: auto; }
+  .gc .lk .desc { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.78); max-width: 290px; }
+  .gc .lk .lk-prog { justify-content: center; }
+  .gc .lk .ctas { justify-content: center; gap: 8px; margin-top: 20px; }
+  .gc .btn { height: 42px; font-size: 15px; padding: 0 22px 0 18px; border-radius: 7px; }
+  .gc .btn--ico { width: 42px; padding: 0; background: rgba(255,255,255,.22); }
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261202a"></script>
-<script src="shared/lockups-data.js?v=20261202a"></script>
-<script src="shared/stage.js?v=20261202a"></script>
-<script src="shared/app.js?v=20261202a"></script>
+<script src="shared/data.js?v=20261207a"></script>
+<script src="shared/lockups-data.js?v=20261207a"></script>
+<script src="shared/stage.js?v=20261207a"></script>
+<script src="shared/app.js?v=20261207a"></script>
 <script>
+/* Open on Doc (Mason's example title) and use its portrait key art in this concept */
+(function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
+const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg" };
 AppKit.init({
   heroH: 650,
   hero(el, K) {
     el.innerHTML = `<div class="wrap" id="wrap"></div>`;
     const wrap = el.querySelector("#wrap"), N = K.N;
-    const cards = K.data.map((d, j) => { wrap.insertAdjacentHTML("beforeend", `<div class="fx" data-j="${j}"><img class="art" src="${K.art(d)}" style="object-position:${K.pos(d)}" alt="" draggable="false"><div class="shade"></div><div class="lkhost"></div><div class="fog"></div></div>`); return wrap.lastElementChild; });
-    /* slot k: 0 = wide card centered (310); ±1 = 44px strips beside it, ±2.. off-screen */
-    const CW = 310, SW = 44, G = 8, CX = (390 - CW) / 2;
-    const geo = (k) => k === 0 ? [CX, CW] : k > 0 ? [CX + CW + G + (k - 1) * (SW + G), SW] : [CX - G - SW + (k + 1) * (SW + G), SW];
+    const cards = K.data.map((d, j) => {
+      const src = PORTRAIT[d.id] || K.art(d), pos = PORTRAIT[d.id] ? "50% 20%" : K.pos(d);
+      wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="art" src="${src}" style="object-position:${pos}" alt="" draggable="false">
+        <div class="glass"></div><div class="lkhost"></div><div class="rim"></div><div class="fog"></div></div>`);
+      return wrap.lastElementChild;
+    });
+    /* slot k: 0 = card at x 30; 1 = next card peeking at the right edge (x 377); -1 = slid off left and faded; others hidden */
+    const STEP = 347;
     const put = (c, k) => {
-      const [x, w] = geo(k); c.style.left = x + "px"; c.style.width = w + "px";
-      c.style.opacity = Math.abs(k) > 2 ? 0 : 1;
-      c.querySelector(".fog").style.opacity = k === 0 ? 0 : .35;
+      c.style.transform = `translateX(${k * STEP}px)`;
+      c.style.opacity = k === 0 || k === 1 ? 1 : 0;   // no left peek (Figma): the previous card fades as it slides away c.style.zIndex = 10 - Math.abs(k);
+      c.querySelector(".fog").style.opacity = k === 0 ? 0 : .3;
     };
-    const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };   // -2..3 for 6 titles
+    const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
     function go(i, prev) {
       cards.forEach((c, j) => {
         const k = rel(j, i), was = prev == null ? k : rel(j, prev);
@@ -61,7 +82,7 @@ AppKit.init({
       K.swapLockup(cards[i].querySelector(".lkhost"), K.data[i]);
     }
     go(0);
-    K.swipe(el, { onTap: (e) => { const c = e.target.closest(".fx"); if (c && !c.classList.contains("cur")) K.go(+c.dataset.j, 1, true); } });
+    K.swipe(el, { onTap: (e) => { const c = e.target.closest(".gc"); if (c && !c.classList.contains("cur")) K.go(+c.dataset.j, 1, true); } });
     return {
       go,
       trailer: (i) => ({ host: cards[i], after: cards[i].querySelector(".art"), lk: cards[i].querySelector(".lk:not(.leave)"), pos: K.pos(K.data[i]) }),

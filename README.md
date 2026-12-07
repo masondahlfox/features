@@ -45,5 +45,5 @@ The index has an **LR / App** slider. LR = the living-room (TV) concepts above. 
 | `a4-curtains.html` | C13 Slit Reel | Full-bleed curtains: wide open panel, the next titles as touching folds to the right edge. |
 | `a5-card-stack.html` | Mason's card-stack reference | Big front card; next titles stacked straight up behind it, centered. |
 | `a6-scroll-wheel.html` | Mason's scroll-wheel reference | Cards on the rim of a wheel; swipe turns it one notch. |
-| `a7-flex-row.html` | Mason's flex-row reference | Wide centered card with narrow strips on both sides; cards trade widths as you swipe. |
+| `a7-flex-row.html` | Mason's Figma (Glass Card) | Rounded glass card with centered lockup, next card peeking right; opens on Doc with its portrait art. |
 Swipe left/right on the hero (or ← → on desktop). Shared code: `shared/app.css` + `shared/app.js` (AppKit); lockups come from `shared/lockups-data.js` via `HeroKit.ui`.
