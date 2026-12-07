@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261207zc">
+<link rel="stylesheet" href="shared/app.css?v=20261207zf">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -27,10 +27,10 @@
   .gbg { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
   .gbg.snap { transition: none; }
   .gbx { position: absolute; left: -30px; top: -60px; width: 390px; height: 738px;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 9px, rgba(0,0,0,0.2) 19px, rgba(0,0,0,0.42) 30px, rgba(0,0,0,0.66) 41px, rgba(0,0,0,0.86) 50px, #000 60px, #000 598px, rgba(0,0,0,0.86) 608px, rgba(0,0,0,0.66) 617px, rgba(0,0,0,0.42) 628px, rgba(0,0,0,0.2) 639px, rgba(0,0,0,0.06) 649px, rgba(0,0,0,0) 658px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 9px, rgba(0,0,0,0.2) 19px, rgba(0,0,0,0.42) 30px, rgba(0,0,0,0.66) 41px, rgba(0,0,0,0.86) 50px, #000 60px, #000 598px, rgba(0,0,0,0.86) 608px, rgba(0,0,0,0.66) 617px, rgba(0,0,0,0.42) 628px, rgba(0,0,0,0.2) 639px, rgba(0,0,0,0.06) 649px, rgba(0,0,0,0) 658px); }   /* art top edge 60px above the card; fades run from the card edges 60px outward, mirrored */
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 25px, rgba(0,0,0,0.42) 39px, rgba(0,0,0,0.66) 53px, rgba(0,0,0,0.86) 65px, #000 78px, #000 580px, rgba(0,0,0,0.86) 593px, rgba(0,0,0,0.66) 605px, rgba(0,0,0,0.42) 619px, rgba(0,0,0,0.2) 633px, rgba(0,0,0,0.06) 646px, rgba(0,0,0,0) 658px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 25px, rgba(0,0,0,0.42) 39px, rgba(0,0,0,0.66) 53px, rgba(0,0,0,0.86) 65px, #000 78px, #000 580px, rgba(0,0,0,0.86) 593px, rgba(0,0,0,0.66) 605px, rgba(0,0,0,0.42) 619px, rgba(0,0,0,0.2) 633px, rgba(0,0,0,0.06) 646px, rgba(0,0,0,0) 658px); }   /* art top edge 60px above the card; fades 78px long (Mason: 30% longer), starting 18px inside the card edges, mirrored */
   .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
-  .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.42); }
+  .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
   .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 39%, #000 49%); mask-image: linear-gradient(180deg, transparent 39%, #000 49%); }
   .gbx .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 46%, #000 60%); mask-image: linear-gradient(180deg, transparent 46%, #000 60%); }
   .gbx .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 55%, #000 73%); mask-image: linear-gradient(180deg, transparent 55%, #000 73%); }
@@ -73,10 +73,10 @@
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261207z"></script>
-<script src="shared/lockups-data.js?v=20261207z"></script>
-<script src="shared/stage.js?v=20261207z"></script>
-<script src="shared/app.js?v=20261207z"></script>
+<script src="shared/data.js?v=20261207zf"></script>
+<script src="shared/lockups-data.js?v=20261207zf"></script>
+<script src="shared/stage.js?v=20261207zf"></script>
+<script src="shared/app.js?v=20261207zf"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();

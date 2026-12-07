@@ -50,7 +50,7 @@
     },
     /* Meta row: [status] NET [spec] text text */
     metaRow(item, { status = true } = {}) {
-      const bits = item.meta.map((m, i) => i === 0 ? `<span class="net">${m}</span>` : SPEC.test(m) ? `<span class="badge badge--spec">${m}</span>` : /\d(am|pm)\b/.test(m) ? `<span class="when">${m}</span>` : `<span>${m}</span>`);
+      const bits = item.meta.map((m, i) => i === 0 ? `<span class="net">${m}</span>` : SPEC.test(m) ? `<span class="badge badge--spec">${m}</span>` : /\d(am|pm|m|h)\b/.test(m) ? `<span class="when">${m}</span>` : `<span>${m}</span>`);
       return `<div class="meta">${status ? ui.badge(item) : ""}${bits.join("")}</div>`;
     },
     score(item) {
