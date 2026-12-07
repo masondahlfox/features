@@ -214,13 +214,13 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 .title-display .vs, .logo--type .vs { font-size: .42em; font-style: italic; margin: 0 .12em; vertical-align: .55em; }
 
 /* Meta row: [LIVE] FOX [4K] MLB  OCT 14  6:00P */
-.meta { display: flex; align-items: center; gap: 30px; font: 500 var(--t-meta)/1 var(--f-ui); letter-spacing: .01em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.meta { display: flex; align-items: center; gap: 30px; font: 600 var(--t-meta)/1 var(--f-ui); letter-spacing: .01em; text-transform: uppercase; color: #fff; white-space: nowrap; }
 .meta .net { font-weight: 900; font-size: 23px; letter-spacing: -.04em; font-style: normal; }
 .meta .badge { margin: 0; }
 .meta .when { text-transform: none; }   /* dates read "Tue 8pm et" exactly (Mason 2026-12-07) */
 .tagline { font: 700 var(--t-meta)/1.2 var(--f-ui); text-transform: uppercase; color: var(--tagline); letter-spacing: .01em; }
 /* Lockup lines (shared/lockups-data.js → HeroKit.ui.extra) */
-.ep { font: 400 var(--t-meta)/1.36 var(--f-ui); color: var(--ink-2); }   /* styled like the (now hidden) description, Mason 2026-12-07 */
+.ep { font: 500 var(--t-meta)/1.36 var(--f-ui); color: var(--ink-2); }   /* styled like the (now hidden) description, Mason 2026-12-07 */
 .insight { display: flex; align-items: flex-start; gap: 14px; font: 400 var(--t-meta)/1.32 var(--f-ui); color: var(--ink-2); max-width: 620px; }
 .insight i { flex: none; width: 30px; height: 30px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px; color: #fff; background: radial-gradient(circle at 35% 30%, #8a8a92, #2a2a30); }
 .desc { font: 400 var(--t-meta)/1.36 var(--f-ui); color: var(--ink-2); max-width: 620px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
