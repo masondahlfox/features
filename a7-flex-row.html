@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261207zf">
+<link rel="stylesheet" href="shared/app.css?v=20261207zg">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -27,7 +27,7 @@
   .gbg { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
   .gbg.snap { transition: none; }
   .gbx { position: absolute; left: -30px; top: -60px; width: 390px; height: 738px;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 25px, rgba(0,0,0,0.42) 39px, rgba(0,0,0,0.66) 53px, rgba(0,0,0,0.86) 65px, #000 78px, #000 580px, rgba(0,0,0,0.86) 593px, rgba(0,0,0,0.66) 605px, rgba(0,0,0,0.42) 619px, rgba(0,0,0,0.2) 633px, rgba(0,0,0,0.06) 646px, rgba(0,0,0,0) 658px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 12px, rgba(0,0,0,0.2) 25px, rgba(0,0,0,0.42) 39px, rgba(0,0,0,0.66) 53px, rgba(0,0,0,0.86) 65px, #000 78px, #000 580px, rgba(0,0,0,0.86) 593px, rgba(0,0,0,0.66) 605px, rgba(0,0,0,0.42) 619px, rgba(0,0,0,0.2) 633px, rgba(0,0,0,0.06) 646px, rgba(0,0,0,0) 658px); }   /* art top edge 60px above the card; fades 78px long (Mason: 30% longer), starting 18px inside the card edges, mirrored */
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 16px, rgba(0,0,0,0.2) 35px, rgba(0,0,0,0.42) 54px, rgba(0,0,0,0.66) 74px, rgba(0,0,0,0.86) 91px, #000 109px, #000 549px, rgba(0,0,0,0.86) 567px, rgba(0,0,0,0.66) 584px, rgba(0,0,0,0.42) 604px, rgba(0,0,0,0.2) 623px, rgba(0,0,0,0.06) 642px, rgba(0,0,0,0) 658px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 16px, rgba(0,0,0,0.2) 35px, rgba(0,0,0,0.42) 54px, rgba(0,0,0,0.66) 74px, rgba(0,0,0,0.86) 91px, #000 109px, #000 549px, rgba(0,0,0,0.86) 567px, rgba(0,0,0,0.66) 584px, rgba(0,0,0,0.42) 604px, rgba(0,0,0,0.2) 623px, rgba(0,0,0,0.06) 642px, rgba(0,0,0,0) 658px); }   /* art top edge 60px above the card; fades 109px long (Mason: 30% then 40% longer), starting 49px inside the card edges, mirrored */
   .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
   .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
@@ -73,10 +73,10 @@
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261207zf"></script>
-<script src="shared/lockups-data.js?v=20261207zf"></script>
-<script src="shared/stage.js?v=20261207zf"></script>
-<script src="shared/app.js?v=20261207zf"></script>
+<script src="shared/data.js?v=20261207zg"></script>
+<script src="shared/lockups-data.js?v=20261207zg"></script>
+<script src="shared/stage.js?v=20261207zg"></script>
+<script src="shared/app.js?v=20261207zg"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
