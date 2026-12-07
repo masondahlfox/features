@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261207u">
+<link rel="stylesheet" href="shared/app.css?v=20261207v">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -19,6 +19,7 @@
     transition: transform .7s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
   .gc.snap { transition: none; }
   /* backdrop box matches the card art box exactly; progressive blur masks are shared so it stays continuous across the card edge */
+  .bgx .bgp { transition: opacity .3s ease; } .bgx .bgp.on { transition: opacity .6s ease; }
   .bgx .bgp img { inset: auto; left: 0; top: 94px; width: 390px; height: 538px; }
   .bgx .bgp { -webkit-mask-image: linear-gradient(180deg, transparent 94px, #000 190px); mask-image: linear-gradient(180deg, transparent 94px, #000 190px); }   /* soft top: no edge where the art box starts */
   .bgx .bgp .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 42%, #000 56%); mask-image: linear-gradient(180deg, transparent 42%, #000 56%); }
@@ -68,7 +69,7 @@
 <script src="shared/data.js?v=20261207q"></script>
 <script src="shared/lockups-data.js?v=20261207q"></script>
 <script src="shared/stage.js?v=20261207q"></script>
-<script src="shared/app.js?v=20261207u"></script>
+<script src="shared/app.js?v=20261207v"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
@@ -79,7 +80,7 @@ const ART = (d) => PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
 const POS = (d) => PORTRAIT[d.id] ? "50% 20%" : `${Math.round((d.focusX ?? .5) * 100)}% 50%`;
 const WIN = "left:-30px;top:0;width:390px;height:538px";
 AppKit.init({
-  heroH: 650, bgArt: ART, bgPos: POS,
+  heroH: 650, bgArt: ART, bgPos: POS, bgDelay: 720,
   hero(el, K) {
     el.innerHTML = `<div class="wrap" id="wrap"></div>`;
     const wrap = el.querySelector("#wrap"), N = K.N;

@@ -74,6 +74,7 @@
         <nav class="tabbar">
           <div class="tab on">${TAB.home}Home</div><div class="tab">${TAB.live}Live</div><div class="tab">${TAB.shorts}Shorts</div><div class="tab">${TAB.mystuff}My Stuff</div>
         </nav><div class="searchbtn">${TAB.search}</div><div class="homebar"></div></div>`;
+      this.bgDelay = opts.bgDelay || 0;
       if (opts.heroH) document.documentElement.style.setProperty("--hero-h", opts.heroH + "px");
       this.device = document.getElementById("device");
       this.heroEl = document.getElementById("hero");
@@ -137,7 +138,13 @@
       };
       requestAnimationFrame(step);
     },
-    setBackdrop(i) { this._bgx.forEach((im, n) => im.classList.toggle("on", n === i)); },
+    setBackdrop(i) {
+      /* opts.bgDelay (A7): the old backdrop dims out right away and the new one fades in only once the card has settled */
+      clearTimeout(this._bgT);
+      if (!this.bgDelay || this._bgFirst !== true) { this._bgFirst = true; this._bgx.forEach((im, n) => im.classList.toggle("on", n === i)); return; }
+      this._bgx.forEach((im) => im.classList.remove("on"));
+      this._bgT = setTimeout(() => this._bgx.forEach((im, n) => im.classList.toggle("on", n === i)), this.bgDelay);
+    },
 
     /* ---------- Swipe: horizontal flick on `el` pages the hero; vertical drags still scroll the page ---------- */
     swipe(el, { onTap } = {}) {
