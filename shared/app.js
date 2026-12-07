@@ -160,7 +160,7 @@
       /* keep the collapsed state on a lockup that is already fading out (no snap back), reset everything else */
       t.anims.forEach((a) => { const el = a.effect && a.effect.target; if (el && el.closest && el.closest(".lk.leave")) return; try { a.cancel(); } catch (e) {} });
       if (t.bg) { const b = t.bg; const a = b.animate([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: 700, fill: "forwards" }); a.onfinish = () => { b.pause(); b.remove(); }; }
-      clearInterval(t.sync);
+      clearInterval(t.sync); t.stopDraw = true;
       if (t.host) t.host.classList.remove("k-refl-on", "k-has-refl");
       if (t.fade) { const f = t.fade; const vids = f.tagName === "VIDEO" ? [f] : [...f.querySelectorAll("video")]; vids.forEach((x) => x.pause());
         const a = f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => f.remove(); }
@@ -178,16 +178,28 @@
       /* Mason 2026-12-07 (reflection): the trailer stays 16:9. It sits at the top of the card, a little wider than the card so
          its sides crop (408 over a 330 card), and a flipped copy below it, blurring more the further down it goes, fills the rest. */
       const reflect = this.reflect && c.reflect !== false;
-      let fadeEl = v, mirrors = [];
+      let fadeEl = v;
       if (reflect) {
+        /* Progressive blur without a seam: canvases repaint the frame tiled (normal, flipped, normal...) so every blur samples
+           real neighbours across the seam; layer 0 is the sharp mirror starting right at the seam, then stronger blurs fade in lower down. */
         const w = document.createElement("div"); w.className = "k-refl";
-        const mw = document.createElement("div"); mw.className = "k-mirw";
-        const m1 = document.createElement("div"); m1.className = "k-m1";
-        const a = mk("k-m2"), b = mk(); m1.append(b); mw.append(a, m1);
-        v.classList.add("k-top"); w.append(v, mw);
-        mirrors = [a, b]; fadeEl = w;
+        v.classList.add("k-top"); w.append(v);
         if (media) media.after(w); else c.host.prepend(w);
         c.host.classList.add("k-has-refl");
+        const W = c.host.clientWidth * 1.238, hv = W * 9 / 16, H = c.host.clientHeight + 60, dpr = Math.min(2, window.devicePixelRatio || 1);
+        const L = [[0, 0, 0, dpr], [3, 0, 26, .5], [8, 16, 70, .34], [16, 54, 135, .25], [28, 110, 210, .25]];   // [blur px, ramp start, ramp end (px below seam), resolution]
+        const cv = L.map(([bl, r0, r1, res]) => { const e = document.createElement("canvas");
+          e.width = Math.round(W * res); e.height = Math.round(H * res); e.style.height = H + "px";
+          if (bl) e.style.filter = `blur(${bl}px) saturate(1.1)`;
+          const m = `linear-gradient(180deg, transparent ${(hv + r0).toFixed(1)}px, #000 ${(hv + r1).toFixed(1)}px)`;
+          e.style.webkitMaskImage = e.style.maskImage = m; w.append(e); return e; });
+        const tint = document.createElement("div"); tint.className = "k-tint"; tint.style.top = hv + "px"; w.append(tint);
+        const paint = (e) => { const x = e.getContext("2d"), cw = e.width, th = cw * 9 / 16;
+          for (let k = 0; k * th < e.height; k++) { if (k % 2) { x.save(); x.translate(0, (k + 1) * th); x.scale(1, -1); x.drawImage(v, 0, 0, cw, th); x.restore(); } else x.drawImage(v, 0, k * th, cw, th); } };
+        const tick = () => { if (tok.stopDraw) return; if (v.readyState >= 2) cv.forEach(paint);
+          if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
+        v.addEventListener("playing", tick, { once: true });
+        fadeEl = w;
       } else {
         v.style.objectPosition = c.pos || "50% 50%";
         if (media) media.after(v); else c.host.prepend(v);
@@ -196,7 +208,7 @@
       /* Immersive: the page backdrop becomes a large, blurred copy of the playing trailer (fades in over the blurred key art) */
       const bg = mk("bgv");
       this.device.querySelector(".bgx").append(bg); tok.bg = bg;
-      const followers = [bg, ...mirrors];
+      const followers = [bg];
       v.addEventListener("playing", () => {
         if (this._tr !== tok) return;
         followers.forEach((f) => { try { f.currentTime = v.currentTime; } catch (e) {} f.play().catch(() => {}); });
