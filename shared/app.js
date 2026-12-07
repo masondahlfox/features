@@ -192,7 +192,8 @@
         Object.assign(e, { src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" });
         e.setAttribute("muted", ""); e.setAttribute("playsinline", ""); if (cls) e.className = cls; return e; };
       const v = mk("k-trailer");
-      const media = c.after || [...c.host.children].filter((e) => e.tagName === "IMG").pop();   // c.after: the still the video sits on
+      let media = c.after || [...c.host.children].filter((e) => e.tagName === "IMG").pop();   // c.after: the still the video sits on
+      while (media && media.nextElementSibling && media.nextElementSibling.matches("img.art-prog, img.art-blur")) media = media.nextElementSibling;   // above the still's blur layers
       /* Mason 2026-12-07 (reflection): the trailer stays 16:9. It sits at the top of the card, a little wider than the card so
          its sides crop (408 over a 330 card), and a flipped copy below it, blurring more the further down it goes, fills the rest. */
       const reflect = this.reflect && c.reflect !== false;
