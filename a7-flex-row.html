@@ -26,16 +26,14 @@
   .is-trailer .gbgs { opacity: 0; }   /* the trailer's blurred backdrop takes over */
   .gbg { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
   .gbg.snap { transition: none; }
-  .gbx { position: absolute; left: -30px; top: -130px; width: 390px; height: 810px;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 30px, rgba(0,0,0,0.06) 45px, rgba(0,0,0,0.2) 62px, rgba(0,0,0,0.42) 80px, rgba(0,0,0,0.66) 98px, rgba(0,0,0,0.86) 114px, #000 130px, #000 668px, rgba(0,0,0,0.86) 684px, rgba(0,0,0,0.66) 700px, rgba(0,0,0,0.42) 718px, rgba(0,0,0,0.2) 736px, rgba(0,0,0,0.06) 753px, rgba(0,0,0,0) 768px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 30px, rgba(0,0,0,0.06) 45px, rgba(0,0,0,0.2) 62px, rgba(0,0,0,0.42) 80px, rgba(0,0,0,0.66) 98px, rgba(0,0,0,0.86) 114px, #000 130px, #000 668px, rgba(0,0,0,0.86) 684px, rgba(0,0,0,0.66) 700px, rgba(0,0,0,0.42) 718px, rgba(0,0,0,0.2) 736px, rgba(0,0,0,0.06) 753px, rgba(0,0,0,0) 768px); }   /* fades start at the card edges and run 100px outward, mirrored */
-  .gbx img { position: absolute; left: 0; top: 110px; width: 390px; height: 700px; object-fit: cover; }
-  /* above the art's top edge: a flipped, softened copy continues it, so art shows above the card without moving or scaling it */
-  .gbx img.mir { top: -590px; transform: scaleY(-1); }
+  .gbx { position: absolute; left: -30px; top: -100px; width: 390px; height: 738px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 15px, rgba(0,0,0,0.2) 32px, rgba(0,0,0,0.42) 50px, rgba(0,0,0,0.66) 68px, rgba(0,0,0,0.86) 84px, #000 100px, #000 638px, rgba(0,0,0,0.86) 654px, rgba(0,0,0,0.66) 670px, rgba(0,0,0,0.42) 688px, rgba(0,0,0,0.2) 706px, rgba(0,0,0,0.06) 723px, rgba(0,0,0,0) 738px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 15px, rgba(0,0,0,0.2) 32px, rgba(0,0,0,0.42) 50px, rgba(0,0,0,0.66) 68px, rgba(0,0,0,0.86) 84px, #000 100px, #000 638px, rgba(0,0,0,0.86) 654px, rgba(0,0,0,0.66) 670px, rgba(0,0,0,0.42) 688px, rgba(0,0,0,0.2) 706px, rgba(0,0,0,0.06) 723px, rgba(0,0,0,0) 738px); }   /* real art runs 100px past the card top and bottom; fades start at the card edges, mirrored */
+  .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
   .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.42); }
-  .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 35%, #000 46%); mask-image: linear-gradient(180deg, transparent 35%, #000 46%); }
-  .gbx .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 43%, #000 57%); mask-image: linear-gradient(180deg, transparent 43%, #000 57%); }
-  .gbx .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 52%, #000 70%); mask-image: linear-gradient(180deg, transparent 52%, #000 70%); }
+  .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 44%, #000 54%); mask-image: linear-gradient(180deg, transparent 44%, #000 54%); }
+  .gbx .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 51%, #000 65%); mask-image: linear-gradient(180deg, transparent 51%, #000 65%); }
+  .gbx .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 60%, #000 78%); mask-image: linear-gradient(180deg, transparent 60%, #000 78%); }
   .gc > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gc video.k-trailer { z-index: 0; }
   /* frosted lower half: a pre-blurred copy of the card's own art (and of the trailer while it plays), oversized so the blur
@@ -84,10 +82,10 @@
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
 const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg" };
 /* Mason 2026-12-07: the card is a clipped window onto the page backdrop. Both draw the same art in the same box
-   (full screen width, 390 x 700 from 20px above the card, art top-aligned so heads stay in the card; equal soft fades above and below), so it overflows above, below and beside the card, so the art runs continuously across the card edge; outside it is dimmed. */
+   (full screen width, 390 x 738, top edge 100px above the card and 100px past its bottom; fades start at the card edges, mirrored), so it overflows above, below and beside the card, so the art runs continuously across the card edge; outside it is dimmed. */
 const ART = (d) => PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
 const POS = (d) => PORTRAIT[d.id] ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
-const WIN = "left:-30px;top:-20px;width:390px;height:700px";
+const WIN = "left:-30px;top:-100px;width:390px;height:738px";
 AppKit.init({
   heroH: 650,
   hero(el, K) {
@@ -98,7 +96,7 @@ AppKit.init({
       wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="art" src="${src}" style="object-position:${pos};${WIN}" alt="" draggable="false">
         <div class="glass"><img src="${src}" style="object-position:${pos}" alt=""></div><div class="lkhost"></div><div class="rim"></div><div class="fog"></div></div>`);
       const c = wrap.lastElementChild;
-      wrap.querySelector(".gbgs").insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx"><img class="mir" src="${src}" style="object-position:${pos}" alt="">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${src}" style="object-position:${pos}" alt="">`).join("")}</div></div>`);
+      wrap.querySelector(".gbgs").insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${src}" style="object-position:${pos}" alt="">`).join("")}</div></div>`);
       c._bg = wrap.querySelector(".gbgs").lastElementChild;
       return c;
     });
