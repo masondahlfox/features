@@ -53,7 +53,7 @@
     "Continue watching":  { ...S, meta: [S.rating], tag: null, desc: null, se: "S1 E2", ep: "Bedside Manner", prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },
   special: {
-    "Upcoming, premiere": { ...SP, badge: ["dark", "Upcoming"], meta: ["Premieres Sat 9pm et", SP.rating], ctas: [P("Watch Preview"), MY, IN] },
+    "Upcoming, premiere": { ...SP, badge: ["dark", "Premiere"], meta: ["Sat 9pm et", SP.rating], ctas: [P("Watch Preview"), MY, IN] },
     "VOD":                { ...SP, badge: ["light", "New"], meta: [SP.rating], ctas: [P("Watch Now"), MY, IN] },
     "Continue watching":  { ...SP, meta: [SP.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },
@@ -62,9 +62,9 @@
     "Continue watching":  { ...M, meta: [M.rating], desc: null, prog: ["left", 55, "23 min left"], ctas: [P("Resume"), RS, IN] },
   },
   recording: {
-    "Episode":            { ...RW, badge: ["rec", "Rec"], meta: ["Recorded", RW.rating], ctas: [P("Play Recording"), ADDED, IN] },
-    "Daily episode":      { ...D, badge: ["rec", "Rec"], meta: [D.date, "Recorded", D.rating], ctas: [P("Play Recording"), ADDED, IN] },
-    "Game":               { ...G, badge: ["rec", "Rec"], meta: ["Recorded Sun, Nov 29"], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
+    "Episode":            { ...RW, badge: ["rec", "Recorded"], meta: [RW.rating], ctas: [P("Play Recording"), ADDED, IN] },
+    "Daily episode":      { ...D, badge: ["rec", "Recorded"], meta: [D.date, D.rating], ctas: [P("Play Recording"), ADDED, IN] },
+    "Game":               { ...G, badge: ["rec", "Recorded"], meta: ["Sun, Nov 29"], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
   },
   override: {
     "Featured hub":       { title: "jets-bears", net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
