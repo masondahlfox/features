@@ -50,7 +50,9 @@
   const K = {
     data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null,
     DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000, collapseOnTrailer: false,
-    reflect: true,
+    reflect: true, audioOn: false,
+    AUDIO_ON: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    AUDIO_OFF: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/></svg>',
     art: (d) => `assets/titles/${d.id}/key-16x9.jpg`,
     pos: (d) => `${Math.round((d.focusX ?? .5) * 100)}% 50%`,
     trailerSrc: (i) => `assets/titles/${D[i].id}/video.mp4`,   // every title has its own trailer
@@ -162,6 +164,8 @@
       if (t.bg) { const b = t.bg; const a = b.animate([{ opacity: getComputedStyle(b).opacity }, { opacity: 0 }], { duration: 700, fill: "forwards" }); a.onfinish = () => { b.pause(); b.remove(); }; }
       clearInterval(t.sync); t.stopDraw = true;
       if (t.host) t.host.classList.remove("k-refl-on", "k-has-refl");
+      if (t.audio) { const ab = t.audio; ab.classList.remove("on"); setTimeout(() => ab.remove(), 400); }
+      if (t.vid) t.vid.muted = true;
       if (t.fade) { const f = t.fade; const vids = f.tagName === "VIDEO" ? [f] : [...f.querySelectorAll("video")]; vids.forEach((x) => x.pause());
         const a = f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 400, fill: "forwards" }); a.onfinish = () => f.remove(); }
       this.device.classList.remove("is-trailer");
@@ -201,6 +205,14 @@
           if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
         v.addEventListener("playing", tick, { once: true });
         fadeEl = w;
+        /* audio toggle (Mason 2026-12-07): frosted circle, 16px in from the card's right edge, 16px below the sharp video; only while it plays */
+        const ab = document.createElement("button"); ab.className = "k-audio"; ab.type = "button";
+        ab.style.top = (hv + 16).toFixed(1) + "px";
+        const setIcon = () => { ab.innerHTML = this.audioOn ? K.AUDIO_ON : K.AUDIO_OFF; ab.setAttribute("aria-label", this.audioOn ? "Mute" : "Unmute"); };
+        setIcon();
+        ["pointerdown", "pointerup", "mousedown", "touchstart"].forEach((ev) => ab.addEventListener(ev, (e) => e.stopPropagation()));
+        ab.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); this.audioOn = !this.audioOn; v.muted = !this.audioOn; if (this.audioOn) v.play().catch(() => {}); setIcon(); });
+        c.host.append(ab); tok.audio = ab;
       } else {
         v.style.objectPosition = c.pos || "50% 50%";
         if (media) media.after(v); else c.host.prepend(v);
@@ -219,6 +231,7 @@
         tok.anims.push(fadeEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease", fill: "forwards" }));
         this.device.classList.add("is-trailer");
         if (tok.host) tok.host.classList.add("k-refl-on");
+        if (tok.audio) { tok.audio.classList.add("on"); if (this.audioOn) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); } }
         /* Mason 2026-12-07: on mobile the lockup stays fully visible while the trailer plays (no meta fade, no logo move). TV concepts keep the collapse. */
         if (c.lk && this.collapseOnTrailer) this._collapse(tok, c.lk, c.gap ?? 14);
       }, { once: true });
