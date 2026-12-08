@@ -181,3 +181,6 @@ img.art.fb-wash { filter: blur(40px) saturate(1.3); transform: scale(1.25); }
 :not(.cur):not(.front):not(.open) > .fb-poster, :not(.cur):not(.front):not(.open) > .fb-tint { opacity: 0; }
 .bgx .bgp.fb img { filter: blur(48px) saturate(1.3) !important; -webkit-mask-image: none !important; mask-image: none !important; }   /* fallback backdrop: blurred poster wash */
 .is-trailer :is(.cur, .front, .open, .k-refl-on) > .fb-poster, .is-trailer :is(.cur, .front, .open, .k-refl-on) > .fb-tint { opacity: 0; }   /* fallback: the video preview takes over the card */
+/* fallback lockup: sponsor + title logo stay hidden over the poster (its logo is baked in) and fade in once the video preview plays (Mason 2026-12-08) */
+.lk--fb > .sponsor, .lk--fb > .lk-logo { opacity: 0; transition: opacity .6s ease .2s; }
+.is-trailer .lk--fb > .sponsor, .is-trailer .lk--fb > .lk-logo { opacity: 1; }

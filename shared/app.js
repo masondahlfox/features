@@ -52,8 +52,7 @@
      title logo (the logo is in the art) and keeps meta + lines + CTAs. It still fades to the video preview like every title (Mason 2026-12-08); poster + tint fade out while it plays. Best Medicine stands in for this case. */
   const FALLBACK = { "best-medicine": { poster: "assets/titles/best-medicine/poster.jpg", wide: "assets/titles/best-medicine/wide.jpg" } };
   function lockup(item, cls = "") {
-    if (FALLBACK[item.id]) return `<div class="lk lk--fb ${cls}" data-id="${item.id}">${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
-    return `<div class="lk ${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
+    return `<div class="lk ${FALLBACK[item.id] ? "lk--fb " : ""}${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
       <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
