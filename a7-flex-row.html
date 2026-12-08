@@ -7,14 +7,14 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261208za">
+<link rel="stylesheet" href="shared/app.css?v=20261208zb">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
      title logo, network + rating, two-line description, Watch Now + icon-only secondaries.
      Swipe: the row slides one card (transform only); the lockup crossfades. */
   .wrap { position: absolute; inset: 0; }
-  .gc { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; border-radius: 26px; overflow: hidden; background: #15161a;
+  .gc { position: absolute; left: var(--gl, 30px); top: 94px; width: var(--gw, 330px); height: var(--gh, 538px); border-radius: 26px; overflow: hidden; background: #15161a;
     clip-path: inset(0 round 26px);   /* hard-clip every layer (canvas, video, blur) to the rounded corners; overflow+radius alone let a square corner through */
     transition: transform .7s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
   .gc.snap { transition: none; }
@@ -24,10 +24,10 @@
   .bgx .bgp { display: none; }
   .gbgs { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity .7s ease; }
   .is-trailer .gbgs { opacity: 0; }   /* the trailer's blurred backdrop takes over */
-  .gbg { position: absolute; left: 30px; top: 94px; width: 330px; height: 538px; transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
+  .gbg { position: absolute; left: var(--gl, 30px); top: 94px; width: var(--gw, 330px); height: var(--gh, 538px); transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
   .gbg.snap { transition: none; }
-  .gbx { position: absolute; left: -30px; top: -60px; width: 390px; height: 738px;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 16px, rgba(0,0,0,0.2) 35px, rgba(0,0,0,0.42) 54px, rgba(0,0,0,0.66) 74px, rgba(0,0,0,0.86) 91px, #000 109px, #000 549px, rgba(0,0,0,0.86) 567px, rgba(0,0,0,0.66) 584px, rgba(0,0,0,0.42) 604px, rgba(0,0,0,0.2) 623px, rgba(0,0,0,0.06) 642px, rgba(0,0,0,0) 658px); mask-image: linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0.06) 16px, rgba(0,0,0,0.2) 35px, rgba(0,0,0,0.42) 54px, rgba(0,0,0,0.66) 74px, rgba(0,0,0,0.86) 91px, #000 109px, #000 549px, rgba(0,0,0,0.86) 567px, rgba(0,0,0,0.66) 584px, rgba(0,0,0,0.42) 604px, rgba(0,0,0,0.2) 623px, rgba(0,0,0,0.06) 642px, rgba(0,0,0,0) 658px); }   /* art top edge 60px above the card; fades 109px long (Mason: 30% then 40% longer), starting 49px inside the card edges, mirrored */
+  .gbx { position: absolute; left: calc(-1 * var(--gl, 30px)); top: -60px; width: var(--dw, 390px); height: calc(var(--gh, 538px) + 200px);
+    -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }   /* art top edge 60px above the card; fades 109px long (Mason: 30% then 40% longer), starting 49px inside the card edges, mirrored */
   .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
   .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
@@ -74,10 +74,10 @@
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261208za"></script>
-<script src="shared/lockups-data.js?v=20261208za"></script>
-<script src="shared/stage.js?v=20261208za"></script>
-<script src="shared/app.js?v=20261208za"></script>
+<script src="shared/data.js?v=20261208zb"></script>
+<script src="shared/lockups-data.js?v=20261208zb"></script>
+<script src="shared/stage.js?v=20261208zb"></script>
+<script src="shared/app.js?v=20261208zb"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
@@ -86,11 +86,18 @@ const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "ass
    (full screen width, 390 x 738, top edge 60px above the card; fades start at the card edges and run 60px outward, mirrored), so it overflows above, below and beside the card, so the art runs continuously across the card edge; outside it is dimmed. */
 const ART = (d) => (AppKit.FALLBACK[d.id] || {}).poster || PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
 const POS = (d) => PORTRAIT[d.id] ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
-const WIN = "left:-30px;top:-60px;width:390px;height:738px";
+/* Geometry (Mason 2026-12-08: Mobile / Tablet switch). Phone 390x844: card 330x538 at x 30. Tablet (iPad 820x1180): card 660x820 at x 80,
+   so both peeks show 63px. The art window is the full device width, 60px above the card to 140px below it; fades 109px, starting 49px inside the card edges. */
+const TABLET = { w: 820, h: 1180 };
+const G = AppKit.SET.device === "tablet" ? { dw: 820, l: 80, w: 660, h: 820 } : { dw: 390, l: 30, w: 330, h: 538 };
+const WIN = `left:${-G.l}px;top:-60px;width:${G.dw}px;height:${G.h + 200}px`;
+const FADE = [[0, 0], [.06, 16], [.2, 35], [.42, 54], [.66, 74], [.86, 91], [1, 109]], B0 = 60 + G.h - 49;
+const GMASK = `linear-gradient(180deg, ${FADE.map(([a, y]) => `rgba(0,0,0,${a}) ${y}px`).join(", ")}, #000 ${B0}px, ${FADE.slice(0, -1).reverse().map(([a, y]) => `rgba(0,0,0,${a}) ${B0 + 109 - y}px`).join(", ")})`;
 AppKit.init({
-  heroH: 650,
+  heroH: G.h + 112, tablet: TABLET, settings: true,
   hero(el, K) {
     el.innerHTML = `<div class="wrap" id="wrap"><div class="gbgs"></div></div>`;
+    el.style.cssText += `;--gl:${G.l}px;--gw:${G.w}px;--gh:${G.h}px;--dw:${G.dw}px;--gmask:${GMASK}`;
     const wrap = el.querySelector("#wrap"), N = K.N;
     const cards = K.data.map((d, j) => {
       const src = ART(d), pos = POS(d);
@@ -111,7 +118,7 @@ AppKit.init({
       } else if (!v && m) { m.classList.remove("on"); setTimeout(() => m.remove(), 800); }
     }).observe(c, { childList: true }));
     /* slot k: 0 = card at x 30; 1 = next card peeking at the right edge (x 377); -1 = previous card peeking at the left edge (after the first swipe); others hidden */
-    const STEP = 347; let moved = false;
+    const STEP = G.w + 17; let moved = false;
     const put = (c, k) => {
       c.style.transform = `translateX(${k * STEP}px)`;
       c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;   // first load: right peek only; once swiped, the previous card peeks on the left too

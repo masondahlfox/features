@@ -50,7 +50,18 @@
   /* FALLBACK titles (Mason 2026-12-08): content that only has a poster (portrait) or a 16:9 with the logo baked in. The card becomes a
      blurred, tinted wash of the poster with the poster itself as a small rounded card near the top; the lockup drops the sponsor and
      title logo (the logo is in the art) and keeps meta + lines + CTAs. It still fades to the video preview like every title (Mason 2026-12-08); poster + tint fade out while it plays. Best Medicine stands in for this case. */
-  const FALLBACK = { "best-medicine": { poster: "assets/titles/best-medicine/poster.jpg", wide: "assets/titles/best-medicine/wide.jpg" } };
+  const FB_ASSETS = {
+    "best-medicine": { poster: "assets/titles/best-medicine/poster.jpg", wide: "assets/titles/best-medicine/wide.jpg" },
+    "baywatch": { poster: "assets/titles/baywatch/poster.jpg", wide: "assets/titles/baywatch/wide.jpg" },
+    "murder-small-town": { poster: "assets/titles/murder-small-town/poster.jpg", wide: "assets/titles/murder-small-town/wide.jpg" },
+  };
+  /* Prototype settings (Mason 2026-12-08): panel at the right of the window. Device = mobile | tablet; Fallback = every title that
+     has fallback assets shows its fallback presentation. Read from the URL (?device=tablet&fb=1), else the last choice. */
+  const store = { get(k) { try { return localStorage.getItem("hero." + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("hero." + k, v); } catch (e) {} } };
+  const qp = new URLSearchParams(location.search);
+  const SET = { device: qp.get("device") || store.get("device") || "mobile", fb: (qp.get("fb") ?? store.get("fb") ?? "0") === "1" };
+  if (SET.device !== "tablet") SET.device = "mobile";
+  const FALLBACK = SET.fb ? FB_ASSETS : {};
   function lockup(item, cls = "") {
     return `<div class="lk ${FALLBACK[item.id] ? "lk--fb " : ""}${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
       <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
@@ -60,7 +71,8 @@
       ${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}<img class="l" src="${d.logo}" alt=""></div>`;
 
   const K = {
-    data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null, FALLBACK,
+    data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null, FALLBACK, FB_ASSETS, SET,
+    W: 390, H: 844,
     DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000, collapseOnTrailer: false,
     reflect: true, audioOn: false,
     AUDIO_ON: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
@@ -75,16 +87,19 @@
         <div class="bgx" aria-hidden="true">${D.map((d) => `<div class="bgp${FALLBACK[d.id] ? " fb" : ""}">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${FALLBACK[d.id] ? FALLBACK[d.id].poster : opts.bgArt ? opts.bgArt(d) : `assets/titles/${d.id}/key-16x9.jpg`}" style="object-position:${opts.bgPos ? opts.bgPos(d) : `${Math.round((d.focusX ?? .5) * 100)}% 30%`}" alt="">`).join("")}</div>`).join("")}</div>
         <div class="scroll" id="scroll">
           <div class="hero" id="hero"></div>
-          <div class="chips"><div class="chip chip--hubs">${TAB.hubs}Hubs</div><div class="chip">News</div><div class="chip">NFL</div><div class="chip">Sports</div><div class="chip">Reality</div></div>
-          <div class="row"><div class="tiles">${[1, 2, 3].map((k) => tile(D[k % N])).join("")}</div></div>
-          <div class="row"><h3 class="live">Live Lineup</h3><div class="tiles">${[0, 4, 5].map((k) => tile(D[k % N])).join("")}</div></div>
-          <div class="row"><h3>Trending</h3><div class="tiles">${[3, 2, 1].map((k) => tile(D[k % N])).join("")}</div></div>
+          <div class="chips"><div class="chip chip--hubs">${TAB.hubs}Hubs</div><div class="chip">News</div><div class="chip">NFL</div><div class="chip">Sports</div><div class="chip">Reality</div><div class="chip">Movies</div><div class="chip">Kids</div><div class="chip">Comedy</div></div>
+          <div class="row"><div class="tiles">${[1, 2, 3, 4, 5].map((k) => tile(D[k % N])).join("")}</div></div>
+          <div class="row"><h3 class="live">Live Lineup</h3><div class="tiles">${[0, 4, 5, 1, 2].map((k) => tile(D[k % N])).join("")}</div></div>
+          <div class="row"><h3>Trending</h3><div class="tiles">${[3, 2, 1, 0, 5].map((k) => tile(D[k % N])).join("")}</div></div>
           <div class="pad-end"></div>
         </div>
         ${SBAR}<img class="foxlogo" src="assets/ui/fox-one-logo.png" alt="FOX One">
         <nav class="tabbar">
           <div class="tab on">${TAB.home}Home</div><div class="tab">${TAB.live}Live</div><div class="tab">${TAB.shorts}Shorts</div><div class="tab">${TAB.mystuff}My Stuff</div>
         </nav><div class="searchbtn">${TAB.search}</div><div class="homebar"></div></div>`;
+      const tablet = !!(opts.tablet && SET.device === "tablet");
+      if (tablet) { this.W = opts.tablet.w; this.H = opts.tablet.h; document.body.classList.add("tablet"); this.device = document.getElementById("device"); this.device.style.width = this.W + "px"; this.device.style.height = this.H + "px"; }
+      if (opts.settings) this._settings(!!opts.tablet);
       this.bgDelay = opts.bgDelay || 0;
       if (opts.heroH) document.documentElement.style.setProperty("--hero-h", opts.heroH + "px");
       this.device = document.getElementById("device");
@@ -93,8 +108,8 @@
       const fit = () => {
         const phone = innerWidth < 520;
         document.body.classList.toggle("bare", phone);
-        const pad = phone ? 0 : 48;
-        this.device.style.setProperty("--s", Math.min((innerWidth - pad) / 390, (innerHeight - pad) / 844));
+        const pad = phone ? 0 : 48, side = phone ? 0 : 2 * 280;   // keep the device clear of the settings panel at the right
+        this.device.style.setProperty("--s", Math.min((innerWidth - pad - (opts.settings ? side : 0)) / this.W, (innerHeight - pad) / this.H, phone ? 9 : 1.6));
       };
       addEventListener("resize", fit); fit();
 
@@ -118,6 +133,21 @@
       });
       this._loop();
       return this;
+    },
+
+    /* Settings panel (Mason 2026-12-08): segmented switches like the index; a change reloads the page with the new setting */
+    _settings(hasTablet) {
+      const seg = (key, opts, cur) => `<div class="set-row"><span>${key === "device" ? "Device" : "Fallback"}</span><div class="set-seg${opts.findIndex((o) => o[0] === cur) ? " r" : ""}" data-k="${key}"><i></i>${opts.map(([v, l]) => `<button data-v="${v}"${v === cur ? ' class="on"' : ""}>${l}</button>`).join("")}</div></div>`;
+      document.body.insertAdjacentHTML("beforeend", `<aside class="settings"><h4>Settings</h4>
+        ${hasTablet ? seg("device", [["mobile", "Mobile"], ["tablet", "Tablet"]], SET.device) : ""}
+        ${seg("fb", [["0", "No"], ["1", "Yes"]], SET.fb ? "1" : "0")}</aside>`);
+      document.querySelector(".settings").addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b || b.classList.contains("on")) return;
+        const k = b.parentElement.dataset.k, v = b.dataset.v, g = b.parentElement;
+        g.classList.toggle("r", b === g.lastElementChild); g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+        store.set(k, v);
+        const u = new URL(location.href); u.searchParams.set(k, v); setTimeout(() => location.replace(u), 280);
+      });
     },
 
     /* ---------- Rotation: 16s per title (4s still + trailer); any touch holds it for 8s ---------- */
@@ -171,7 +201,7 @@
       el.addEventListener("pointermove", (e) => { if (e.pointerId === id && Math.abs(e.clientX - x0) > 8) moved = true; });
       const end = (e) => {
         if (e.pointerId !== id) return; id = null; this._touching = false;
-        const s = this.device.getBoundingClientRect().width / 390 || 1;
+        const s = this.device.getBoundingClientRect().width / this.W || 1;
         const dx = (e.clientX - x0) / s, dy = (e.clientY - y0) / s;
         if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? this.next(true) : this.prev(true); }
         else if (!moved && onTap) onTap(e);
