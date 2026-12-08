@@ -41,15 +41,15 @@
   /* Mobile title logos (Mason 2026-12-08): the logo PNGs exactly as delivered, UNTRIMMED (negative space kept), the whole canvas
      drawn 67px tall. Never trim, fit or scale per logo. logo-mobile.png = logo-tab canvas (3000x720) downsized; Jets uses its
      phone logo (logo-pho, 1800x480 canvas).
-     Mason 2026-12-08: mobile uses his phone logos (logo-pho, 1800x480) for every title that has one; Best Medicine has none yet, so it keeps the logo-tab canvas. TV/LR keeps logo.png. */
+     Mason 2026-12-08: mobile uses his phone logos (logo-pho, 1800x480) for every title that has one; TV/LR keeps logo.png. */
   const APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
   /* First opaque row of each mobile logo PNG, as a fraction of the canvas height (measured from the files). The sponsor sits
      exactly 16px above the visible artwork, inside the PNG's negative space (Mason 2026-12-08). Re-measure when a logo changes. */
-  const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0083, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575 };
+  const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0042, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575 };
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   function lockup(item, cls = "") {
     return `<div class="lk ${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
-      <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=3`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
+      <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
   const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">
