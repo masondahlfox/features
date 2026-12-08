@@ -47,7 +47,12 @@
      exactly 16px above the visible artwork, inside the PNG's negative space (Mason 2026-12-08). Re-measure when a logo changes. */
   const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0042, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575 };
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
+  /* FALLBACK titles (Mason 2026-12-08): content that only has a poster (portrait) or a 16:9 with the logo baked in. The card becomes a
+     blurred, tinted wash of the poster with the poster itself as a small rounded card near the top; the lockup drops the sponsor and
+     title logo (the logo is in the art) and keeps meta + lines + CTAs. No trailer. Best Medicine stands in for this case. */
+  const FALLBACK = { "best-medicine": { poster: "assets/titles/best-medicine/poster.jpg", wide: "assets/titles/best-medicine/wide.jpg" } };
   function lockup(item, cls = "") {
+    if (FALLBACK[item.id]) return `<div class="lk lk--fb ${cls}" data-id="${item.id}">${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
     return `<div class="lk ${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
       <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
@@ -56,19 +61,19 @@
       ${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}<img class="l" src="${d.logo}" alt=""></div>`;
 
   const K = {
-    data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null,
+    data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null, FALLBACK,
     DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000, collapseOnTrailer: false,
     reflect: true, audioOn: false,
     AUDIO_ON: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     AUDIO_OFF: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/></svg>',
     PORTRAIT: { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" },   // Mason's mobile static art (2026-12-08); top-aligned
-    art: (d) => K.PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`,
+    art: (d) => (FALLBACK[d.id] && FALLBACK[d.id].poster) || K.PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`,
     pos: (d) => K.PORTRAIT[d.id] ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 50%`,
     trailerSrc: (i) => `assets/titles/${D[i].id}/video.mp4`,   // every title has its own trailer
 
     init(opts) {
       document.body.innerHTML = `<div class="device" id="device">
-        <div class="bgx" aria-hidden="true">${D.map((d) => `<div class="bgp">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${opts.bgArt ? opts.bgArt(d) : `assets/titles/${d.id}/key-16x9.jpg`}" style="object-position:${opts.bgPos ? opts.bgPos(d) : `${Math.round((d.focusX ?? .5) * 100)}% 30%`}" alt="">`).join("")}</div>`).join("")}</div>
+        <div class="bgx" aria-hidden="true">${D.map((d) => `<div class="bgp${FALLBACK[d.id] ? " fb" : ""}">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${FALLBACK[d.id] ? FALLBACK[d.id].poster : opts.bgArt ? opts.bgArt(d) : `assets/titles/${d.id}/key-16x9.jpg`}" style="object-position:${opts.bgPos ? opts.bgPos(d) : `${Math.round((d.focusX ?? .5) * 100)}% 30%`}" alt="">`).join("")}</div>`).join("")}</div>
         <div class="scroll" id="scroll">
           <div class="hero" id="hero"></div>
           <div class="chips"><div class="chip chip--hubs">${TAB.hubs}Hubs</div><div class="chip">News</div><div class="chip">NFL</div><div class="chip">Sports</div><div class="chip">Reality</div></div>
@@ -97,6 +102,12 @@
       this.ctrl = opts.hero(this.heroEl, this);
       /* Mason 2026-12-07: peek cards show a fully blurred copy of their art; the selected card dissolves to sharp (opacity only, the blur itself never animates) */
       this.heroEl.querySelectorAll("img.art").forEach((im) => {
+        const fb = Object.values(FALLBACK).find((f) => im.getAttribute("src") === f.poster);
+        if (fb) {   // fallback: blurred wash + the poster as a small rounded card; no progressive layers
+          im.classList.add("fb-wash");
+          im.insertAdjacentHTML("afterend", `<div class="fb-tint"></div><div class="fb-poster"><img src="${fb.poster}" alt="" draggable="false"></div>`);
+          const b = im.cloneNode(); b.className = "art-blur"; b.alt = ""; im.after(b); return;
+        }
         /* progressive blur on the still (Mason 2026-12-07): sharp at the top, stronger blurs fade in toward the bottom, so the art "overflows" */
         const layers = [1, 2, 3].map((n) => { const p = im.cloneNode(); p.className = "art-prog ap" + n; p.alt = ""; return p; });
         const b = im.cloneNode(); b.className = "art-blur"; b.alt = ""; im.after(...layers, b); });
@@ -174,6 +185,7 @@
     _tr: null,
     trailerArm(i) {
       this.trailerStop();
+      if (FALLBACK[D[i].id]) return;   // fallback content has no trailer
       const tok = this._tr = { i, anims: [], vid: null };
       tok.t = setTimeout(() => this._trailerStart(tok), this.TRAILER_AT);
     },

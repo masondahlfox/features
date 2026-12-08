@@ -137,7 +137,7 @@
   function metaBlock(item, opts = {}) {
     // Minimal lockup (Mason): title art · light meta row with Live / black-white badge · one short line · CTAs.
     // No scores, progress bars, countdowns or social lines. Sponsor line sits above the title art.
-    const parts = [...(opts.noSponsor ? [] : [ui.sponsor()]), ui.title(item), ui.metaRow(item)];
+    const parts = [...(opts.noSponsor ? [] : [ui.sponsor()]), ...(opts.noTitle ? [] : [ui.title(item)]), ui.metaRow(item)];   // noTitle: fallback art has the logo baked in
     parts.push(ui.extra(item, { tagline: !opts.noTagline }));
     parts.push(ui.ctas(item, opts));
     const html = parts.map((p, i) => p.replace(/^<(\w+) class="/, `<$1 style="--i:${i}" class="`)).join("");
@@ -321,6 +321,7 @@
     trailerSrc(i) { const d = (window.HERO_DATA || [])[i]; return `assets/titles/${d ? d.id : "accused"}/video.mp4`; },   // every title has its own trailer
     trailerArm(i) {
       this.trailerStop();
+      if (this.trailerSkip && this.trailerSkip(i)) return;   // e.g. fallback content with no trailer
       const tok = this._tr = { i, anims: [], vid: null };
       tok.t = setTimeout(() => this._trailerStart(tok), this.TRAILER_AT);
     },

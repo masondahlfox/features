@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261208r">
+<link rel="stylesheet" href="shared/base.css?v=20261208u">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
@@ -57,6 +57,14 @@
   .gc .lkh .logo img { max-height: 170px; max-width: 560px; }
   .gc .lkh .logo--type { font-size: 96px; }
   .mw.out { opacity: 0; transition: opacity .35s; }
+  /* fallback: blurred tinted wash (card + backdrop) and the 16:9 itself as a rounded tile on the right */
+  .gc.fb .ab img, .gbx.fb img { filter: blur(60px) saturate(1.3) !important; transform: scale(1.2); -webkit-mask-image: none; mask-image: none; }
+  .gc.fb .ab::after { content: ""; position: absolute; inset: 0; background: rgba(40,52,60,.28); }
+  .gc.fb .scrim { background: linear-gradient(90deg, rgba(8,8,10,.45) 0%, rgba(8,8,10,0) 50%); }
+  .gc .fbw { position: absolute; z-index: 3; right: 64px; top: 120px; width: 960px; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.12); opacity: 0; transition: opacity .6s ease; }
+  .gc.cur .fbw { opacity: 1; }
+  .gc .fbw img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .is-active .stagger > * { --delay: 450ms; }
 </style>
 </head>
@@ -66,22 +74,26 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261208r"></script>
-<script src="shared/lockups-data.js?v=20261208r"></script>
+<script src="shared/data.js?v=20261208u"></script>
+<script src="shared/lockups-data.js?v=20261208u"></script>
 <script src="shared/art.js?v=20261202a"></script>
-<script src="shared/stage.js?v=20261208r"></script>
+<script src="shared/stage.js?v=20261208u"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
-const SRC = (d) => `assets/titles/${d.id}/key-16x9.jpg`;
+/* FALLBACK (Mason 2026-12-08): content with only a 16:9 (logo baked in). The card and backdrop become a blurred, tinted wash of that image,
+   the image itself sits as a rounded 16:9 tile on the right, and the lockup drops the sponsor and title logo. No trailer. */
+const FALLBACK = { "best-medicine": "assets/titles/best-medicine/wide.jpg" };
+const SRC = (d) => FALLBACK[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
 const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${SRC(d)}" alt="" draggable="false">`).join("");
 
 const cards = K.data.map((d, j) => {
-  wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="pk" src="${SRC(d)}" alt="">
+  const fb = FALLBACK[d.id];
+  wrap.insertAdjacentHTML("beforeend", `<div class="gc${fb ? " fb" : ""}" data-j="${j}"><img class="pk" src="${SRC(d)}" alt="">
     <div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
-    <img class="spon" src="assets/ui/american.png" alt="Presented by American"><div class="lkh"></div><div class="rim"></div></div>`);
+    ${fb ? `<div class="fbw"><img src="${fb}" alt=""></div>` : `<img class="spon" src="assets/ui/american.png" alt="Presented by American">`}<div class="lkh"></div><div class="rim"></div></div>`);
   const c = wrap.lastElementChild;
-  gbgs.insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${layers(d)}</div></div>`);
+  gbgs.insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx${fb ? " fb" : ""}">${layers(d)}</div></div>`);
   c._bg = gbgs.lastElementChild;
   return c;
 });
@@ -106,11 +118,12 @@ function show(i, prev) {
   });
   cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".mw:not(.out)").forEach((o) => { o.classList.add("out"); setTimeout(() => o.remove(), 380); }); });
   const h = cards[i].querySelector(".lkh");
-  h.insertAdjacentHTML("beforeend", `<div class="mw">${K.metaBlock(K.data[i], { noSponsor: true, noSocial: true })}</div>`);
+  h.insertAdjacentHTML("beforeend", `<div class="mw">${K.metaBlock(K.data[i], { noSponsor: true, noSocial: true, noTitle: !!FALLBACK[K.data[i].id] })}</div>`);
   const nw = h.lastElementChild; void nw.offsetWidth; nw.classList.add("is-active");
 }
 
 K.rot = K.Rotator({ count: N, minGap: 900, durationFor: () => 8000, onChange: (i, prev) => show(i, prev) });
+K.trailerSkip = (i) => !!FALLBACK[K.data[i].id];
 K.trailerCfg = {
   host: () => document.querySelector(".gc.cur .art"),
   root: () => document.querySelector(".gc.cur .mw:not(.out) .meta-block"),
