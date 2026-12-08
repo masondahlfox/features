@@ -102,6 +102,22 @@
   body.app .lk .btn svg { width: 17px; height: 17px; }
   body.app .btn--ico { width: 44px; }
   body.app .btn--ico svg { width: 19px !important; height: 19px !important; }
+  /* App lockups exactly as in the Glass Card concept (Mason 2026-12-08): phone card 330x538, everything centered, a7 metrics */
+  body.app .grid { grid-template-columns: repeat(auto-fill, 330px); }
+  body.app .pane { width: 330px; height: 538px; border-radius: 26px; }
+  body.app .lk { left: 24px; right: 24px; bottom: 36px; align-items: center; text-align: center; }
+  body.app .lk .sponsor { justify-content: center; }
+  body.app .lk .logo img { margin: 0 auto; }
+  body.app .lk .meta { justify-content: center; gap: 6px 14px; font-size: 13px; letter-spacing: 0; }
+  body.app .lk .meta .net { font-size: 15px; }
+  body.app .lk .desc, body.app .lk .insight, body.app .lk .ep, body.app .lk .tagline { text-align: center; margin-left: auto; margin-right: auto; }
+  body.app .lk .ep { font-size: 13px; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.78); }
+  body.app .lk .desc { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.78); max-width: 290px; }
+  body.app .lk .insight { justify-content: center; max-width: 290px; }
+  body.app .lk .lk-prog, body.app .lk .chips { justify-content: center; }
+  body.app .lk .ctas { justify-content: center; gap: 8px; margin-top: 20px !important; }
+  body.app .lk .btn { height: 42px; font-size: 15px; padding: 0 22px 0 18px; border-radius: 7px; }
+  body.app .lk .btn--ico { width: 42px; padding: 0; background: rgba(255,255,255,.22); }
 
   @media (max-width: 520px) {
     .wrap { padding: 32px 16px 64px; }

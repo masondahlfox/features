@@ -42,7 +42,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button></div><a class="cta" href="lockups.html?v=20261208zj">Hero Lockups</a></div>
+  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button></div><a class="cta" href="lockups.html?v=20261208zk">Hero Lockups</a></div>
   <div class="view" id="v-lr">
   <div class="grid" id="concepts"></div>
   <h2 class="sec">Lockups</h2>
@@ -93,7 +93,7 @@ const card = ([f, th, t]) => `
   </a>`;
 /* Mason 2026-12-08: Glass Card is the only main concept (LR and App); everything else lives in Archive */
 document.getElementById("concepts").innerHTML = CONCEPTS.slice(0, 1).map(card).join("");
-document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261208zj", "lockups", "Hero Lockups"]);
+document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261208zk", "lockups", "Hero Lockups"]);
 document.getElementById("grid").innerHTML = [...CONCEPTS.slice(1), ...OPTS].map(card).join("");
 document.getElementById("app").innerHTML = APP.slice(0, 1).map(card).join("");
 document.getElementById("app-archive").innerHTML = APP.slice(1).map(card).join("");
