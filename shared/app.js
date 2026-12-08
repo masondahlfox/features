@@ -41,11 +41,11 @@
   /* Mobile title logos (Mason 2026-12-08): the logo PNGs exactly as delivered, UNTRIMMED (negative space kept), the whole canvas
      drawn 67px tall. Never trim, fit or scale per logo. logo-mobile.png = logo-tab canvas (3000x720) downsized; Jets uses its
      phone logo (logo-pho, 1800x480 canvas). */
-  const APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png" };
+  const APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   function lockup(item, cls = "") {
     return `<div class="lk ${cls}" data-id="${item.id}"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
-      <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
+      <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=2`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
   const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">
