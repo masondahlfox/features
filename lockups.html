@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261208a">
+<link rel="stylesheet" href="shared/base.css?v=20261208b">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -71,6 +71,37 @@
   .btn--ico { width: 64px; padding: 0 !important; justify-content: center; background: rgba(255,255,255,.2); }
   .btn--ico svg { width: 26px !important; height: 26px !important; }
 
+  /* ---------- App (Mobile) mode: same lockup data at the iPhone app's sizes (shared/app.css metrics) ---------- */
+  body.app .grid { grid-template-columns: repeat(auto-fill, minmax(320px, 360px)); gap: 32px 28px; }
+  body.app .pane { width: 358px; height: 520px; padding: 0; border-radius: 14px; }
+  body.app .pane__art { background-position: var(--ap, 50% 50%); }
+  body.app .pane__art::after { background: linear-gradient(0deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,0) 75%); }
+  body.app .lk { zoom: 1; position: absolute; left: 16px; right: 16px; bottom: 20px; width: auto; }
+  body.app .lk > * + * { margin-top: 12px; }
+  body.app .lk .sponsor img { height: 17.25px; width: auto; display: block; }
+  body.app .lk .sponsor { margin-bottom: 2px; }
+  body.app .lk .logo + * { margin-top: 14px; }
+  body.app .lk .logo img { max-width: 176px; max-height: 67px; }
+  body.app .lk .logo--wide img { max-width: 230px; }
+  body.app .lk .logo--type { font-size: 30px; }
+  body.app .lk .fallback { padding: 12px 14px; border-radius: 8px; font-size: 26px; }
+  body.app .lk .meta { flex-wrap: wrap; gap: 6px 10px; font: 600 11.5px/1 var(--f-ui); letter-spacing: .02em; }
+  body.app .lk .meta .net { font-size: 12.5px; }
+  body.app .lk .badge { height: 20px; padding: 0 7px; border-radius: 4px; font-size: 11.5px; }
+  body.app .lk .tagline { font-size: 11.5px; }
+  body.app .lk .tagline + .insight { margin-top: 6px; }
+  body.app .insight { gap: 8px; font-size: 12.5px; max-width: 340px; }
+  body.app .insight i { width: 18px; height: 18px; font-size: 9px; }
+  body.app .desc, body.app .ep { font-size: 12.5px; max-width: 340px; }
+  body.app .lk-prog { gap: 10px; font-size: 11px; }
+  body.app .lk-prog__bar { width: 150px; height: 4px; }
+  body.app .chips span { height: 26px; padding: 0 10px; font-size: 11.5px; border-radius: 6px; }
+  body.app .lk .ctas { gap: 8px; margin-top: 20px !important; }
+  body.app .lk .btn { height: 44px; padding: 0 20px 0 16px; border-radius: 6px; font-size: 15px; gap: 8px; }
+  body.app .lk .btn svg { width: 17px; height: 17px; }
+  body.app .btn--ico { width: 44px; }
+  body.app .btn--ico svg { width: 19px !important; height: 19px !important; }
+
   @media (max-width: 520px) {
     .wrap { padding: 32px 16px 64px; }
     .top { flex-wrap: wrap; }
@@ -83,6 +114,7 @@
 <div class="wrap">
   <div class="top">
     <h1>Hero Lockups</h1>
+    <div class="seg" id="dev"><button class="on" data-v="tv">TV</button><button data-v="app">App (Mobile)</button></div>
     <div class="seg" id="bg"><button class="on" data-v="black">Black</button><button data-v="art">Key art</button></div>
     <a class="back" href="index.html">All concepts</a>
   </div>
@@ -94,9 +126,12 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261208a"></script>
+<script src="shared/lockups-data.js?v=20261208b"></script>
 <script>
-const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, id });
+/* App (Mobile) mode reuses the app's own assets: portrait key art + the single-line app logo where they exist (shared/app.js) */
+const PORTRAIT = { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png" };
+const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, appArt: PORTRAIT[id], appLogo: APP_LOGO[id], id });
+let APP = false;
 const JB = T("jets-bears"), BM = T("best-medicine"), AC = T("accused"), BW = T("baywatch"), DC = T("doc"), MS = T("murder-small-town");
 // all titles use key-16x9.jpg stills
 
@@ -123,8 +158,9 @@ const btn = (c, i) => i === 0
 
 function lockup(d, { sponsor }) {
   const out = [];
-  if (sponsor) out.push(`<div class="sponsor">Presented by <b>American</b></div>`);
-  out.push(d.title ? `<div class="logo"><img src="${d.title.logo}" alt=""></div>`
+  if (sponsor) out.push(APP ? `<div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American"></div>` : `<div class="sponsor">Presented by <b>American</b></div>`);
+  const lg = APP && d.title && d.title.appLogo;
+  out.push(d.title ? `<div class="logo${lg ? " logo--wide" : ""}"><img src="${lg || d.title.logo}" alt=""></div>`
     : d.text && d.badge && d.badge[1] === "Breaking News" ? `<div class="logo logo--type">${esc(d.text)}</div>`
     : `<div class="fallback">${esc(d.text)}</div>`);
   const badge = d.badge ? `<span class="badge badge--${d.badge[0]}">${esc(d.badge[1])}</span>` : "";
@@ -156,16 +192,27 @@ function fields(d) {
 
 const cell = (name, d, opts = {}) => `
   <div class="cell">
-    <div class="pane">${d.title ? `<div class="pane__art" style="background-image:url('${d.title.art}')"></div>` : ""}${lockup(d, opts)}</div>
+    <div class="pane">${d.title ? `<div class="pane__art" style="background-image:url('${APP && d.title.appArt || d.title.art}');--ap:${APP && d.title.appArt ? "50% 0%" : "60% 30%"}"></div>` : ""}${lockup(d, { ...opts, sponsor: opts.sponsor || APP })}</div>
     <div class="cap"><b>${name}</b><span>${fields(d)}</span></div>
   </div>`;
 
-document.getElementById("eight").innerHTML = TYPES.filter(t => t[2])
-  .map(([k, name, st]) => cell(name, L[k][st], { sponsor: true })).join("");
-
-document.getElementById("states").innerHTML = TYPES.map(([k, name]) => `
-  <h3 class="grp">${name}</h3>
-  <div class="grid">${Object.entries(L[k]).map(([st, d]) => cell(st, d)).join("")}</div>`).join("");
+function render() {
+  document.getElementById("eight").innerHTML = TYPES.filter(t => t[2])
+    .map(([k, name, st]) => cell(name, L[k][st], { sponsor: true })).join("");
+  document.getElementById("states").innerHTML = TYPES.map(([k, name]) => `
+    <h3 class="grp">${name}</h3>
+    <div class="grid">${Object.entries(L[k]).map(([st, d]) => cell(st, d)).join("")}</div>`).join("");
+}
+const dev = document.getElementById("dev");
+const setDev = v => {
+  APP = v === "app"; document.body.classList.toggle("app", APP);
+  dev.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  try { localStorage.setItem("lk-dev", v); } catch (e) {}
+  render();
+};
+dev.addEventListener("click", e => e.target.dataset.v && setDev(e.target.dataset.v));
+let dv = "tv"; try { dv = new URLSearchParams(location.search).get("device") || localStorage.getItem("lk-dev") || "tv"; } catch (e) {}
+setDev(dv);
 
 const seg = document.getElementById("bg");
 const setBg = v => {
