@@ -195,13 +195,13 @@
       return host.lastElementChild;
     },
     /* Fallback poster (Mason 2026-12-08): always vertically centered between the card's top edge and the top of the meta stack
-       (the sponsor, which sits 16px above the meta while static), so it stays centered however tall the lockup is. Layout-based
+       (the sponsor above the title logo), so it stays centered however tall the lockup is. Layout-based
        (offsetTop), so in-flight transforms don't matter. If the space is short, the poster shrinks to keep 16px above and below. */
     centerPoster(host, lk) {
       const card = host.parentElement, fp = card && card.querySelector(":scope > .fb-poster");
       if (!fp || !lk) return;
-      const meta = lk.querySelector(".meta") || lk.querySelector(".ctas"), sp = lk.querySelector(".sponsor");
-      const stackTop = host.offsetTop + lk.offsetTop + meta.offsetTop - (sp ? 16 + sp.offsetHeight : 0);
+      const top = lk.querySelector(".sponsor") || lk.firstElementChild;
+      const stackTop = host.offsetTop + lk.offsetTop + top.offsetTop;
       fp.style.width = ""; fp.style.marginLeft = "";
       let w = fp.offsetWidth, h = w * 1.5;
       if (h > stackTop - 32) { h = Math.max(120, stackTop - 32); w = h / 1.5; fp.style.width = w + "px"; fp.style.marginLeft = -w / 2 + "px"; }
