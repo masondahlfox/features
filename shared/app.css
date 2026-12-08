@@ -141,7 +141,7 @@ video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; objec
 .lk .sponsor { display: flex; align-items: baseline; gap: 6px; margin-bottom: 2px; font: 500 12px/1 Inter, system-ui, sans-serif; color: rgba(255,255,255,.6); text-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .lk .sponsor b { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.85); }
 .lk > .sponsor { margin-bottom: 0; }
-.lk > .sponsor + .lk-logo { margin-top: calc(24px - var(--ltop, 0px)); }   /* sponsor sits exactly 24px above the logo artwork (--ltop = transparent rows at the PNG top) */
+.lk > .sponsor + .lk-logo { margin-top: calc(16px - var(--ltop, 0px)); }   /* sponsor sits exactly 16px above the logo artwork (--ltop = transparent rows at the PNG top) */
 .lk .sponsor img { height: 17.25px; width: auto; display: block; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); }   /* Mason 2026-12-07: American logo only, no 'Presented by' */
 
 /* Trailer reflection (Mason 2026-12-07): the 16:9 trailer at the top of the card, 123.8% of the card width (408 over 330) so its

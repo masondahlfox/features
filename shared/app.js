@@ -44,7 +44,7 @@
      Mason 2026-12-08: mobile uses his phone logos (logo-pho, 1800x480) for every title that has one; Best Medicine has none yet, so it keeps the logo-tab canvas. TV/LR keeps logo.png. */
   const APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
   /* First opaque row of each mobile logo PNG, as a fraction of the canvas height (measured from the files). The sponsor sits
-     exactly 24px above the visible artwork, inside the PNG's negative space (Mason 2026-12-08). Re-measure when a logo changes. */
+     exactly 16px above the visible artwork, inside the PNG's negative space (Mason 2026-12-08). Re-measure when a logo changes. */
   const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0083, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575 };
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   function lockup(item, cls = "") {
