@@ -84,7 +84,42 @@
     trailerSrc: (i) => `assets/titles/${D[i].id}/video.mp4`,   // every title has its own trailer
 
     init(opts) {
-      document.body.innerHTML = `<div class="device" id="device">
+      this._opts = opts;
+      document.body.innerHTML = "";
+      if (opts.settings) this._settings(!!opts.tablet);
+      this.bgDelay = opts.bgDelay || 0;
+      this._fit = () => {
+        const phone = innerWidth < 520;
+        document.body.classList.toggle("bare", phone);
+        const pad = phone ? 0 : 48, side = phone ? 0 : 2 * 280;   // keep the device clear of the settings panel at the right
+        document.querySelectorAll(".device").forEach((d) => d.style.setProperty("--s", Math.min((innerWidth - pad - (opts.settings ? side : 0)) / this.W, (innerHeight - pad) / this.H, phone ? 9 : 1.6)));
+      };
+      addEventListener("resize", this._fit);
+      this._build(0);
+      addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") this.next(true); else if (e.key === "ArrowLeft") this.prev(true);
+        else if (e.key === " ") this.paused = !this.paused; else return;
+        e.preventDefault();
+      });
+      this._loop();
+      return this;
+    },
+    /* Build (or rebuild, for the settings panel) the whole device on title `start`. Rebuilding is seamless (Mason 2026-12-08):
+       the old device stays on top, still playing, and dissolves out over the new one, which opens on the same title. */
+    _build(start) {
+      const opts = this._opts, old = this.device;
+      if (old) {
+        const t = this._tr; this._tr = null;
+        if (t) { clearTimeout(t.t); clearInterval(t.sync); }
+        old.removeAttribute("id"); old.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+        old.classList.add("ghost");
+        const a = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 550, delay: 120, easing: "ease", fill: "forwards" });
+        a.onfinish = () => { if (t) t.stopDraw = true; old.querySelectorAll("video").forEach((v) => v.pause()); old.remove(); };
+      }
+      Object.keys(FALLBACK).forEach((k) => delete FALLBACK[k]); if (SET.fb) Object.assign(FALLBACK, FB_ASSETS);
+      const tablet = !!(opts.tablet && SET.device === "tablet");
+      this.W = tablet ? opts.tablet.w : 390; this.H = tablet ? opts.tablet.h : 844;
+      document.body.insertAdjacentHTML("afterbegin", `<div class="device${tablet ? " tablet" : ""}" id="device" style="width:${this.W}px;height:${this.H}px">
         <div class="bgx" aria-hidden="true">${D.map((d) => `<div class="bgp${FALLBACK[d.id] ? " fb" : ""}">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${FALLBACK[d.id] ? FALLBACK[d.id].poster : opts.bgArt ? opts.bgArt(d) : `assets/titles/${d.id}/key-16x9.jpg`}" style="object-position:${opts.bgPos ? opts.bgPos(d) : `${Math.round((d.focusX ?? .5) * 100)}% 30%`}" alt="">`).join("")}</div>`).join("")}</div>
         <div class="scroll" id="scroll">
           <div class="hero" id="hero"></div>
@@ -97,23 +132,13 @@
         ${SBAR}<img class="foxlogo" src="assets/ui/fox-one-logo.png" alt="FOX One">
         <nav class="tabbar">
           <div class="tab on">${TAB.home}Home</div><div class="tab">${TAB.live}Live</div><div class="tab">${TAB.shorts}Shorts</div><div class="tab">${TAB.mystuff}My Stuff</div>
-        </nav><div class="searchbtn">${TAB.search}</div><div class="homebar"></div></div>`;
-      const tablet = !!(opts.tablet && SET.device === "tablet");
-      if (tablet) { this.W = opts.tablet.w; this.H = opts.tablet.h; document.body.classList.add("tablet"); this.device = document.getElementById("device"); this.device.style.width = this.W + "px"; this.device.style.height = this.H + "px"; }
-      if (opts.settings) this._settings(!!opts.tablet);
-      this.bgDelay = opts.bgDelay || 0;
-      if (opts.heroH) document.documentElement.style.setProperty("--hero-h", opts.heroH + "px");
+        </nav><div class="searchbtn">${TAB.search}</div><div class="homebar"></div></div>`);
       this.device = document.getElementById("device");
-      this.heroEl = document.getElementById("hero");
-      this._bgx = [...document.querySelectorAll(".bgx .bgp")];
-      const fit = () => {
-        const phone = innerWidth < 520;
-        document.body.classList.toggle("bare", phone);
-        const pad = phone ? 0 : 48, side = phone ? 0 : 2 * 280;   // keep the device clear of the settings panel at the right
-        this.device.style.setProperty("--s", Math.min((innerWidth - pad - (opts.settings ? side : 0)) / this.W, (innerHeight - pad) / this.H, phone ? 9 : 1.6));
-      };
-      addEventListener("resize", fit); fit();
-
+      if (opts.heroH) document.documentElement.style.setProperty("--hero-h", (typeof opts.heroH === "function" ? opts.heroH(this) : opts.heroH) + "px");
+      this.heroEl = this.device.querySelector("#hero");
+      this._bgx = [...this.device.querySelectorAll(".bgx .bgp")];
+      this._fit();
+      if (old) this.device.classList.add("nt");   // rebuild: land on the title without animating there
       this.ctrl = opts.hero(this.heroEl, this);
       /* Mason 2026-12-07: peek cards show a fully blurred copy of their art; the selected card dissolves to sharp (opacity only, the blur itself never animates) */
       this.heroEl.querySelectorAll("img.art").forEach((im) => {
@@ -126,17 +151,14 @@
         /* progressive blur on the still (Mason 2026-12-07): sharp at the top, stronger blurs fade in toward the bottom, so the art "overflows" */
         const layers = [1, 2, 3].map((n) => { const p = im.cloneNode(); p.className = "art-prog ap" + n; p.alt = ""; return p; });
         const b = im.cloneNode(); b.className = "art-blur"; b.alt = ""; im.after(...layers, b); });
-      this.setBackdrop(0); this.trailerArm(0);
-      addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") this.next(true); else if (e.key === "ArrowLeft") this.prev(true);
-        else if (e.key === " ") this.paused = !this.paused; else return;
-        e.preventDefault();
-      });
-      this._loop();
-      return this;
+      this.index = start;
+      if (start) { this._bgFirst = false; this.ctrl.go(start, 0, 1); this.heroEl.querySelectorAll(".lk").forEach((l) => { if (l.classList.contains("leave")) { l.getAnimations().forEach((a) => a.finish()); } else l.classList.remove("enter"); }); }
+      this.heroEl.querySelectorAll(".lkhost").forEach((h) => { const l = h.querySelector(".lk:not(.leave)"); if (l) this.centerPoster(h, l); });
+      this.setBackdrop(start); this.trailerArm(start);
+      if (old) { void this.device.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => this.device.classList.remove("nt"))); }
     },
 
-    /* Settings panel (Mason 2026-12-08): segmented switches like the index; a change reloads the page with the new setting */
+    /* Settings panel (Mason 2026-12-08): segmented switches like the index; a change rebuilds the prototype in place on the same title */
     _settings(hasTablet) {
       const seg = (key, opts, cur) => `<div class="set-row"><span>${key === "device" ? "Device" : "Fallback"}</span><div class="set-seg${opts.findIndex((o) => o[0] === cur) ? " r" : ""}" data-k="${key}"><i></i>${opts.map(([v, l]) => `<button data-v="${v}"${v === cur ? ' class="on"' : ""}>${l}</button>`).join("")}</div></div>`;
       document.body.insertAdjacentHTML("beforeend", `<aside class="settings"><h4>Settings</h4>
@@ -147,7 +169,9 @@
         const k = b.parentElement.dataset.k, v = b.dataset.v, g = b.parentElement;
         g.classList.toggle("r", b === g.lastElementChild); g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
         store.set(k, v);
-        const u = new URL(location.href); u.searchParams.set(k, v); setTimeout(() => location.replace(u), 280);
+        if (k === "fb") SET.fb = v === "1"; else SET.device = v;
+        const u = new URL(location.href); u.searchParams.set(k, v); history.replaceState(null, "", u);
+        this._build(this.index);   // seamless: same title, the old view dissolves into the new one
       });
     },
 

@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261208zc">
+<link rel="stylesheet" href="shared/app.css?v=20261208ze">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -74,10 +74,10 @@
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261208zc"></script>
-<script src="shared/lockups-data.js?v=20261208zc"></script>
-<script src="shared/stage.js?v=20261208zc"></script>
-<script src="shared/app.js?v=20261208zc"></script>
+<script src="shared/data.js?v=20261208ze"></script>
+<script src="shared/lockups-data.js?v=20261208ze"></script>
+<script src="shared/stage.js?v=20261208ze"></script>
+<script src="shared/app.js?v=20261208ze"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
@@ -89,15 +89,19 @@ const POS = (d) => PORTRAIT[d.id] ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 
 /* Geometry (Mason 2026-12-08: Mobile / Tablet switch). Phone 390x844: card 330x538 at x 30. Tablet (iPad 820x1180): card 660x820 at x 80,
    so both peeks show 63px. The art window is the full device width, 60px above the card to 140px below it; fades 109px, starting 49px inside the card edges. */
 const TABLET = { w: 820, h: 1180 };
-const G = AppKit.SET.device === "tablet" ? { dw: 820, l: 80, w: 660, h: 820 } : { dw: 390, l: 30, w: 330, h: 538 };
-const WIN = `left:${-G.l}px;top:-60px;width:${G.dw}px;height:${G.h + 200}px`;
-const FADE = [[0, 0], [.06, 16], [.2, 35], [.42, 54], [.66, 74], [.86, 91], [1, 109]], B0 = 60 + G.h - 49;
-const GMASK = `linear-gradient(180deg, ${FADE.map(([a, y]) => `rgba(0,0,0,${a}) ${y}px`).join(", ")}, #000 ${B0}px, ${FADE.slice(0, -1).reverse().map(([a, y]) => `rgba(0,0,0,${a}) ${B0 + 109 - y}px`).join(", ")})`;
+const geo = () => {
+  const G = AppKit.SET.device === "tablet" ? { dw: 820, l: 80, w: 660, h: 820 } : { dw: 390, l: 30, w: 330, h: 538 };
+  const FADE = [[0, 0], [.06, 16], [.2, 35], [.42, 54], [.66, 74], [.86, 91], [1, 109]], B0 = 60 + G.h - 49;
+  G.win = `left:${-G.l}px;top:-60px;width:${G.dw}px;height:${G.h + 200}px`;
+  G.mask = `linear-gradient(180deg, ${FADE.map(([a, y]) => `rgba(0,0,0,${a}) ${y}px`).join(", ")}, #000 ${B0}px, ${FADE.slice(0, -1).reverse().map(([a, y]) => `rgba(0,0,0,${a}) ${B0 + 109 - y}px`).join(", ")})`;
+  return G;
+};
 AppKit.init({
-  heroH: G.h + 112, tablet: TABLET, settings: true,
+  heroH: () => geo().h + 112, tablet: TABLET, settings: true,
   hero(el, K) {
+    const G = geo(), WIN = G.win;
     el.innerHTML = `<div class="wrap" id="wrap"><div class="gbgs"></div></div>`;
-    el.style.cssText += `;--gl:${G.l}px;--gw:${G.w}px;--gh:${G.h}px;--dw:${G.dw}px;--gmask:${GMASK}`;
+    el.style.cssText += `;--gl:${G.l}px;--gw:${G.w}px;--gh:${G.h}px;--dw:${G.dw}px;--gmask:${G.mask}`;
     const wrap = el.querySelector("#wrap"), N = K.N;
     const cards = K.data.map((d, j) => {
       const src = ART(d), pos = POS(d);

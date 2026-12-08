@@ -264,6 +264,7 @@
       refresh: schedule,
       setHeroItems(fn) { heroItems = fn; schedule(); },
       resetCta() { st.cta = 0; schedule(); },
+      setCta(n) { st.cta = n; schedule(); },
       key(e) {
         const k = e.key, z = st.zone;
         if (!/^(Arrow(Up|Down|Left|Right)|Enter)$/.test(k)) return false;
