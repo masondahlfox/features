@@ -1,6 +1,7 @@
 /* HeroKit — shared stage chrome, metadata renderer, rotation timer, HUD + keys. */
 (function () {
   const OPTIONS = [
+    ["c15-glass-card.html", "C15 · Glass Card"],
     ["c1-magnify-conveyor.html", "C1 · Magnify Conveyor"],
     ["c5-depth-queue.html", "C5 · Depth Queue"],
     ["c7-game-dash.html", "C7 · Game Dash"],

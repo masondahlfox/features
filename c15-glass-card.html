@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>C15 · Glass Card — Fox One Multi-Hero</title>
+<link rel="stylesheet" href="shared/base.css?v=20261208r">
+<style>
+  /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
+     One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
+     after the first move. The card is a clipped window onto the page backdrop: both draw the same 16:9 key art in the same 1920x1080 box,
+     so the art overflows above, below and beside the card with soft mirrored fades, dimmed outside the card. Left side progressively blurred
+     under the lockup. The 16:9 trailer plays in the card (no reflection needed on TV). */
+  .bgx img { opacity: 0 !important; }            /* the per-card backdrop below replaces the pre-blurred key art */
+  .bgx video.bgv { filter: blur(48px) saturate(1.15) brightness(.5); }   /* trailer backdrop dimmed like the app */
+  .wrap { position: absolute; inset: 0; z-index: 2; }
+  .gbgs { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .7s ease; }
+  .is-trailer .gbgs { opacity: 0; }
+  .gbg { position: absolute; left: 120px; top: 140px; width: 1680px; height: 800px; transition: transform .8s var(--ease-std), opacity .8s var(--ease-std); will-change: transform, opacity; }
+  .gbg.snap, .gc.snap { transition: none !important; }
+  /* art box: 1920x1080, top edge 60px above the card. Fades run 170px, starting 60px inside the card edges, mirrored top and bottom. */
+  .gbx { position: absolute; left: -120px; top: -60px; width: 1920px; height: 1080px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.06) 25px, rgba(0,0,0,.2) 54px, rgba(0,0,0,.42) 84px, rgba(0,0,0,.66) 115px, rgba(0,0,0,.86) 142px, #000 170px, #000 690px, rgba(0,0,0,.86) 718px, rgba(0,0,0,.66) 745px, rgba(0,0,0,.42) 776px, rgba(0,0,0,.2) 806px, rgba(0,0,0,.06) 835px, transparent 860px);
+            mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.06) 25px, rgba(0,0,0,.2) 54px, rgba(0,0,0,.42) 84px, rgba(0,0,0,.66) 115px, rgba(0,0,0,.86) 142px, #000 170px, #000 690px, rgba(0,0,0,.86) 718px, rgba(0,0,0,.66) 745px, rgba(0,0,0,.42) 776px, rgba(0,0,0,.2) 806px, rgba(0,0,0,.06) 835px, transparent 860px); }
+  .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
+  .gbx img, .gc .ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+  /* progressive blur, strongest at the left (under the lockup) and sharp on the right; same masks in the same box on card + backdrop */
+  .p1 { filter: blur(6px); } .p2 { filter: blur(16px); } .p3 { filter: blur(34px) saturate(1.1); }
+  .p1 { -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 46%); mask-image: linear-gradient(90deg, #000 30%, transparent 46%); }
+  .p2 { -webkit-mask-image: linear-gradient(90deg, #000 22%, transparent 38%); mask-image: linear-gradient(90deg, #000 22%, transparent 38%); }
+  .p3 { -webkit-mask-image: linear-gradient(90deg, #000 12%, transparent 30%); mask-image: linear-gradient(90deg, #000 12%, transparent 30%); }
+
+  .gc { position: absolute; left: 120px; top: 140px; width: 1680px; height: 800px; border-radius: 28px; overflow: hidden; background: #15161a;
+    clip-path: inset(0 round 28px); transition: transform .8s var(--ease-std), opacity .8s var(--ease-std); will-change: transform, opacity; }
+  .gc .ab { position: absolute; left: -120px; top: -60px; width: 1920px; height: 1080px; }   /* same box as the backdrop */
+  .gc .art { position: absolute; inset: 0; }   /* trailer host: the 16:9 video covers the card */
+  .gc video.k-trailer { object-position: 50% 50%; }
+  /* peeks: colour fields only (Mason: fully blurred, no detail) */
+  .gc .pk { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(60px) saturate(1.2); opacity: 0; transition: opacity .6s ease; }
+  .gc:not(.cur) .pk { opacity: 1; }
+  .gc:not(.cur) .ab, .gc:not(.cur) .art { opacity: 0; transition: opacity .6s ease; }
+  .gc.cur .ab, .gc.cur .art { opacity: 1; transition: opacity .6s ease; }
+  .gc .scrim { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(8,8,10,.72) 0%, rgba(8,8,10,.42) 30%, rgba(8,8,10,0) 58%), linear-gradient(0deg, rgba(8,8,10,.55) 0%, rgba(8,8,10,0) 45%); }
+  .gc .rim { position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; padding: 2px;
+    background: linear-gradient(135deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 70%, rgba(255,255,255,.28) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  /* sponsor at the card's top-left (Mason's template), lockup bottom-left on the 64px card padding */
+  .gc .spon { position: absolute; z-index: 4; left: 64px; top: 70px; height: 30px; opacity: 0; transition: opacity .5s ease; filter: drop-shadow(0 2px 10px rgba(0,0,0,.5)); }
+  .gc.cur .spon { opacity: 1; }
+  .gc .lkh { position: absolute; z-index: 4; left: 64px; bottom: 64px; width: 900px; }
+  .gc .lkh .mw { position: absolute; left: 0; bottom: 0; width: 900px; }
+  .gc .lkh .meta-block { position: static; width: auto; }
+  .gc .lkh .logo img { max-height: 170px; max-width: 560px; }
+  .gc .lkh .logo--type { font-size: 96px; }
+  .mw.out { opacity: 0; transition: opacity .35s; }
+  .is-active .stagger > * { --delay: 450ms; }
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage" id="stage">
+  <div class="gbgs" id="gbgs"></div>
+  <div class="wrap" id="wrap"></div>
+</div></div>
+
+<script src="shared/data.js?v=20261208r"></script>
+<script src="shared/lockups-data.js?v=20261208r"></script>
+<script src="shared/art.js?v=20261202a"></script>
+<script src="shared/stage.js?v=20261208r"></script>
+<script>
+const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
+const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
+const SRC = (d) => `assets/titles/${d.id}/key-16x9.jpg`;
+const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${SRC(d)}" alt="" draggable="false">`).join("");
+
+const cards = K.data.map((d, j) => {
+  wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="pk" src="${SRC(d)}" alt="">
+    <div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
+    <img class="spon" src="assets/ui/american.png" alt="Presented by American"><div class="lkh"></div><div class="rim"></div></div>`);
+  const c = wrap.lastElementChild;
+  gbgs.insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${layers(d)}</div></div>`);
+  c._bg = gbgs.lastElementChild;
+  return c;
+});
+
+/* slot k: 0 = the card; 1 = next card peeking at the right edge; -1 = previous card peeking at the left (after the first move) */
+const STEP = 1704; let moved = false;
+const put = (c, k) => {
+  c.style.transform = `translateX(${k * STEP}px)`;
+  c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;
+  c.style.zIndex = 10 - Math.abs(k);
+  c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;   // backdrop rides with its card and crossfades
+};
+const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
+
+function show(i, prev) {
+  if (prev != null && prev !== i) moved = true;
+  cards.forEach((c, j) => {
+    const k = rel(j, i), was = prev == null ? k : rel(j, prev);
+    c.classList.toggle("cur", k === 0);
+    if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); c._bg.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); c._bg.classList.remove("snap"); }
+    else put(c, k);
+  });
+  cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".mw:not(.out)").forEach((o) => { o.classList.add("out"); setTimeout(() => o.remove(), 380); }); });
+  const h = cards[i].querySelector(".lkh");
+  h.insertAdjacentHTML("beforeend", `<div class="mw">${K.metaBlock(K.data[i], { noSponsor: true, noSocial: true })}</div>`);
+  const nw = h.lastElementChild; void nw.offsetWidth; nw.classList.add("is-active");
+}
+
+K.rot = K.Rotator({ count: N, minGap: 900, durationFor: () => 8000, onChange: (i, prev) => show(i, prev) });
+K.trailerCfg = {
+  host: () => document.querySelector(".gc.cur .art"),
+  root: () => document.querySelector(".gc.cur .mw:not(.out) .meta-block"),
+};
+show(0);
+K.refreshHud();
+</script>
+</body>
+</html>

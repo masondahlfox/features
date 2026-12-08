@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>A7 · Glass Card — Fox One App Hero</title>
-<link rel="stylesheet" href="shared/app.css?v=20261208q">
+<link rel="stylesheet" href="shared/app.css?v=20261208r">
 <style>
   /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
      Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
@@ -72,14 +72,14 @@
 </style>
 </head>
 <body>
-<script src="shared/data.js?v=20261208q"></script>
-<script src="shared/lockups-data.js?v=20261208q"></script>
-<script src="shared/stage.js?v=20261208q"></script>
-<script src="shared/app.js?v=20261208q"></script>
+<script src="shared/data.js?v=20261208r"></script>
+<script src="shared/lockups-data.js?v=20261208r"></script>
+<script src="shared/stage.js?v=20261208r"></script>
+<script src="shared/app.js?v=20261208r"></script>
 <script>
 /* Open on Doc (Mason's example title) and use its portrait key art in this concept */
 (function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
-const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg" };
+const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
 /* Mason 2026-12-07: the card is a clipped window onto the page backdrop. Both draw the same art in the same box
    (full screen width, 390 x 738, top edge 60px above the card; fades start at the card edges and run 60px outward, mirrored), so it overflows above, below and beside the card, so the art runs continuously across the card edge; outside it is dimmed. */
 const ART = (d) => PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
