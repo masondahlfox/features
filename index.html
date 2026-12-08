@@ -42,7 +42,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button></div><a class="cta" href="lockups.html?v=20261208l">Hero Lockups</a></div>
+  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button></div><a class="cta" href="lockups.html?v=20261208n">Hero Lockups</a></div>
   <div class="view" id="v-lr">
   <div class="grid" id="concepts"></div>
   <h2 class="sec">Lockups</h2>
@@ -57,31 +57,31 @@
 
 <script>
 const CONCEPTS = [
-  ["c1-magnify-conveyor.html?v=20261208l", "c1", "Magnify Conveyor"],
-  ["c5-depth-queue.html?v=20261208l", "c5", "Depth Queue"],
-  ["c7-game-dash.html?v=20261208l", "c7", "Game Dash"],
-  ["c8-editorial-split.html?v=20261208l", "c8", "Editorial Split"],
-  ["c9-spine-shelf.html?v=20261208l", "c9", "Spine Shelf"],
-  ["c12-signal-hue.html?v=20261208l", "c12", "Signal Hue"],
-  ["c13-slit-reel.html?v=20261208l", "c13", "Curtains"],
-  ["c14-strip-wave.html?v=20261208l", "c14", "Strip Wave"],
+  ["c1-magnify-conveyor.html?v=20261208n", "c1", "Magnify Conveyor"],
+  ["c5-depth-queue.html?v=20261208n", "c5", "Depth Queue"],
+  ["c7-game-dash.html?v=20261208n", "c7", "Game Dash"],
+  ["c8-editorial-split.html?v=20261208n", "c8", "Editorial Split"],
+  ["c9-spine-shelf.html?v=20261208n", "c9", "Spine Shelf"],
+  ["c12-signal-hue.html?v=20261208n", "c12", "Signal Hue"],
+  ["c13-slit-reel.html?v=20261208n", "c13", "Curtains"],
+  ["c14-strip-wave.html?v=20261208n", "c14", "Strip Wave"],
 ];
 const OPTS = [
-  ["01-cinematic-crossfade.html?v=20261208l", "01", "Cinematic Crossfade"],
-  ["02-peek-carousel.html?v=20261208l", "02", "Peek Carousel"],
-  ["03-thumbnail-selector.html?v=20261208l", "03", "Thumbnail Selector"],
-  ["04-diagonal-wipe.html?v=20261208l", "04", "Diagonal Wipe"],
-  ["05-parallax-depth.html?v=20261208l", "05", "Parallax Depth"],
-  ["06-live-takeover.html?v=20261208l", "06", "Live Takeover"],
-  ["07-content-tabs.html?v=20261208l", "07", "Content-Type Tabs"],
+  ["01-cinematic-crossfade.html?v=20261208n", "01", "Cinematic Crossfade"],
+  ["02-peek-carousel.html?v=20261208n", "02", "Peek Carousel"],
+  ["03-thumbnail-selector.html?v=20261208n", "03", "Thumbnail Selector"],
+  ["04-diagonal-wipe.html?v=20261208n", "04", "Diagonal Wipe"],
+  ["05-parallax-depth.html?v=20261208n", "05", "Parallax Depth"],
+  ["06-live-takeover.html?v=20261208n", "06", "Live Takeover"],
+  ["07-content-tabs.html?v=20261208n", "07", "Content-Type Tabs"],
 ];
 const APP = [
-  ["a7-flex-row.html?v=20261208l", "a7", "Glass Card"],   // Mason 2026-12-08: the direction going forward, always first
-  ["a1-magnify-swipe.html?v=20261208l", "a1", "Magnify Swipe"],
-  ["a2-depth-stack.html?v=20261208l", "a2", "Depth Stack"],
-  ["a4-curtains.html?v=20261208l", "a4", "Curtains"],
-  ["a5-card-stack.html?v=20261208l", "a5", "Card Stack"],
-  ["a6-scroll-wheel.html?v=20261208l", "a6", "Scroll Wheel"],
+  ["a7-flex-row.html?v=20261208n", "a7", "Glass Card"],   // Mason 2026-12-08: the direction going forward, always first
+  ["a1-magnify-swipe.html?v=20261208n", "a1", "Magnify Swipe"],
+  ["a2-depth-stack.html?v=20261208n", "a2", "Depth Stack"],
+  ["a4-curtains.html?v=20261208n", "a4", "Curtains"],
+  ["a5-card-stack.html?v=20261208n", "a5", "Card Stack"],
+  ["a6-scroll-wheel.html?v=20261208n", "a6", "Scroll Wheel"],
 ];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
@@ -89,7 +89,7 @@ const card = ([f, th, t]) => `
     <h2>${t}</h2>
   </a>`;
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
-document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261208l", "lockups", "Hero Lockups"]);
+document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261208n", "lockups", "Hero Lockups"]);
 document.getElementById("grid").innerHTML = OPTS.map(card).join("");
 document.getElementById("app").innerHTML = APP.map(card).join("").replace(/\.jpg\?v=\w+/g, ".jpg?v=20261207a");
 /* LR / App slider: LR = living-room (TV) concepts, App = iOS app concepts. Choice is kept in the URL hash (#app). */

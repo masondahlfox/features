@@ -8,10 +8,14 @@
     const MY = { icon: "plus" }, IN = { icon: "info" }, ADDED = { icon: "check" },
       RS = { icon: "restart" }, WL = { icon: "play" }, STREAMS = { icon: "grid" };
   const P = (label, icon = "play") => ({ label, icon });
+  /* Past air dates (Mason 2026-12-08, all lockups): within 6 days show the weekday only ("Sun"); older shows month + day ("Nov 29").
+     Dates are given as days ago, so they stay true to today's date. */
+  const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n);
+    return n <= 6 ? d.toLocaleDateString("en-US", { weekday: "short" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
 
 /* Text for each title */
   const G = { title: "jets-bears", net: "FOX", tag: "NFL on FOX", insight: "Chicago's defense meets a Jets offense looking for its first road win of the season" };
-  const D = { title: "baywatch", net: "FOX", date: "Mon, Nov 30", rating: "TV-14", desc: "A new crew of lifeguards takes on rescues, rivalries and rip currents on the most famous beach in the world." };
+  const D = { title: "baywatch", net: "FOX", date: ago(1), rating: "TV-14", desc: "A new crew of lifeguards takes on rescues, rivalries and rip currents on the most famous beach in the world." };
   const N = { title: "accused", net: "FOX", se: "S2 E4", ep: "Danny's Story", rating: "TV-14", desc: "A father's attempt to protect his son from a dangerous crowd spirals into a choice that puts him on trial." };
   const S = { title: "best-medicine", net: "FOX", rating: "TV-14", tag: "New season", desc: "A blunt yet brilliant surgeon becomes the only doctor in a small seaside town that isn't sure it wants him." };
   const SP = { title: "doc", net: "FOX", rating: "TV-14", desc: "Season premiere: a brilliant doctor who lost eight years of memory keeps rebuilding her life at Westside Hospital." };
@@ -35,7 +39,7 @@
     "Live":               { ...D, badge: ["live", "Live"], meta: ["Weeknights 10P ET", D.rating], ctas: [P("Watch Live"), MY, IN] },
     "Restart":            { ...D, badge: ["live", "Live"], meta: [D.date, D.rating], desc: null, prog: ["live", 35, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
     "Just ended":         { ...D, badge: ["dark", "Just Ended"], meta: ["Ended 9m ago", D.rating], ctas: [P("From Start", "restart"), MY, IN] },
-    "Replay":             { ...D, badge: ["dark", "Replay"], meta: ["Sun, Nov 29", "Full episode", D.rating], ctas: [P("Watch Replay"), MY, IN] },
+    "Replay":             { ...D, badge: ["dark", "Replay"], meta: [ago(2), "Full Ep", D.rating], ctas: [P("Watch Replay"), MY, IN] },
     "VOD, latest":        { ...D, badge: ["light", "New Episode"], meta: [D.date, D.rating], ctas: [P("Watch Now"), MY, IN] },
     "Continue watching":  { ...D, meta: [D.date, D.rating], desc: null, prog: ["left", 55, "23m left"], ctas: [P("Resume"), RS, IN] },
   },
@@ -64,7 +68,7 @@
   recording: {
     "Episode":            { ...RW, badge: ["rec", "Recorded"], meta: [RW.rating], ctas: [P("Play Recording"), ADDED, IN] },
     "Daily episode":      { ...D, badge: ["rec", "Recorded"], meta: [D.date, D.rating], ctas: [P("Play Recording"), ADDED, IN] },
-    "Game":               { ...G, badge: ["rec", "Recorded"], meta: ["Sun, Nov 29"], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
+    "Game":               { ...G, badge: ["rec", "Recorded"], meta: [ago(9)], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
   },
   override: {
     "Featured hub":       { title: "jets-bears", net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
