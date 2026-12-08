@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261208h">
+<link rel="stylesheet" href="shared/base.css?v=20261208j">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -80,7 +80,8 @@
   body.app .lk { zoom: 1; position: absolute; left: 16px; right: 16px; bottom: 20px; width: auto; }
   body.app .lk > * + * { margin-top: 12px; }
   body.app .lk .sponsor img { height: 17.25px; width: auto; display: block; }
-  body.app .lk .sponsor { margin-bottom: 2px; }
+  body.app .lk .sponsor { margin-bottom: 0; }
+  body.app .lk .sponsor + .logo { margin-top: calc(24px - var(--ltop, 0px)); }   /* sponsor exactly 24px above the logo artwork */
   body.app .lk .logo + * { margin-top: 14px; }
   body.app .lk .logo img { display: block; height: 67px; width: auto; max-width: none; max-height: none; }   /* untrimmed logo PNG, whole canvas 67px tall (Mason 2026-12-08) */
   body.app .lk .logo--type { font-size: 30px; }
@@ -126,10 +127,12 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261208h"></script>
+<script src="shared/lockups-data.js?v=20261208j"></script>
 <script>
 /* App (Mobile) mode reuses the app's own assets: portrait key art + the single-line app logo where they exist (shared/app.js) */
 const PORTRAIT = { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
+/* App mode: first opaque row of each mobile logo PNG / canvas height; the sponsor sits 24px above the artwork (same as shared/app.js) */
+const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0083, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575 };
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, appArt: PORTRAIT[id], appLogo: APP_LOGO[id], id });
 let APP = false;
 const JB = T("jets-bears"), BM = T("best-medicine"), AC = T("accused"), BW = T("baywatch"), DC = T("doc"), MS = T("murder-small-town");
@@ -160,7 +163,7 @@ function lockup(d, { sponsor }) {
   const out = [];
   if (sponsor) out.push(APP ? `<div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American"></div>` : `<div class="sponsor">Presented by <b>American</b></div>`);
   const lg = APP && d.title && d.title.appLogo;
-  out.push(d.title ? `<div class="logo${lg ? " logo--wide" : ""}"><img src="${lg || (APP ? `assets/titles/${d.title.id}/logo-mobile.png?v=2` : d.title.logo)}" alt=""></div>`
+  out.push(d.title ? `<div class="logo${lg ? " logo--wide" : ""}"${APP ? ` style="--ltop:${((LOGO_TOP[d.title.id] || 0) * 67).toFixed(1)}px"` : ""}><img src="${lg || (APP ? `assets/titles/${d.title.id}/logo-mobile.png?v=3` : d.title.logo)}" alt=""></div>`
     : d.text && d.badge && d.badge[1] === "Breaking News" ? `<div class="logo logo--type">${esc(d.text)}</div>`
     : `<div class="fallback">${esc(d.text)}</div>`);
   const badge = d.badge ? `<span class="badge badge--${d.badge[0]}">${esc(d.badge[1])}</span>` : "";
