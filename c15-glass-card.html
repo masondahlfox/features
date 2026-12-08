@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261208zh">
+<link rel="stylesheet" href="shared/base.css?v=20261208zi">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
@@ -55,6 +55,7 @@
   .gc .lkh .mw { position: absolute; left: 0; bottom: 0; width: 900px; }
   .gc .lkh .meta-block { position: static; width: auto; }
   .gc .lkh .logo img { max-height: 170px; max-width: 560px; }
+  .gc .lkh .logo--txt { font: 700 64px/1.08 Inter, sans-serif; letter-spacing: -.02em; color: #fff; max-width: 720px; text-wrap: balance; text-shadow: 0 4px 24px rgba(0,0,0,.35); }   /* fallback title as text (Mason 2026-12-08) */
   .gc .lkh .logo--type { font-size: 96px; }
   .mw.out { opacity: 0; transition: opacity .35s; }
   /* fallback: blurred tinted wash (card + backdrop) and the 16:9 itself as a rounded tile on the right */
@@ -77,10 +78,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261208zh"></script>
-<script src="shared/lockups-data.js?v=20261208zh"></script>
+<script src="shared/data.js?v=20261208zi"></script>
+<script src="shared/lockups-data.js?v=20261208zi"></script>
 <script src="shared/art.js?v=20261202a"></script>
-<script src="shared/stage.js?v=20261208zh"></script>
+<script src="shared/stage.js?v=20261208zi"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
@@ -123,12 +124,15 @@ function show(i, prev) {
   const h = cards[i].querySelector(".lkh");
   h.insertAdjacentHTML("beforeend", `<div class="mw">${K.metaBlock(K.data[i], { noSponsor: true, noSocial: true, cls: FALLBACK[K.data[i].id] ? "mb--fb" : "" })}</div>`);
   const nw = h.lastElementChild;
+  /* fallback (Mason 2026-12-08, final): the title as plain bold text instead of the logo image */
+  if (FALLBACK[K.data[i].id]) { const lg = nw.querySelector(".logo"); if (lg) lg.outerHTML = `<div class="logo logo--txt">${titleText(K.data[i])}</div>`; }
   /* LR (Mason 2026-12-08): a › chevron as the last button. OK (or a click) on it moves to the next card and focus stays on it,
      so repeated presses cycle through the cards without stepping across the buttons each time. */
   const row = nw.querySelector(".ctas"), sq = row && row.querySelector(".btn:not(.btn--primary)");
   if (row) row.insertAdjacentHTML("beforeend", `<span class="btn ${sq ? [...sq.classList].filter((c) => c !== "btn" && c !== "is-focused").join(" ") : "btn--sq"} btn--chev" title="Next">${CHEV}</span>`);
   void nw.offsetWidth; nw.classList.add("is-active");
 }
+const titleText = (d) => String(d.logoAlt || d.id).split(" ").map((w) => w.toLowerCase() === "vs" ? "vs" : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 const CHEV = '<svg class="st" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
 const chevNext = () => {
   K.rot.next(true);

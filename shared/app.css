@@ -182,7 +182,11 @@ img.art.fb-wash { filter: blur(40px) saturate(1.3); transform: scale(1.25); }
 :not(.cur):not(.front):not(.open) > .fb-poster, :not(.cur):not(.front):not(.open) > .fb-tint { opacity: 0; }
 .bgx .bgp.fb img { filter: blur(48px) saturate(1.3) !important; -webkit-mask-image: none !important; mask-image: none !important; }   /* fallback backdrop: blurred poster wash */
 .is-trailer :is(.cur, .front, .open, .k-refl-on) > .fb-poster, .is-trailer :is(.cur, .front, .open, .k-refl-on) > .fb-tint { opacity: 0; }   /* fallback: the video preview takes over the card */
-/* fallback lockup: logo + sponsor stay visible like any title (Mason 2026-12-08, changed his mind) */
+/* fallback lockup (Mason 2026-12-08, final): no logo image; the title as plain bold Inter text, sponsor 16px above it */
+.lk .lk-title { font: 700 28px/1.12 var(--f-ui); letter-spacing: -.02em; color: #fff; text-wrap: balance; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+.lk > .sponsor + .lk-title { margin-top: 16px; }
+.lk > .lk-title + * { margin-top: 12px; }
+.device.tablet .lk .lk-title { font-size: 34px; }
 
 /* ---------- Prototype settings panel (Mason 2026-12-08): far right of the window, outside the device. Same segmented style as the index. ---------- */
 .settings { position: fixed; z-index: 1000; right: 32px; top: 50%; transform: translateY(-50%); width: 232px; padding: 18px 18px 20px; border-radius: 16px;

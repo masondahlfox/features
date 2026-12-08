@@ -67,7 +67,7 @@
   const FALLBACK = Object.assign({}, SET.fb ? FB_ASSETS : {});   // its own object: _build refills it from FB_ASSETS
   function lockup(item, cls = "") {
     return `<div class="lk ${FALLBACK[item.id] ? "lk--fb " : ""}${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
-      <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
+      ${FALLBACK[item.id] ? `<div class="lk-title">${esc(K.titleText(item))}</div>` : `<div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>`}
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
   const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">
@@ -76,6 +76,8 @@
   const K = {
     data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null, FALLBACK, FB_ASSETS, SET,
     W: 390, H: 844,
+    /* Fallback title as plain text (Mason 2026-12-08): Title Case, every word capitalised ("Murder In A Small Town"); "vs" stays lowercase */
+    titleText: (d) => String(d.logoAlt || d.id).split(" ").map((w) => w.toLowerCase() === "vs" ? "vs" : w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
     DWELL: 16000, TRAILER_AT: 4000, HOLD: 8000, collapseOnTrailer: false,
     reflect: true, audioOn: false,
     AUDIO_ON: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
