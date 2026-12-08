@@ -40,7 +40,7 @@
   const SPEC = /^(4K|HD|UHD|HDR)$/i;   // ratings (TV-14 etc.) stay plain text, as in the lockups
   const ui = {
     /* Sponsorship slot (Mason 2026-12-01): same treatment as lockups.html; placement is decided per concept */
-    sponsor(cls = "") { return `<div class="sponsor ${cls}">Presented by <b>American</b></div>`; },
+    sponsor(cls = "") { return `<div class="sponsor ${cls}"><img src="assets/ui/american.png" alt="Presented by American"></div>`; },
     /* Status badge: LIVE (red, dot) or a white NEW EPISODE style badge. tile:true = tile chip geometry */
     badge(item, { tile = false, label } = {}) {
       const t = tile ? " badge--tile" : "";
