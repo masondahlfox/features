@@ -91,7 +91,7 @@ body.bare .island { display: none; }
 .lk-logo { transform-origin: left bottom; }
 .lk-logo img { display: block; height: 67px; width: auto; max-width: none; max-height: none;   /* Mason 2026-12-08: the logo PNG untrimmed (its own negative space), whole canvas drawn 67px tall; never fit or scale per logo */
   filter: drop-shadow(0 4px 18px rgba(0,0,0,.4)); }
-.lk .meta { display: flex; flex-wrap: wrap; row-gap: 6px; align-items: center; gap: 6px 10px; font: 600 11.5px/1 var(--f-ui); letter-spacing: .02em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.lk .meta { display: flex; flex-wrap: wrap; row-gap: 6px; align-items: center; gap: 6px 10px; font: 600 11.5px/1 var(--f-ui); letter-spacing: .02em; text-transform: none; color: #fff; white-space: nowrap; }
 .lk .meta .net { font-weight: 900; font-size: 12.5px; letter-spacing: -.04em; }
 .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; font: 700 11.5px/1 var(--f-ui); text-transform: none; letter-spacing: 0; white-space: nowrap; background: #000; color: #fff; }
 .badge--live { background: var(--live); }

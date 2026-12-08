@@ -214,7 +214,7 @@ body.native .stage { transform: translate(-50%, -50%) scale(1); }
 .title-display .vs, .logo--type .vs { font-size: .42em; font-style: italic; margin: 0 .12em; vertical-align: .55em; }
 
 /* Meta row: [LIVE] FOX [4K] MLB  OCT 14  6:00P */
-.meta { display: flex; align-items: center; gap: 30px; font: 600 var(--t-meta)/1 var(--f-ui); letter-spacing: .01em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.meta { display: flex; align-items: center; gap: 30px; font: 600 var(--t-meta)/1 var(--f-ui); letter-spacing: .01em; text-transform: none;   /* Mason 2026-12-08: meta phrases in proper case, exactly as written */ color: #fff; white-space: nowrap; }
 .meta .net { font-weight: 900; font-size: 23px; letter-spacing: -.04em; font-style: normal; }
 .meta .badge { margin: 0; }
 .meta .when { text-transform: none; }   /* dates read "Tue 8pm et" exactly (Mason 2026-12-07) */

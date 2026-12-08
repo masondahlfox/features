@@ -30,15 +30,15 @@
     "Restart":            { ...G, badge: ["live", "Live"], meta: [], insight: null, prog: ["live", 62, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
     "Other streams":      { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, chips: ["Main feed", "Alt cast", "Sideline cam"], ctas: [P("Watch Live"), STREAMS, RS] },
     "Just ended":         { ...G, badge: ["dark", "Just Ended"], meta: ["Final"], insight: "Defense ruled the first half. The second half is worth the full replay.", ctas: [P("Watch Replay"), MY, IN] },
-    "Replay":             { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Replay"), MY, IN] },
-    "Continue watching":  { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, prog: ["left", 40, "1h 40m left"], ctas: [P("Resume"), RS, IN] },
+    "Replay":             { ...G, badge: ["dark", "Replay"], meta: ["Full Game"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Replay"), MY, IN] },
+    "Continue watching":  { ...G, badge: ["dark", "Replay"], meta: ["Full Game"], insight: null, prog: ["left", 40, "1h 40m left"], ctas: [P("Resume"), RS, IN] },
     "Live, signed out":   { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Free for 3 Days"), IN] },
   },
   daily: {
     "Upcoming":           { ...D, badge: ["dark", "Upcoming"], meta: ["Tonight 7pm pt", D.rating], ctas: [P("Watch Preview"), MY, IN] },
-    "Live":               { ...D, badge: ["live", "Live"], meta: ["Weeknights 10P ET", D.rating], ctas: [P("Watch Live"), MY, IN] },
+    "Live":               { ...D, badge: ["live", "Live"], meta: ["Weeknights 10pm et", D.rating], ctas: [P("Watch Live"), MY, IN] },
     "Restart":            { ...D, badge: ["live", "Live"], meta: [D.date, D.rating], desc: null, prog: ["live", 35, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
-    "Just ended":         { ...D, badge: ["dark", "Just Ended"], meta: ["Ended 9m ago", D.rating], ctas: [P("From Start", "restart"), MY, IN] },
+    "Just ended":         { ...D, badge: ["dark", "Just Ended"], meta: ["Ended 9m Ago", D.rating], ctas: [P("From Start", "restart"), MY, IN] },
     "Replay":             { ...D, badge: ["dark", "Replay"], meta: [ago(2), "Full Ep", D.rating], ctas: [P("Watch Replay"), MY, IN] },
     "VOD, latest":        { ...D, badge: ["light", "New Episode"], meta: [D.date, D.rating], ctas: [P("Watch Now"), MY, IN] },
     "Continue watching":  { ...D, meta: [D.date, D.rating], desc: null, prog: ["left", 55, "23m left"], ctas: [P("Resume"), RS, IN] },
@@ -72,7 +72,7 @@
   },
   override: {
     "Featured hub":       { title: "jets-bears", net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
-    "Breaking news":      { title: null, text: "Breaking News", net: "FOX NEWS", badge: ["dark", "Breaking News"], meta: ["Live coverage"], desc: "Live coverage as the story develops.", ctas: [P("Watch Live")] },
+    "Breaking news":      { title: null, text: "Breaking News", net: "FOX NEWS", badge: ["dark", "Breaking News"], meta: ["Live Coverage"], desc: "Live coverage as the story develops.", ctas: [P("Watch Live")] },
   },
   any: {
     "Upsell, not entitled":   { ...RW, badge: ["premiere", "Upgrade"], meta: [RW.rating], ctas: [P("Upgrade to Watch"), IN] },
