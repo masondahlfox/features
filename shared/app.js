@@ -53,6 +53,8 @@
   const FB_ASSETS = {
     "best-medicine": { poster: "assets/titles/best-medicine/poster.jpg", wide: "assets/titles/best-medicine/wide.jpg" },
     "baywatch": { poster: "assets/titles/baywatch/poster.jpg", wide: "assets/titles/baywatch/wide.jpg" },
+    "accused": { poster: "assets/titles/accused/poster.jpg", wide: "assets/titles/accused/wide.jpg" },
+    "doc": { poster: "assets/titles/doc/poster.jpg", wide: "assets/titles/doc/wide.jpg" },
     "jets-bears": { poster: "assets/titles/jets-bears/poster.jpg", wide: "assets/titles/jets-bears/wide.jpg" },
     "murder-small-town": { poster: "assets/titles/murder-small-town/poster.jpg", wide: "assets/titles/murder-small-town/wide.jpg" },
   };
@@ -62,7 +64,7 @@
   const qp = new URLSearchParams(location.search);
   const SET = { device: qp.get("device") || store.get("device") || "mobile", fb: (qp.get("fb") ?? store.get("fb") ?? "0") === "1" };
   if (SET.device !== "tablet") SET.device = "mobile";
-  const FALLBACK = SET.fb ? FB_ASSETS : {};
+  const FALLBACK = Object.assign({}, SET.fb ? FB_ASSETS : {});   // its own object: _build refills it from FB_ASSETS
   function lockup(item, cls = "") {
     return `<div class="lk ${FALLBACK[item.id] ? "lk--fb " : ""}${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
       <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
