@@ -222,7 +222,7 @@
     const visible = (el) => el.checkVisibility ? el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : !!el.offsetParent;
     function heroBtns() {
       if (heroItems) return heroItems() || [];   // concept-supplied focus row (e.g. CTAs + an inline trailer)
-      const groups = [...stage.querySelectorAll(".ctas")].filter((g) => !g.closest(".page-rail") && visible(g) && !g.closest(".out, .is-prev, .is-out"));
+      const groups = [...stage.querySelectorAll(".ctas")].filter((g) => !g.closest(".page-rail") && visible(g) && !g.closest(".out, .is-prev, .is-out, .leaving"));
       const g = groups[groups.length - 1];
       return g ? [...g.querySelectorAll(".btn")] : [];
     }

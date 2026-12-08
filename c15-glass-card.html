@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261208zi">
+<link rel="stylesheet" href="shared/base.css?v=20261208zj">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
@@ -70,6 +70,10 @@
   .gc .fbw img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .gc .fbw::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.24); pointer-events: none; }   /* translucent white stroke over the art (Mason 2026-12-08) */
   .is-active .stagger > * { --delay: 450ms; }
+  /* lockup scrolls with its card (Mason 2026-12-08) */
+  .mw.now .stagger > * { animation: none; opacity: 1; transform: none; }
+  .gc.cur .spon, .gc.cur .fbw { transition: none; }
+  .gc.moving .spon, .gc.moving .fbw { opacity: 1; transition: none; }
 </style>
 </head>
 <body>
@@ -78,10 +82,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261208zi"></script>
-<script src="shared/lockups-data.js?v=20261208zi"></script>
+<script src="shared/data.js?v=20261208zj"></script>
+<script src="shared/lockups-data.js?v=20261208zj"></script>
 <script src="shared/art.js?v=20261202a"></script>
-<script src="shared/stage.js?v=20261208zi"></script>
+<script src="shared/stage.js?v=20261208zj"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
@@ -120,7 +124,15 @@ function show(i, prev) {
     if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); c._bg.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); c._bg.classList.remove("snap"); }
     else put(c, k);
   });
-  cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".mw:not(.out)").forEach((o) => { o.classList.add("out"); setTimeout(() => o.remove(), 380); }); });
+  /* Mason 2026-12-08: the lockup scrolls with its card. The outgoing lockup (and sponsor / fallback tile) stays put inside its card
+     while it slides away, then goes; the incoming one is already in place as its card slides in (no wait, no fade). */
+  cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".mw:not(.out)").forEach((o) => {
+    if (prev == null || j !== prev) { o.classList.add("out"); setTimeout(() => o.remove(), 380); return; }
+    o.getAnimations({ subtree: true }).forEach((a) => { try { a.commitStyles(); a.cancel(); } catch (e) {} });   // keep any trailer collapse where it is
+    o.classList.add("leaving"); c.classList.add("moving"); clearTimeout(c._mv);
+    c._mv = setTimeout(() => { c.classList.remove("moving"); o.classList.add("out"); setTimeout(() => o.remove(), 380); }, 800);
+  }); });
+  if (prev != null) { clearTimeout(cards[i]._mv); cards[i].classList.remove("moving"); cards[i].querySelectorAll(".mw").forEach((o) => o.remove()); }
   const h = cards[i].querySelector(".lkh");
   h.insertAdjacentHTML("beforeend", `<div class="mw">${K.metaBlock(K.data[i], { noSponsor: true, noSocial: true, cls: FALLBACK[K.data[i].id] ? "mb--fb" : "" })}</div>`);
   const nw = h.lastElementChild;
@@ -130,18 +142,19 @@ function show(i, prev) {
      so repeated presses cycle through the cards without stepping across the buttons each time. */
   const row = nw.querySelector(".ctas"), sq = row && row.querySelector(".btn:not(.btn--primary)");
   if (row) row.insertAdjacentHTML("beforeend", `<span class="btn ${sq ? [...sq.classList].filter((c) => c !== "btn" && c !== "is-focused").join(" ") : "btn--sq"} btn--chev" title="Next">${CHEV}</span>`);
+  if (prev != null) nw.classList.add("now");   // rides in with the card: fully visible from the start of the slide
   void nw.offsetWidth; nw.classList.add("is-active");
 }
 const titleText = (d) => String(d.logoAlt || d.id).split(" ").map((w) => w.toLowerCase() === "vs" ? "vs" : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 const CHEV = '<svg class="st" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
 const chevNext = () => {
   K.rot.next(true);
-  const b = [...document.querySelectorAll(".gc.cur .mw:not(.out) .ctas .btn")];
+  const b = [...document.querySelectorAll(".gc.cur .mw:not(.out):not(.leaving) .ctas .btn")];
   K.focus.setCta(Math.max(0, b.length - 1));   // focus stays on the chevron (its index can change with the new title's buttons)
 };
 K.onKey((e) => {
   if (e.key !== "Enter" || K.zone !== "hero") return false;
-  const b = [...document.querySelectorAll(".gc.cur .mw:not(.out) .ctas .btn")];
+  const b = [...document.querySelectorAll(".gc.cur .mw:not(.out):not(.leaving) .ctas .btn")];
   if (!b.length || Math.min(K.focus.cta, b.length - 1) !== b.length - 1 || !b[b.length - 1].classList.contains("btn--chev")) return false;
   chevNext(); return true;
 });
@@ -150,7 +163,7 @@ document.addEventListener("click", (e) => { if (e.target.closest(".btn--chev")) 
 K.rot = K.Rotator({ count: N, minGap: 900, durationFor: () => 8000, onChange: (i, prev) => show(i, prev) });
 K.trailerCfg = {
   host: () => document.querySelector(".gc.cur .art"),
-  root: () => document.querySelector(".gc.cur .mw:not(.out) .meta-block"),
+  root: () => document.querySelector(".gc.cur .mw:not(.out):not(.leaving) .meta-block"),
 };
 show(0);
 K.refreshHud();
