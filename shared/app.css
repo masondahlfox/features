@@ -174,7 +174,8 @@ img.art-prog.ap3 { filter: blur(24px) saturate(1.1); -webkit-mask-image: linear-
 /* Fallback titles (Mason 2026-12-08): poster-only content. Wash = the poster heavily blurred and tinted; poster card centered near the top */
 img.art.fb-wash { filter: blur(40px) saturate(1.3); transform: scale(1.25); }
 .fb-tint { position: absolute; inset: 0; background: rgba(40,52,60,.28); pointer-events: none; transition: opacity .6s ease; }
-.fb-poster { position: absolute; z-index: 1; left: 50%; top: 56px; width: 168px; aspect-ratio: 3 / 4; margin-left: -84px; border-radius: 10px; overflow: hidden;
+.fb-poster { position: absolute; z-index: 1; left: 50%; top: 72px; width: 168px; aspect-ratio: 2 / 3; margin-left: -84px; border-radius: 12px;   /* Mason: exactly 2:3, asset fills (cover), 12px corners */
+  overflow: hidden;
   box-shadow: 0 14px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.12); transition: opacity .6s ease; pointer-events: none; }
 .fb-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 :not(.cur):not(.front):not(.open) > .fb-poster, :not(.cur):not(.front):not(.open) > .fb-tint { opacity: 0; }
