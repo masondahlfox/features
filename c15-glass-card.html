@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261208v">
+<link rel="stylesheet" href="shared/base.css?v=20261208w">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
@@ -64,6 +64,7 @@
   .gc .fbw { position: absolute; z-index: 3; right: 64px; top: 120px; width: 960px; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
     box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.12); opacity: 0; transition: opacity .6s ease; }
   .gc.cur .fbw { opacity: 1; }
+  .is-trailer .gc.cur .fbw { opacity: 0; }   /* fallback still fades to the video preview (Mason 2026-12-08) */
   .gc .fbw img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .is-active .stagger > * { --delay: 450ms; }
 </style>
@@ -74,15 +75,15 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261208v"></script>
-<script src="shared/lockups-data.js?v=20261208v"></script>
+<script src="shared/data.js?v=20261208w"></script>
+<script src="shared/lockups-data.js?v=20261208w"></script>
 <script src="shared/art.js?v=20261202a"></script>
-<script src="shared/stage.js?v=20261208v"></script>
+<script src="shared/stage.js?v=20261208w"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
 /* FALLBACK (Mason 2026-12-08): content with only a 16:9 (logo baked in). The card and backdrop become a blurred, tinted wash of that image,
-   the image itself sits as a rounded 16:9 tile on the right, and the lockup drops the sponsor and title logo. No trailer. */
+   the image itself sits as a rounded 16:9 tile on the right, and the lockup drops the sponsor and title logo. It still fades to the video preview. */
 const FALLBACK = { "best-medicine": "assets/titles/best-medicine/wide.jpg" };
 const SRC = (d) => FALLBACK[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
 const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${SRC(d)}" alt="" draggable="false">`).join("");
@@ -123,7 +124,6 @@ function show(i, prev) {
 }
 
 K.rot = K.Rotator({ count: N, minGap: 900, durationFor: () => 8000, onChange: (i, prev) => show(i, prev) });
-K.trailerSkip = (i) => !!FALLBACK[K.data[i].id];
 K.trailerCfg = {
   host: () => document.querySelector(".gc.cur .art"),
   root: () => document.querySelector(".gc.cur .mw:not(.out) .meta-block"),

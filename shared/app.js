@@ -49,7 +49,7 @@
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   /* FALLBACK titles (Mason 2026-12-08): content that only has a poster (portrait) or a 16:9 with the logo baked in. The card becomes a
      blurred, tinted wash of the poster with the poster itself as a small rounded card near the top; the lockup drops the sponsor and
-     title logo (the logo is in the art) and keeps meta + lines + CTAs. No trailer. Best Medicine stands in for this case. */
+     title logo (the logo is in the art) and keeps meta + lines + CTAs. It still fades to the video preview like every title (Mason 2026-12-08); poster + tint fade out while it plays. Best Medicine stands in for this case. */
   const FALLBACK = { "best-medicine": { poster: "assets/titles/best-medicine/poster.jpg", wide: "assets/titles/best-medicine/wide.jpg" } };
   function lockup(item, cls = "") {
     if (FALLBACK[item.id]) return `<div class="lk lk--fb ${cls}" data-id="${item.id}">${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
@@ -185,7 +185,6 @@
     _tr: null,
     trailerArm(i) {
       this.trailerStop();
-      if (FALLBACK[D[i].id]) return;   // fallback content has no trailer
       const tok = this._tr = { i, anims: [], vid: null };
       tok.t = setTimeout(() => this._trailerStart(tok), this.TRAILER_AT);
     },

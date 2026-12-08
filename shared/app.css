@@ -180,3 +180,4 @@ img.art.fb-wash { filter: blur(40px) saturate(1.3); transform: scale(1.25); }
 .fb-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 :not(.cur):not(.front):not(.open) > .fb-poster, :not(.cur):not(.front):not(.open) > .fb-tint { opacity: 0; }
 .bgx .bgp.fb img { filter: blur(48px) saturate(1.3) !important; -webkit-mask-image: none !important; mask-image: none !important; }   /* fallback backdrop: blurred poster wash */
+.is-trailer :is(.cur, .front, .open, .k-refl-on) > .fb-poster, .is-trailer :is(.cur, .front, .open, .k-refl-on) > .fb-tint { opacity: 0; }   /* fallback: the video preview takes over the card */
