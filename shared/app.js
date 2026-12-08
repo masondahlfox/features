@@ -38,12 +38,14 @@
     ? `<span class="btn btn--primary">${SVG[c.icon] || ""}${esc(c.label)}</span>`
     : `<span class="btn btn--ico">${SVG[c.icon] || ""}</span>`).join("")}</div>`;
 
-  /* App-only title logos (Mason 2026-12-07): single-line Jets vs Bears logo */
+  /* Mobile title logos (Mason 2026-12-08): every logo renders in the same container, the 3000x720 logo-tab canvas at 279x67,
+     never scaled per logo. logo-mobile.png = the logo-tab trimmed left/right only (full canvas height kept, so one shared scale).
+     App-only single-line Jets vs Bears logo (Mason 2026-12-07) fills the container width. */
   const APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png" };
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   function lockup(item, cls = "") {
     return `<div class="lk ${cls}" data-id="${item.id}"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
-      <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || item.logo}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
+      <div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
   const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">
