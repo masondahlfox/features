@@ -51,7 +51,7 @@
     "Continue watching":  { ...N, meta: [N.rating], desc: null, prog: ["left", 55, "23m left"], ctas: [P("Resume"), RS, IN] },
   },
   series: {
-    "Upcoming, new season": { ...S, badge: ["dark", "Upcoming"], meta: ["Season 2 · Tue 8pm", S.rating], ctas: [P("Watch Preview"), MY, IN] },
+    "Upcoming, new season": { ...S, badge: ["dark", "Upcoming"], meta: ["S2 · Tue 8pm", S.rating], ctas: [P("Watch Preview"), MY, IN] },
     "New to series":      { ...S, meta: [S.rating], tag: null, se: "S1 E1", ep: "Docked", ctas: [P("Watch S1 E1"), MY, IN] },
     "VOD, watch latest":  { ...S, badge: ["light", "New Episode"], meta: [S.rating], ctas: [P("Watch Latest"), MY, IN] },
     "Continue watching":  { ...S, meta: [S.rating], tag: null, desc: null, se: "S1 E2", ep: "Bedside Manner", prog: ["left", 55, "23m left"], ctas: [P("Resume"), RS, IN] },
