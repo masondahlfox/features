@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261208d">
+<link rel="stylesheet" href="shared/base.css?v=20261208f">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -82,8 +82,7 @@
   body.app .lk .sponsor img { height: 17.25px; width: auto; display: block; }
   body.app .lk .sponsor { margin-bottom: 2px; }
   body.app .lk .logo + * { margin-top: 14px; }
-  body.app .lk .logo img { display: block; height: 67px; width: auto; max-width: 279px; max-height: none; }   /* one 279x67 container for every mobile logo */
-  body.app .lk .logo--wide img { width: 279px; height: auto; }
+  body.app .lk .logo img { display: block; height: 67px; width: auto; max-width: none; max-height: none; }   /* untrimmed logo PNG, whole canvas 67px tall (Mason 2026-12-08) */
   body.app .lk .logo--type { font-size: 30px; }
   body.app .lk .fallback { padding: 12px 14px; border-radius: 8px; font-size: 26px; }
   body.app .lk .meta { flex-wrap: wrap; gap: 6px 10px; font: 600 11.5px/1 var(--f-ui); letter-spacing: .02em; }
@@ -127,7 +126,7 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261208d"></script>
+<script src="shared/lockups-data.js?v=20261208f"></script>
 <script>
 /* App (Mobile) mode reuses the app's own assets: portrait key art + the single-line app logo where they exist (shared/app.js) */
 const PORTRAIT = { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png" };

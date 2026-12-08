@@ -38,9 +38,9 @@
     ? `<span class="btn btn--primary">${SVG[c.icon] || ""}${esc(c.label)}</span>`
     : `<span class="btn btn--ico">${SVG[c.icon] || ""}</span>`).join("")}</div>`;
 
-  /* Mobile title logos (Mason 2026-12-08): every logo renders in the same container, the 3000x720 logo-tab canvas at 279x67,
-     never scaled per logo. logo-mobile.png = the logo-tab trimmed left/right only (full canvas height kept, so one shared scale).
-     App-only single-line Jets vs Bears logo (Mason 2026-12-07) fills the container width. */
+  /* Mobile title logos (Mason 2026-12-08): the logo PNGs exactly as delivered, UNTRIMMED (negative space kept), the whole canvas
+     drawn 67px tall. Never trim, fit or scale per logo. logo-mobile.png = logo-tab canvas (3000x720) downsized; Jets uses its
+     phone logo (logo-pho, 1800x480 canvas). */
   const APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png" };
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   function lockup(item, cls = "") {
