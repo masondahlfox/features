@@ -28,7 +28,7 @@
     "Just ended":         { ...G, badge: ["dark", "Just Ended"], meta: ["Final"], insight: "Defense ruled the first half. The second half is worth the full replay.", ctas: [P("Watch Replay"), MY, IN] },
     "Replay":             { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Replay"), MY, IN] },
     "Continue watching":  { ...G, badge: ["dark", "Replay"], meta: ["Full game"], insight: null, prog: ["left", 40, "1h 40m left"], ctas: [P("Resume"), RS, IN] },
-    "Live, signed out":   { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Live Free for 3 Days"), IN] },
+    "Live, signed out":   { ...G, badge: ["live", "Live"], meta: ["2nd · 1:55"], insight: null, desc: "Week 13 · Soldier Field", ctas: [P("Watch Free for 3 Days"), IN] },
   },
   daily: {
     "Upcoming":           { ...D, badge: ["dark", "Upcoming"], meta: ["Tonight 7pm pt", D.rating], ctas: [P("Watch Preview"), MY, IN] },
