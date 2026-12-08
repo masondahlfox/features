@@ -287,15 +287,15 @@
             // "split": focus row is [CTA buttons…, focused tile]. → on the tile always pages; ← walks back into the
             // buttons and stops on the first CTA; → from the buttons returns to the tile.
             const items = heroBtns(), n = items.length || 1, cur = Math.min(st.cta, n - 1);
-            if (k === "ArrowRight") { if (cur >= n - 1) { page(1); st.cta = 99; } else st.cta = cur + 1; }
-            else if (k === "ArrowLeft") st.cta = Math.max(0, cur - 1);
+            if (k === "ArrowRight") { if (cur >= n - 1) { page(1); st.cta = 99; } else { st.cta = cur + 1; kit.trailerReveal(); } }
+            else if (k === "ArrowLeft") { st.cta = Math.max(0, cur - 1); kit.trailerReveal(); }
             else if (k === "Enter") press(items[cur]);
           } else if (mode === "carousel") {
             if (k === "ArrowRight") page(1); else if (k === "ArrowLeft") page(-1); else return false;
           } else {
             const n = heroBtns().length || 1;
-            if (k === "ArrowRight") { if (st.cta < n - 1) st.cta++; else page(1); }
-            else if (k === "ArrowLeft") { if (st.cta > 0) st.cta--; else page(-1); }
+            if (k === "ArrowRight") { if (st.cta < n - 1) { st.cta++; kit.trailerReveal(); } else page(1); }
+            else if (k === "ArrowLeft") { if (st.cta > 0) { st.cta--; kit.trailerReveal(); } else page(-1); }
             else if (k === "Enter") press(heroBtns()[st.cta]);
           }
         }
@@ -372,11 +372,21 @@
       (c.hide ? c.hide() : []).forEach((e) => e && hide.add(e));
       const ease = "cubic-bezier(.2,.7,.2,1)";
       hide.forEach((e) => tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" })));
+      tok.hidden = [...hide]; tok.logo = logo; tok.dy = 0;
       if (logo && ctas) {
         const sc = st.getBoundingClientRect().width / 1920 || 1;
         const dy = c.dy ? c.dy() : (ctas.getBoundingClientRect().top - logo.getBoundingClientRect().bottom) / sc - (c.gap ?? 32);   // c.dy: layout-based, immune to in-flight transitions
-        if (dy > 2) tok.anims.push(logo.animate([{ translate: "0 0" }, { translate: `0 ${dy.toFixed(1)}px` }], { duration: 700, delay: 150, easing: ease, fill: "forwards" }));
+        if (dy > 2) { tok.dy = dy; tok.anims.push(logo.animate([{ translate: "0 0" }, { translate: `0 ${dy.toFixed(1)}px` }], { duration: 700, delay: 150, easing: ease, fill: "forwards" })); }
       }
+    },
+    /* Mason 2026-12-08 (LR): once the user moves between the CTAs, the full lockup comes back (logo returns, meta fades in);
+       the trailer keeps playing. Opacity/translate only. */
+    trailerReveal() {
+      const tok = this._tr; if (!tok || !tok.hidden || tok.revealed) return;
+      tok.revealed = true;
+      const ease = "cubic-bezier(.2,.7,.2,1)";
+      if (tok.logo && tok.dy) tok.anims.push(tok.logo.animate([{ translate: `0 ${tok.dy.toFixed(1)}px` }, { translate: "0 0" }], { duration: 600, easing: ease, fill: "forwards" }));
+      tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 150, easing: "ease", fill: "forwards" })));
     },
 
     setBackdrop(i) { (this._bgx || []).forEach((im, n) => im.classList.toggle("on", n === i)); },
