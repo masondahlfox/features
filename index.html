@@ -76,16 +76,16 @@ const OPTS = [
   ["07-content-tabs.html?v=20261208d", "07", "Content-Type Tabs"],
 ];
 const APP = [
+  ["a7-flex-row.html?v=20261208d", "a7", "Glass Card"],   // Mason 2026-12-08: the direction going forward, always first
   ["a1-magnify-swipe.html?v=20261208d", "a1", "Magnify Swipe"],
   ["a2-depth-stack.html?v=20261208d", "a2", "Depth Stack"],
   ["a4-curtains.html?v=20261208d", "a4", "Curtains"],
   ["a5-card-stack.html?v=20261208d", "a5", "Card Stack"],
   ["a6-scroll-wheel.html?v=20261208d", "a6", "Scroll Wheel"],
-  ["a7-flex-row.html?v=20261208d", "a7", "Glass Card"],
 ];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261202a" alt="" loading="lazy"></div>
+    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261208e" alt="" loading="lazy"></div>
     <h2>${t}</h2>
   </a>`;
 document.getElementById("concepts").innerHTML = CONCEPTS.map(card).join("");
