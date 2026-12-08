@@ -53,6 +53,7 @@
   const FB_ASSETS = {
     "best-medicine": { poster: "assets/titles/best-medicine/poster.jpg", wide: "assets/titles/best-medicine/wide.jpg" },
     "baywatch": { poster: "assets/titles/baywatch/poster.jpg", wide: "assets/titles/baywatch/wide.jpg" },
+    "jets-bears": { poster: "assets/titles/jets-bears/poster.jpg", wide: "assets/titles/jets-bears/wide.jpg" },
     "murder-small-town": { poster: "assets/titles/murder-small-town/poster.jpg", wide: "assets/titles/murder-small-town/wide.jpg" },
   };
   /* Prototype settings (Mason 2026-12-08): panel at the right of the window. Device = mobile | tablet; Fallback = every title that
@@ -164,7 +165,21 @@
     swapLockup(host, item) {
       host.querySelectorAll(".lk:not(.leave)").forEach((o) => this.fadeOut(o));
       host.insertAdjacentHTML("beforeend", lockup(item, "enter"));
+      this.centerPoster(host, host.lastElementChild);
       return host.lastElementChild;
+    },
+    /* Fallback poster (Mason 2026-12-08): always vertically centered between the card's top edge and the top of the meta stack
+       (the sponsor, which sits 16px above the meta while static), so it stays centered however tall the lockup is. Layout-based
+       (offsetTop), so in-flight transforms don't matter. If the space is short, the poster shrinks to keep 16px above and below. */
+    centerPoster(host, lk) {
+      const card = host.parentElement, fp = card && card.querySelector(":scope > .fb-poster");
+      if (!fp || !lk) return;
+      const meta = lk.querySelector(".meta") || lk.querySelector(".ctas"), sp = lk.querySelector(".sponsor");
+      const stackTop = host.offsetTop + lk.offsetTop + meta.offsetTop - (sp ? 16 + sp.offsetHeight : 0);
+      fp.style.width = ""; fp.style.marginLeft = "";
+      let w = fp.offsetWidth, h = w * 1.5;
+      if (h > stackTop - 32) { h = Math.max(120, stackTop - 32); w = h / 1.5; fp.style.width = w + "px"; fp.style.marginLeft = -w / 2 + "px"; }
+      fp.style.top = Math.round((stackTop - h) / 2) + "px";
     },
     /* Outgoing lockup: fades out smoothly from wherever it is (mid-entrance or trailer-collapsed), synced to the card move, then is removed */
     fadeOut(o) {
