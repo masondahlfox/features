@@ -30,9 +30,9 @@
   .bgx { position: absolute; left: 0; top: 0; width: 100%; height: var(--bgH, 1100px); z-index: 0; overflow: hidden; pointer-events: none;
     -webkit-mask-image: linear-gradient(180deg, #000 0, #000 var(--bgSolid, 60%), transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 var(--bgSolid, 60%), transparent 100%); }
   .bgx img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease); }
-  .bgx img.on { opacity: .9; }
-  .bgx video.bgv { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(48px) saturate(1.15) brightness(.5); transition: opacity 1s ease; }
-  .bgx video.bgv.on { opacity: .95; }
+  .bgx img.on { opacity: .6; }   /* Mason 2026-12-09: backdrop 60% (was 90%) */
+  .bgx video.bgv { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(48px) saturate(1.15); transition: opacity 1s ease; }
+  .bgx video.bgv.on { opacity: .6; }   /* Mason 2026-12-09: 60% (was 95% at half brightness, about 48%) */
   .bgx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(7,7,8,.35) 14%, rgba(7,7,8,.45) 60%, #000 100%); }
 
   /* ---------- Nav (always visible: fixed, over everything) ---------- */
@@ -66,11 +66,10 @@
   /* art window: full page width, 60px above the card; card and backdrop draw the same art in the same box so it runs on across the card edge */
   .gbx, .gc .ab { position: absolute; left: calc(-1 * var(--cx)); top: -60px; width: var(--W); height: calc(var(--ch) + 200px); }
   .gbx { -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }
-  .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
+  .gbx { opacity: .6; }   /* Mason 2026-12-09: backdrop art at 60% (was a 59% / 50% black dim = 41% / 50%) */
   /* LR (Mason 2026-12-09): no fade or blur toward the bottom. The 16:9 art continues below itself as a mirrored copy, so the
      backdrop runs on under the card and into the rails with full detail on the right; blur only comes in from the left. */
   body.lr .gbx, body.lr .gc .ab { height: var(--abH); }
-  body.lr .gbx::after { background: rgba(0,0,0,.5); }
   .ab .t, .gbx .t { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--W) * 9 / 16); }
   .ab .t.m, .gbx .t.m { top: calc(var(--W) * 9 / 16 - 1px); transform: scaleY(-1); }
   .gbx img, .gc .ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -237,10 +236,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209wc"></script>
-<script src="shared/lockups-data.js?v=20261209wc"></script>
-<script src="shared/stage.js?v=20261209wc"></script>
-<script src="shared/app.js?v=20261209wc"></script>
+<script src="shared/data.js?v=20261209wd"></script>
+<script src="shared/lockups-data.js?v=20261209wd"></script>
+<script src="shared/stage.js?v=20261209wd"></script>
+<script src="shared/app.js?v=20261209wd"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
