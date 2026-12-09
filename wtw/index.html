@@ -165,11 +165,8 @@ body.bare .sbar, body.bare .island { display: none; }
 .sh-head p .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--grey); }
 .sh-x { position: absolute; right: 16px; top: 0; width: 32px; height: 32px; border-radius: 50%; background: #2a2a2d; display: grid; place-items: center; }
 .sh-x svg { width: 13px; height: 13px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
-.loc { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); font: 400 14px/1 var(--f); color: #c7c7cc; }
-.loc svg { width: 16px; height: 16px; fill: #fff; }
-.loc a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sh-sec { padding: 18px 20px 4px; font: 600 12px/1 var(--f); letter-spacing: .06em; text-transform: uppercase; color: var(--grey); }
-.svc { display: flex; align-items: center; gap: 14px; margin: 0 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.svc { display: flex; align-items: center; gap: 14px; margin: 0 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .svc:last-of-type { border-bottom: 0; }
 .svc .lg { flex: none; width: 48px; height: 48px; border-radius: 11px; overflow: hidden; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 .svc .lg svg { width: 100%; height: 100%; }
@@ -180,7 +177,6 @@ body.bare .sbar, body.bare .island { display: none; }
 .watch { flex: none; height: 34px; padding: 0 14px 0 11px; border-radius: 6px; background: #2a2a2d; display: flex; align-items: center; gap: 7px; font: 700 13px/1 var(--f); letter-spacing: .02em; }
 .watch svg { width: 13px; height: 13px; fill: #fff; }
 .watch:active { background: #3a3a3d; }
-.fine { padding: 14px 20px 0; font: italic 400 12px/1.5 var(--f); color: #6e6e73; }
 
 .toast { position: absolute; z-index: 120; left: 50%; bottom: 112px; transform: translate(-50%, 10px); padding: 11px 16px; border-radius: 12px; background: rgba(60,60,64,.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
   font: 500 14px/1 var(--f); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--ease); }
@@ -200,7 +196,7 @@ body.bare .sbar, body.bare .island { display: none; }
   <!-- 1 · Landing -->
   <section class="view on" id="vLand">
     <div class="welcome"><small>Welcome Back</small><h1>Search. Browse.<br>Discover.</h1></div>
-    <div class="orb"><video src="assets/orb.mp4?v=1" poster="assets/orb.jpg?v=1" autoplay muted loop playsinline></video></div>
+    <div class="orb"><video src="assets/orb.mp4?v=2" poster="assets/orb.jpg?v=1" autoplay muted loop playsinline></video></div>
     <div class="prompts"><div class="track" id="track"></div></div>
   </section>
 
@@ -228,7 +224,7 @@ body.bare .sbar, body.bare .island { display: none; }
     <button class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
     <div class="res" id="res">
       <h1 id="q">Cowboys game</h1>
-      <div class="think" id="think"><video src="assets/orb.mp4?v=1" autoplay muted loop playsinline></video></div>
+      <div class="think" id="think"><video src="assets/orb.mp4?v=2" autoplay muted loop playsinline></video></div>
       <p class="answer" id="answer" hidden></p>
       <div class="card" id="game">
         <h3>Coming Up Next <svg viewBox="0 0 20 20"><path d="M4 13l6-6 6 6"/></svg></h3>
@@ -290,10 +286,9 @@ body.bare .sbar, body.bare .island { display: none; }
       <p>Cowboys vs. Rams<span class="dot"></span>Sun 4:25p<span class="dot"></span>CBS</p>
       <button class="sh-x" id="shX"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
     </div>
-    <div class="loc"><svg viewBox="0 0 16 16"><path d="M8 1a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5Zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>Near you <a>Edit</a></div>
     <div class="sh-sec">Streaming options</div>
     <div id="svcs"></div>
-    <p class="fine">Blackout restrictions may apply. Access requirements may vary by streaming service.</p>
+    <div style="height:8px"></div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -450,7 +445,7 @@ body.bare .sbar, body.bare .island { display: none; }
     ['dtv', 'DIRECTV', 'Subscription · <em>Free trial</em>']
   ];
   const play = '<svg viewBox="0 0 12 12"><path d="M2.5 1.2v9.6L10.5 6Z"/></svg>';
-  $('#svcs').innerHTML = services.map(([id, n, s]) => `<div class="svc"><div class="lg">${logo[id]}</div><div class="nm"><b>${n}</b><small>${s}</small></div><button class="watch" data-n="${n}">${play}WATCH</button></div>`).join('');
+  $('#svcs').innerHTML = services.map(([id, n, s]) => `<div class="svc"><div class="nm"><b>${n}</b></div><button class="watch" data-n="${n}">${play}WATCH</button></div>`).join('');
 
   const sheet = $('#sheet'), scrim = $('#scrim');
   const openSheet = () => { sheet.style.transform = ''; sheet.classList.add('on'); scrim.classList.add('on'); };
