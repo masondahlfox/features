@@ -230,10 +230,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w5"></script>
-<script src="shared/lockups-data.js?v=20261209w5"></script>
-<script src="shared/stage.js?v=20261209w5"></script>
-<script src="shared/app.js?v=20261209w5"></script>
+<script src="shared/data.js?v=20261209w6"></script>
+<script src="shared/lockups-data.js?v=20261209w6"></script>
+<script src="shared/stage.js?v=20261209w6"></script>
+<script src="shared/app.js?v=20261209w6"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -443,15 +443,17 @@
   /* trackpad / wheel horizontal scroll: the row tracks the scroll (damped, capped), snaps one card once it passes the threshold,
      springs back if the gesture ends short of it; the rest of a gesture that snapped (incl. momentum) is ignored */
   const W_SNAP = 120, W_DAMP = .55;
-  let wAcc = 0, wLock = false, wQuiet = 0, wAt = 0;
+  let wAcc = 0, wLock = false, wQuiet = 0, wAt = 0, wDir = 0;
   hero.addEventListener("wheel", (e) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;   // vertical page scroll passes through
     e.preventDefault();
+    /* scrolling back the other way is always a new gesture (momentum never reverses), so it works straight after a snap (Mason: swipe backwards too) */
+    if (wLock && Math.sign(e.deltaX) !== wDir && Math.abs(e.deltaX) > 1) { wLock = false; wAcc = 0; lastGo = 0; }
     clearTimeout(wQuiet);
     wQuiet = setTimeout(() => { if (!wLock && wAcc) settle(0); wLock = false; wAcc = 0; }, wLock ? Math.max(220, wAt + 650 - performance.now()) : 140);
     if (wLock) return;
     wAcc += e.deltaX;
-    if (Math.abs(wAcc) > W_SNAP / W_DAMP) { const d = wAcc > 0 ? 1 : -1; wLock = true; wAt = performance.now(); wAcc = 0; settle(d); }
+    if (Math.abs(wAcc) > W_SNAP / W_DAMP) { const d = wAcc > 0 ? 1 : -1; wDir = d; wLock = true; wAt = performance.now(); wAcc = 0; settle(d); }
     else follow(-wAcc * W_DAMP);
   }, { passive: false });
   addEventListener("keydown", (e) => {
