@@ -342,10 +342,9 @@
     /* symmetric fade, in promo coordinates (card top at 60): in over the 60px above the card + T into it, out the same way at the bottom */
     /* Mason 2026-12-09: solid across the card, then the same long fade above and below it (as the hero's fade under its card) */
     const F = Math.round(G.headGap + 46 + G.tw * 9 / 32);
-    /* bottom (Mason 2026-12-09): the top hero's TOP fade, mirrored: art box ends 60px below the card, fading in over T (same stops) */
-    const T = Math.min(170, G.ch * .3);
-    const mk = (o) => { const a = o, b = o + F, c = o + F + G.ch, z = c + 60;
-      return `linear-gradient(180deg, transparent ${a}px, rgba(0,0,0,.2) ${a + F * .3}px, rgba(0,0,0,.66) ${a + F * .65}px, #000 ${b}px, #000 ${z - T}px, rgba(0,0,0,.66) ${z - T * .68}px, rgba(0,0,0,.2) ${z - T * .32}px, transparent ${z}px)`; };
+    /* Mason 2026-12-09: the bottom is an exact mirror of the top: same distance past the card edge, same stops */
+    const mk = (o) => { const a = o, b = o + F, c = o + F + G.ch, z = c + F;
+      return `linear-gradient(180deg, transparent ${a}px, rgba(0,0,0,.2) ${a + F * .3}px, rgba(0,0,0,.66) ${a + F * .65}px, #000 ${b}px, #000 ${c}px, rgba(0,0,0,.66) ${z - F * .65}px, rgba(0,0,0,.2) ${z - F * .3}px, transparent ${z}px)`; };
     el.style.setProperty("--pf", F + "px");
     el.style.setProperty("--pmask", mk(0));       // promo coordinates (card top at F)
     el.style.setProperty("--pmask-x", mk(60));    // art box coordinates (card top at 60 + F)
