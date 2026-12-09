@@ -28,7 +28,7 @@
 
   /* ---------- Immersive page backdrop: blurred key art of the current title (blurred trailer while it plays), fading to black below the hero ---------- */
   .bgx { position: absolute; left: 0; top: 0; width: 100%; height: var(--bgH, 1100px); z-index: 0; overflow: hidden; pointer-events: none;
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 60%, transparent 100%); }
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 var(--bgSolid, 60%), transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 var(--bgSolid, 60%), transparent 100%); }
   .bgx img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease); }
   .bgx img.on { opacity: .9; }
   .bgx video.bgv { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(48px) saturate(1.15) brightness(.5); transition: opacity 1s ease; }
@@ -237,10 +237,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209wb"></script>
-<script src="shared/lockups-data.js?v=20261209wb"></script>
-<script src="shared/stage.js?v=20261209wb"></script>
-<script src="shared/app.js?v=20261209wb"></script>
+<script src="shared/data.js?v=20261209wc"></script>
+<script src="shared/lockups-data.js?v=20261209wc"></script>
+<script src="shared/stage.js?v=20261209wc"></script>
+<script src="shared/app.js?v=20261209wc"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -282,13 +282,13 @@
     body.classList.toggle("lr", G.lr); body.classList.toggle("m", !G.lr);
     const v = { "--W": G.W + "px", "--M": G.M + "px", "--navH": G.navH + "px", "--cx": G.cx + "px", "--cy": G.cy + "px", "--cw": G.cw + "px", "--ch": G.ch + "px",
       "--s": G.s, "--pad": G.pad + "px", "--tw": G.tw + "px", "--hw": G.hw + "px", "--gap": G.tg + "px", "--heroH": (G.cy + G.ch + G.headGap) + "px",
-      "--bgH": (G.cy + G.ch + 360) + "px", "--abH": (60 + G.ch + G.headGap + 420) + "px", "--rowGap": (G.lr ? 64 : 48) + "px" };
+      "--bgH": (G.cy + G.ch + G.headGap + 46 + G.tw * 9 / 32) + "px", "--abH": (60 + G.ch + G.headGap + 46 + G.tw * 9 / 32) + "px", "--rowGap": (G.lr ? 64 : 48) + "px", "--bgSolid": (G.cy + G.ch) + "px" };
     Object.entries(v).forEach(([k, x]) => root.style.setProperty(k, x));
     /* backdrop mask: fades in from the art box top (60 above the card) to 110 inside it, out again toward the card's bottom edge */
     const T = Math.min(170, G.ch * .3), B = 60 + G.ch;
     root.style.setProperty("--gmask", `linear-gradient(180deg, transparent 0, rgba(0,0,0,.2) ${T * .32}px, rgba(0,0,0,.66) ${T * .68}px, #000 ${T}px, #000 ${B - T}px, rgba(0,0,0,.66) ${B - T * .68}px, rgba(0,0,0,.2) ${B - T * .32}px, transparent ${B}px)`);
-    if (G.lr) { const E = B + G.headGap + 420;   // LR: solid past the card's bottom edge, then a long fade down behind the rails
-      root.style.setProperty("--gmask", `linear-gradient(180deg, transparent 0, rgba(0,0,0,.2) ${T * .32}px, rgba(0,0,0,.66) ${T * .68}px, #000 ${T}px, #000 ${B + 40}px, rgba(0,0,0,.66) ${B + 40 + (E - B - 40) * .35}px, rgba(0,0,0,.2) ${B + 40 + (E - B - 40) * .7}px, transparent ${E}px)`); }
+    if (G.lr) { const E = B + G.headGap + 46 + G.tw * 9 / 32;   // LR: fades out from the card's bottom edge to the middle of the first rail's tiles (Mason 2026-12-09)
+      root.style.setProperty("--gmask", `linear-gradient(180deg, transparent 0, rgba(0,0,0,.2) ${T * .32}px, rgba(0,0,0,.66) ${T * .68}px, #000 ${T}px, #000 ${B}px, rgba(0,0,0,.66) ${B + (E - B) * .35}px, rgba(0,0,0,.2) ${B + (E - B) * .7}px, transparent ${E}px)`); }
     wrap.innerHTML = ""; gbgs.innerHTML = "";
     cards = D.map((d, j) => {
       wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="pk" src="${artSrc(d)}" alt="">
