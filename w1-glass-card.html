@@ -230,10 +230,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w6"></script>
-<script src="shared/lockups-data.js?v=20261209w6"></script>
-<script src="shared/stage.js?v=20261209w6"></script>
-<script src="shared/app.js?v=20261209w6"></script>
+<script src="shared/data.js?v=20261209w7"></script>
+<script src="shared/lockups-data.js?v=20261209w7"></script>
+<script src="shared/stage.js?v=20261209w7"></script>
+<script src="shared/app.js?v=20261209w7"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -297,7 +297,7 @@
   }
 
   /* slot k: 0 = the card; 1 = next card peeking at the right; -1 = previous card peeking at the left (after the first move) */
-  const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
+  const rel = (j, i) => j - i;   // no looping (Mason 2026-12-09): the row stops at the first and last title
   function put(c, k) {
     c.style.transform = `translateX(${k * (G.cw + G.gap)}px)`;
     c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;
@@ -331,7 +331,8 @@
   }
   function go(n) {
     const t = performance.now(); if (t - lastGo < 450) return; lastGo = t;
-    const prev = index; index = ((n % N) + N) % N; if (prev === index) return;
+    if (n < 0 || n > N - 1) return;   // no looping
+    const prev = index; index = n; if (prev === index) return;
     show(index, prev);
   }
 
@@ -416,6 +417,7 @@
      then snaps to the next / previous card past a threshold, or springs back if the gesture stops short. */
   const STEP = () => G.cw + G.gap;
   function follow(px) {
+    if ((px < 0 && index === N - 1) || (px > 0 && index === 0)) px *= .3;   // ends of the row: it gives a little, then springs back
     cards.forEach((c, j) => {
       const k = rel(j, index); if (Math.abs(k) > 1) return;
       c.classList.add("snap"); c._bg.classList.add("snap");
@@ -426,7 +428,8 @@
   function settle(dir) {   // dir: +1 next, -1 previous, 0 spring back
     cards.forEach((c) => { c.classList.remove("snap"); c._bg.classList.remove("snap"); });
     void wrap.offsetWidth;
-    if (dir) { lastGo = 0; go(index + dir); } else cards.forEach((c, j) => put(c, rel(j, index)));
+    const t = index + dir;
+    if (dir && t >= 0 && t <= N - 1) { lastGo = 0; go(t); } else cards.forEach((c, j) => put(c, rel(j, index)));   // past the first / last title: spring back
   }
   let sx = null, sy = 0, dragged = false, dx = 0;
   hero.addEventListener("pointerdown", (e) => { if (e.button !== 0 || e.target.closest(".btn, .aud")) return; sx = e.clientX; sy = e.clientY; dx = 0; dragged = false; });

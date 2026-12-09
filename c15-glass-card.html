@@ -114,7 +114,7 @@ const put = (c, k) => {
   c.style.zIndex = 10 - Math.abs(k);
   c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;   // backdrop rides with its card and crossfades
 };
-const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
+const rel = (j, i) => j - i;   // no looping (Mason 2026-12-09): stops at the first and last title
 
 function show(i, prev) {
   if (prev != null && prev !== i) moved = true;
@@ -141,7 +141,7 @@ function show(i, prev) {
   /* LR (Mason 2026-12-08): a › chevron as the last button. OK (or a click) on it moves to the next card and focus stays on it,
      so repeated presses cycle through the cards without stepping across the buttons each time. */
   const row = nw.querySelector(".ctas"), sq = row && row.querySelector(".btn:not(.btn--primary)");
-  if (row) row.insertAdjacentHTML("beforeend", `<span class="btn ${sq ? [...sq.classList].filter((c) => c !== "btn" && c !== "is-focused").join(" ") : "btn--sq"} btn--chev" title="Next">${CHEV}</span>`);
+  if (row && i < N - 1) row.insertAdjacentHTML("beforeend", `<span class="btn ${sq ? [...sq.classList].filter((c) => c !== "btn" && c !== "is-focused").join(" ") : "btn--sq"} btn--chev" title="Next">${CHEV}</span>`);
   if (prev != null) nw.classList.add("now");   // rides in with the card: fully visible from the start of the slide
   void nw.offsetWidth; nw.classList.add("is-active");
 }
@@ -153,6 +153,11 @@ const chevNext = () => {
   K.focus.setCta(Math.max(0, b.length - 1));   // focus stays on the chevron (its index can change with the new title's buttons)
 };
 K.onKey((e) => {
+  /* last title: Right on the last button stays put (no looping, Mason 2026-12-09) */
+  if (e.key === "ArrowRight" && K.zone === "hero" && K.rot.index === N - 1) {
+    const b = [...document.querySelectorAll(".gc.cur .mw:not(.out):not(.leaving) .ctas .btn")];
+    if (K.focus.cta >= b.length - 1) return true;
+  }
   if (e.key !== "Enter" || K.zone !== "hero") return false;
   const b = [...document.querySelectorAll(".gc.cur .mw:not(.out):not(.leaving) .ctas .btn")];
   if (!b.length || Math.min(K.focus.cta, b.length - 1) !== b.length - 1 || !b[b.length - 1].classList.contains("btn--chev")) return false;
@@ -161,6 +166,8 @@ K.onKey((e) => {
 document.addEventListener("click", (e) => { if (e.target.closest(".btn--chev")) chevNext(); });
 
 K.rot = K.Rotator({ count: N, minGap: 900, durationFor: () => 8000, onChange: (i, prev) => show(i, prev) });
+/* no looping (Mason 2026-12-09): Right past the last button on the last title and Left on the first title do nothing */
+{ const r = K.rot, g = r.go.bind(r); r.next = (m) => r.index < N - 1 ? g(r.index + 1, 1, m) : false; r.prev = (m) => r.index > 0 ? g(r.index - 1, -1, m) : false; }
 K.trailerCfg = {
   host: () => document.querySelector(".gc.cur .art"),
   root: () => document.querySelector(".gc.cur .mw:not(.out):not(.leaving) .meta-block"),

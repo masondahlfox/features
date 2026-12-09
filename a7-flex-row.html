@@ -96,6 +96,9 @@ const geo = () => {
   G.mask = `linear-gradient(180deg, ${FADE.map(([a, y]) => `rgba(0,0,0,${a}) ${y}px`).join(", ")}, #000 ${B0}px, ${FADE.slice(0, -1).reverse().map(([a, y]) => `rgba(0,0,0,${a}) ${B0 + 109 - y}px`).join(", ")})`;
   return G;
 };
+/* no looping (Mason 2026-12-09): swiping past the last title or before the first does nothing */
+AppKit.next = function (m) { if (this.index < this.N - 1) this.go(this.index + 1, 1, m); };
+AppKit.prev = function (m) { if (this.index > 0) this.go(this.index - 1, -1, m); };
 AppKit.init({
   heroH: () => geo().h + 112, tablet: TABLET, settings: true,
   hero(el, K) {
@@ -130,7 +133,7 @@ AppKit.init({
       c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;   // backdrop rides with its card and crossfades with the swipe
       c.querySelector(".fog").style.opacity = k === 0 ? 0 : .3;
     };
-    const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
+    const rel = (j, i) => j - i;   // no looping (Mason 2026-12-09): stops at the first and last title
     function go(i, prev) {
       if (prev != null && prev !== i) moved = true;
       cards.forEach((c, j) => {
