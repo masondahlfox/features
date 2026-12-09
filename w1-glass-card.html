@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W1 · Glass Card — Fox One Web Hero</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+  /* W1 Glass Card (web, responsive; Mason 2026-12-09). Page chrome measured from his web.template.hub at the five breakpoints
+     (1920+, 1280-1919, 960-1279, 600-959, 360-599):
+       nav   >=960: 80 tall, FOX One logo 114 wide at the 80 margin, Home / Live / Hubs / My Stuff centered (18px, 56 apart), search + profile at right
+             <=959: 64 tall, logo 78 wide at 32, Home dropdown pill 84x32 (#333), search + profile at right
+       rails >=960: 80 side margin, 28 gap, 6 / 5 / 4 tiles across (1920+ / 1280 / 960); <=959: 32 margin, 16 gap, 3 tiles at 600, 45vw at 360
+             heading 24px bold (20px small), 25 above the tiles; tile labels 16px, 19 below the 16:9 art
+     Hero: above 959 = the TV (C15) glass card with its left-aligned lockup; 959 and below = the app (A7) glass card, centered lockup.
+     Mouse/touch: click a peek card, drag/swipe the hero, the chevron button (large), or the arrow keys. No auto-advance. */
+  :root { --ink: #fff; --ink-2: rgba(255,255,255,.82); --ink-3: rgba(255,255,255,.55); --live: #9e0022; --live-hot: #e0102f; --tagline: #4be34b;
+    --f-ui: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; --ease: cubic-bezier(.2,.8,.2,1);
+    --M: 80px; --gap: 28px; --tw: 270px; --hw: 227px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: #000; }
+  body { font-family: var(--f-ui); color: var(--ink); background: #000; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+  img { display: block; -webkit-user-drag: none; user-select: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ---------- Immersive page backdrop: blurred key art of the current title (blurred trailer while it plays), fading to black below the hero ---------- */
+  .bgx { position: absolute; left: 0; top: 0; width: 100%; height: var(--bgH, 1100px); z-index: 0; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 60%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 60%, transparent 100%); }
+  .bgx img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease); }
+  .bgx img.on { opacity: .9; }
+  .bgx video.bgv { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(48px) saturate(1.15) brightness(.5); transition: opacity 1s ease; }
+  .bgx video.bgv.on { opacity: .95; }
+  .bgx::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(7,7,8,.35) 14%, rgba(7,7,8,.45) 60%, #000 100%); }
+
+  /* ---------- Nav (always visible: fixed, over everything) ---------- */
+  .nav { position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: var(--navH, 80px); display: flex; align-items: center; padding: 0 var(--M);
+    background: linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.35) 60%, rgba(0,0,0,0) 100%); transition: background .4s ease; }
+  .nav.solid { background: rgba(0,0,0,.94); }
+  .nav__logo { width: 114px; height: auto; flex: none; }
+  .nav__links { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); display: flex; align-items: center; gap: 56px; }
+  .nav__links a { font: 500 18px/1 var(--f-ui); color: #808080; text-decoration: none; white-space: nowrap; transition: color .25s; }
+  .nav__links a.on { color: #fff; font-weight: 700; }
+  .nav__links a:hover { color: #fff; }
+  .nav__icons { margin-left: auto; display: flex; align-items: center; gap: 32px; }
+  .nav__icons button { width: 28px; height: 28px; display: grid; place-items: center; color: #a2a2a2; transition: color .25s; }
+  .nav__icons button:hover { color: #fff; }
+  .nav__icons svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .nav__dd { display: none; margin-left: 18px; height: 32px; padding: 0 12px 0 16px; border-radius: 8px; background: #333; align-items: center; gap: 10px; font: 700 16px/1 var(--f-ui); }
+  .nav__dd svg { width: 10px; height: 6px; fill: #fff; }
+  body.m .nav__logo { width: 78px; }
+  body.m .nav__links { display: none; }
+  body.m .nav__dd { display: inline-flex; }
+  body.m .nav__icons { gap: 26px; }
+  body.m .nav__icons button, body.m .nav__icons svg { width: 22px; height: 22px; }
+
+  /* ---------- Hero ---------- */
+  .hero { position: relative; z-index: 2; height: var(--heroH, 900px); overflow: hidden; touch-action: pan-y; user-select: none; }
+  .gbgs { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity .7s ease; }
+  body.is-trailer .gbgs { opacity: 0; }
+  .gbg, .gc { position: absolute; left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); transition: transform .8s var(--ease), opacity .8s var(--ease); will-change: transform, opacity; }
+  .snap { transition: none !important; }
+  /* art window: full page width, 60px above the card; card and backdrop draw the same art in the same box so it runs on across the card edge */
+  .gbx, .gc .ab { position: absolute; left: calc(-1 * var(--cx)); top: -60px; width: var(--W); height: calc(var(--ch) + 200px); }
+  .gbx { -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }
+  .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
+  .gbx img, .gc .ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* progressive blur: LR = strongest at the left under the lockup; mobile = sharp top to blurred bottom */
+  .p1 { filter: blur(6px); } .p2 { filter: blur(16px); } .p3 { filter: blur(34px) saturate(1.1); }
+  body.lr .p1 { -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 46%); mask-image: linear-gradient(90deg, #000 30%, transparent 46%); }
+  body.lr .p2 { -webkit-mask-image: linear-gradient(90deg, #000 22%, transparent 38%); mask-image: linear-gradient(90deg, #000 22%, transparent 38%); }
+  body.lr .p3 { -webkit-mask-image: linear-gradient(90deg, #000 12%, transparent 30%); mask-image: linear-gradient(90deg, #000 12%, transparent 30%); }
+  body.m .p1 { filter: blur(4px); -webkit-mask-image: linear-gradient(180deg, transparent 39%, #000 49%); mask-image: linear-gradient(180deg, transparent 39%, #000 49%); }
+  body.m .p2 { filter: blur(11px); -webkit-mask-image: linear-gradient(180deg, transparent 46%, #000 60%); mask-image: linear-gradient(180deg, transparent 46%, #000 60%); }
+  body.m .p3 { filter: blur(24px) saturate(1.1); -webkit-mask-image: linear-gradient(180deg, transparent 55%, #000 73%); mask-image: linear-gradient(180deg, transparent 55%, #000 73%); }
+
+  .gc { border-radius: 24px; overflow: hidden; background: #15161a; clip-path: inset(0 round 24px); cursor: default; }
+  .gc:not(.cur) { cursor: pointer; }
+  .gc .art { position: absolute; inset: 0; }
+  .gc video.trl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
+  .gc video.trl.on { opacity: 1; }
+  /* peeks: colour fields only (fully blurred, no detail); the selected card dissolves to sharp */
+  .gc .pk { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(60px) saturate(1.2); opacity: 0; transition: opacity .6s ease; }
+  .gc:not(.cur) .pk { opacity: 1; }
+  .gc .ab, .gc .art { opacity: 0; transition: opacity .6s ease; }
+  .gc.cur .ab, .gc.cur .art { opacity: 1; }
+  .gc .fog { position: absolute; inset: 0; z-index: 6; background: #070708; opacity: .3; pointer-events: none; transition: opacity .6s var(--ease); }
+  .gc.cur .fog { opacity: 0; }
+  .gc .scrim { position: absolute; inset: 0; pointer-events: none; }
+  body.lr .gc .scrim { background: linear-gradient(90deg, rgba(8,8,10,.72) 0%, rgba(8,8,10,.42) 30%, rgba(8,8,10,0) 58%), linear-gradient(0deg, rgba(8,8,10,.55) 0%, rgba(8,8,10,0) 45%); }
+  body.m .gc .scrim { background: linear-gradient(180deg, rgba(20,20,22,0) 44%, rgba(20,20,22,.45) 70%, rgba(20,20,22,.62) 100%); }
+  .gc .rim { position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; padding: 1.5px;
+    background: linear-gradient(135deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 70%, rgba(255,255,255,.28) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .gc .host { position: absolute; z-index: 4; }
+
+  /* mobile trailer (A7): the 16:9 video top-aligned at 123.8% of the card width; a flipped, blurred copy fills the rest under a 0-85% black tint */
+  .gc .refl { position: absolute; left: -11.9%; top: 0; width: 123.8%; height: 100%; overflow: hidden; opacity: 0; transition: opacity .8s ease; pointer-events: none; background: #0b0b0c; }
+  .gc .refl.on { opacity: 1; }
+  .gc .refl video { position: absolute; left: 0; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
+  .gc .refl video.top { top: 0; }
+  .gc .refl video.flip { top: calc(100% * 0 + var(--vh) - 3px); transform: scaleY(-1); filter: blur(22px) saturate(1.2); }
+  .gc .refl i { position: absolute; left: 0; right: 0; top: var(--vh); bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 100%); }
+
+  /* audio toggle while the trailer plays: frosted circle */
+  .aud { position: absolute; z-index: 7; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+    background: rgba(20,20,22,.32); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  .aud.on { opacity: 1; pointer-events: auto; }
+  .aud svg { width: 20px; height: 20px; }
+
+  /* ---------- LR lockup (above 959px): the TV Glass Card lockup, scaled by --s ---------- */
+  .gc .spon { position: absolute; z-index: 4; left: var(--pad); top: var(--pad); height: calc(30px * var(--s)); width: auto; opacity: 0; transition: opacity .5s ease; filter: drop-shadow(0 2px 10px rgba(0,0,0,.5)); }
+  .gc.cur .spon { opacity: 1; }
+  body.lr .gc .host { left: var(--pad); bottom: var(--pad); width: min(calc(900px * var(--s)), calc(100% - 2 * var(--pad))); height: 0; }
+  .mw { position: absolute; left: 0; bottom: 0; width: 100%; }
+  .mw.out { opacity: 0; transition: opacity .35s; }
+  .meta-block { display: flex; flex-direction: column; align-items: flex-start; }
+  .meta-block > * + * { margin-top: calc(16px * var(--s)); }
+  .meta-block > .logo + * { margin-top: calc(30px * var(--s)); }
+  .meta-block .logo { transform-origin: left bottom; }
+  .meta-block .logo img { width: auto; height: auto; max-height: calc(170px * var(--s)); max-width: calc(560px * var(--s)); filter: drop-shadow(0 6px 30px rgba(0,0,0,.35)); }
+  .meta-block .meta { display: flex; align-items: center; flex-wrap: wrap; gap: calc(8px * var(--s)) calc(30px * var(--s)); font: 600 calc(22px * var(--s))/1 var(--f-ui); letter-spacing: .01em; color: #fff; white-space: nowrap; }
+  .meta-block .meta .net { font-weight: 900; font-size: calc(23px * var(--s)); letter-spacing: -.04em; }
+  .meta-block .badge { display: inline-flex; align-items: center; height: calc(32px * var(--s)); padding: 0 calc(12px * var(--s)); border-radius: calc(6px * var(--s)); font: 700 calc(19px * var(--s))/1 var(--f-ui); background: #000; color: #fff; white-space: nowrap; }
+  .meta-block .tagline { font: 700 calc(22px * var(--s))/1.2 var(--f-ui); text-transform: uppercase; color: var(--tagline); letter-spacing: .01em; }
+  .meta-block .ep { font: 500 calc(22px * var(--s))/1.36 var(--f-ui); color: var(--ink-2); }
+  .meta-block .insight { display: flex; align-items: flex-start; gap: calc(9px * var(--s)); font: 400 calc(22px * var(--s))/1.32 var(--f-ui); color: var(--ink-2); max-width: calc(620px * var(--s)); }
+  .meta-block .insight i { flex: none; width: calc(30px * var(--s)); height: calc(30px * var(--s)); border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: radial-gradient(circle at 35% 30%, #8a8a92, #2a2a30); }
+  .meta-block .desc { font: 400 calc(22px * var(--s))/1.36 var(--f-ui); color: var(--ink-2); max-width: calc(620px * var(--s)); }
+  .meta-block .lk-prog { display: flex; align-items: center; gap: calc(16px * var(--s)); font: 500 calc(20px * var(--s))/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; }
+  .meta-block .lk-prog__bar { width: calc(280px * var(--s)); height: max(3px, calc(6px * var(--s))); border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .meta-block .ctas { display: flex; align-items: center; gap: calc(12px * var(--s)); margin-top: calc(30px * var(--s)) !important; }
+  .meta-block .btn { height: calc(60px * var(--s)); padding: 0 calc(34px * var(--s)) 0 calc(28px * var(--s)); border-radius: calc(8px * var(--s)); gap: calc(14px * var(--s)); font: 600 calc(23px * var(--s))/1 var(--f-ui); }
+  .meta-block .btn svg { width: calc(24px * var(--s)); height: calc(24px * var(--s)); }
+  .meta-block .btn--round { width: calc(60px * var(--s)); padding: 0; }
+  .meta-block .btn--round svg { width: calc(26px * var(--s)); height: calc(26px * var(--s)); }
+  /* shared bits (both lockups) */
+  .badge--live { background: var(--live) !important; }
+  .badge--premiere { background: linear-gradient(90deg, #c9a24b, #f3d98b) !important; color: #1b1400 !important; }
+  .when, .lk-prog--left { text-transform: none !important; }
+  .insight i video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lk-prog__bar i { display: block; height: 100%; width: var(--p); border-radius: 3px; background: #fff; }
+  .lk-prog--live .lk-prog__bar i { background: var(--live); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer; transition: background .25s, color .25s; }
+  .btn svg { fill: currentColor; }
+  .btn svg.st { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .btn--primary { background: #fff; color: #000; }
+  .btn--primary:hover { background: #e3e3e6; }
+  .btn--round, .btn--sq, .btn--ico { background: rgba(255,255,255,.2); color: #fff; }
+  .btn--round:hover, .btn--sq:hover, .btn--ico:hover { background: rgba(255,255,255,.34); }
+  .stagger > * { animation: rise .6s var(--ease) both; animation-delay: .25s; }
+  .mw.now .stagger > * { animation: none; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Mobile lockup (959px and below): the A7 centered lockup, app sizes, one fixed logo container (67px) ---------- */
+  body.m .gc .host { left: 20px; right: 20px; bottom: 32px; height: 0; }
+  .lk { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .lk.leave { opacity: 0; transition: opacity .35s; pointer-events: none; }
+  .lk.enter { animation: rise .55s var(--ease) both; animation-delay: .12s; }
+  .lk > * + * { margin-top: 12px; }
+  .lk > .lk-logo + * { margin-top: 14px; }
+  .lk .sponsor img { height: 17.25px; width: auto; filter: drop-shadow(0 1px 6px rgba(0,0,0,.5)); }
+  .lk > .sponsor + .lk-logo { margin-top: calc(16px - var(--ltop, 0px)); }
+  .lk-logo img { height: 67px; width: auto; max-width: none; margin: 0 auto; filter: drop-shadow(0 4px 18px rgba(0,0,0,.4)); }
+  .lk .meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; font: 600 13px/1 var(--f-ui); color: #fff; white-space: nowrap; }
+  .lk .meta .net { font-weight: 900; font-size: 15px; letter-spacing: -.04em; }
+  .lk .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; font: 700 11.5px/1 var(--f-ui); background: #000; color: #fff; }
+  .lk .tagline { font: 700 11.5px/1.2 var(--f-ui); text-transform: uppercase; letter-spacing: .02em; color: var(--tagline); }
+  .lk .ep { font: 500 13px/1.5 var(--f-ui); color: rgba(255,255,255,.78); }
+  .lk .insight { display: flex; gap: 5px; font: 400 12.5px/1.35 var(--f-ui); color: var(--ink-2); max-width: 340px; text-align: left; }
+  .lk .insight i { flex: none; width: 18px; height: 18px; border-radius: 50%; overflow: hidden; clip-path: circle(50%); }
+  .lk .desc { font: 400 13px/1.5 var(--f-ui); color: rgba(255,255,255,.78); max-width: 290px; }
+  .lk .lk-prog { display: flex; justify-content: center; align-items: center; gap: 10px; font: 500 11px/1 var(--f-ui); text-transform: uppercase; color: var(--ink-2); }
+  .lk .lk-prog__bar { width: 150px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .lk .ctas { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; }
+  .lk .btn { height: 42px; padding: 0 22px 0 18px; border-radius: 7px; gap: 8px; font: 600 15px/1 var(--f-ui); }
+  .lk .btn svg { width: 17px; height: 17px; }
+  .lk .btn--ico { width: 42px; padding: 0; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .lk .btn--ico svg { width: 19px; height: 19px; }
+
+  /* ---------- Rails (template) ---------- */
+  .rails { position: relative; z-index: 3; padding-bottom: 96px; }
+  .rail + .rail { margin-top: var(--rowGap, 64px); }
+  .rail h2 { padding: 0 var(--M); display: flex; align-items: center; gap: 10px; font: 700 24px/1 var(--f-ui); letter-spacing: -.01em; }
+  body.m .rail h2 { font-size: 20px; gap: 8px; }
+  .rail h2.live::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--live-hot); }
+  .rowwrap { position: relative; margin-top: 22px; }
+  .row { display: flex; gap: var(--gap); padding: 0 var(--M); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--M); scrollbar-width: none; scroll-behavior: smooth; }
+  .row::-webkit-scrollbar { display: none; }
+  .tile { flex: none; width: var(--tw); scroll-snap-align: start; cursor: pointer; text-decoration: none; color: #fff; }
+  .tile .a { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #15161a; }
+  .tile .a img { width: 100%; height: 100%; object-fit: cover; transition: opacity .25s; }
+  .tile:hover .a img { opacity: .82; }
+  .tile .a .badge { position: absolute; left: 10px; top: 10px; height: 24px; padding: 0 8px; border-radius: 6px; display: inline-flex; align-items: center; font: 600 13px/1 var(--f-ui); background: var(--live); color: #fff; }
+  .tile .a .badge.blk { background: #000; }
+  .tile .a .pr { position: absolute; left: 8%; right: 8%; bottom: 12px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); }
+  .tile .a .pr i { display: block; height: 100%; width: var(--p); border-radius: 2px; background: var(--live-hot); }
+  .tile .a .pr.w i { background: #fff; }
+  .tile .l { margin-top: 18px; font: 400 16px/1.2 var(--f-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub { flex: none; width: var(--hw); aspect-ratio: 168 / 100; border-radius: 12px; scroll-snap-align: start; display: grid; place-items: center; padding: 10px; text-align: center; cursor: pointer;
+    background: linear-gradient(135deg, #1b222b 0%, #0a0c0f 55%, #000 100%); box-shadow: inset 0 0 0 1.5px #343d4a; font: 700 clamp(16px, calc(var(--hw) * .11), 26px)/1.1 var(--f-ui); letter-spacing: -.01em; transition: box-shadow .25s; }
+  .hub:hover { box-shadow: inset 0 0 0 1.5px #6b7686; }
+  .rarr { position: absolute; z-index: 2; top: 0; right: 0; width: var(--M); height: calc(var(--tw) * 9 / 16); display: grid; place-items: center; color: #fff;
+    background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.75)); opacity: 1; transition: opacity .3s; }
+  .rarr.hub-arr { height: calc(var(--hw) * 100 / 168); }
+  .rarr svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .rarr.l { left: 0; right: auto; background: linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.75)); }
+  .rarr.l svg { transform: scaleX(-1); }
+  .rarr[hidden] { display: grid; opacity: 0; pointer-events: none; }
+  body.m .rarr { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+</style>
+</head>
+<body class="lr">
+<div class="bgx" id="bgx" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <img class="nav__logo" src="assets/ui/fox-one-logo.png" alt="FOX One">
+  <button class="nav__dd" type="button">Home<svg viewBox="0 0 10 6"><path d="M0 0h10L5 6z"/></svg></button>
+  <nav class="nav__links"><a class="on" href="#">Home</a><a href="#">Live</a><a href="#">Hubs</a><a href="#">My Stuff</a></nav>
+  <div class="nav__icons">
+    <button type="button" title="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.8 15.8 5.2 5.2"/></svg></button>
+    <button type="button" title="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21.5c.6-4.6 4.1-7.5 8.5-7.5s7.9 2.9 8.5 7.5"/></svg></button>
+  </div>
+</header>
+<section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
+<div class="rails" id="rails"></div>
+
+<script src="shared/data.js?v=20261209w1"></script>
+<script src="shared/lockups-data.js?v=20261209w1"></script>
+<script src="shared/stage.js?v=20261209w1"></script>
+<script src="shared/app.js?v=20261209w1"></script>
+<script>
+(function () {
+  const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
+  Object.keys(AK.FALLBACK).forEach((k) => delete AK.FALLBACK[k]);   // web shows every title with its own art + logo
+  const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
+  const CHEV = '<svg class="st" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
+  const AUD_ON = AK.AUDIO_ON, AUD_OFF = AK.AUDIO_OFF;
+  const $ = (s) => document.querySelector(s), body = document.body, root = document.documentElement;
+  const hero = $("#hero"), wrap = $("#wrap"), gbgs = $("#gbgs"), bgx = $("#bgx");
+  let G = null, cards = [], index = 0, moved = false, lastGo = 0, tr = null, audioOn = false;
+
+  /* immersive page backdrop: pre-blurred key art per title, crossfades */
+  bgx.innerHTML = D.map((d) => `<img src="assets/titles/${d.id}/bg-blur.jpg" alt="">`).join("");
+  const bgImgs = [...bgx.querySelectorAll("img")];
+
+  /* ---------- Geometry per breakpoint (measured from web.template.hub) ---------- */
+  function geo() {
+    const W = root.clientWidth, H = innerHeight, lr = W >= 960;
+    const M = lr ? 80 : 32, navH = lr ? 80 : 64, cy = navH + 8, cw = W - 2 * M, gap = lr ? 24 : 16;
+    let ch;
+    if (lr) ch = Math.min(W >= 1920 ? 761 : 725, Math.max(460, H - cy - 150));        // template: rail heading at 905 (1920+) / 869 (960-1919)
+    else ch = Math.min(618, W >= 600 ? 618 : Math.round(cw * 1.63), Math.max(440, H - cy - 110));   // rail heading at 732
+    const s = W >= 1920 ? .72 : W >= 1280 ? .64 : .6;    // LR lockup scale from the TV (1920 at 10 ft) lockup
+    const pad = W >= 1280 ? 56 : 44;
+    const n = W >= 1920 ? 6 : W >= 1280 ? 5 : W >= 960 ? 4 : 3, tg = lr ? 28 : 16;
+    const tw = W >= 600 ? (W - 2 * M - (n - 1) * tg) / n : W * .45;
+    const nh = W >= 1280 ? n + 1 : n, hw = W >= 600 ? (W - 2 * M - (nh - 1) * tg) / nh : tw;
+    return { W, H, lr, M, navH, cx: M, cy, cw, ch, gap, s, pad, tw, tg, hw, headGap: lr ? 56 : 42 };
+  }
+
+  const artSrc = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
+  const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
+  const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
+
+  function build() {
+    stopTrailer(true);
+    G = geo();
+    body.classList.toggle("lr", G.lr); body.classList.toggle("m", !G.lr);
+    const v = { "--W": G.W + "px", "--M": G.M + "px", "--navH": G.navH + "px", "--cx": G.cx + "px", "--cy": G.cy + "px", "--cw": G.cw + "px", "--ch": G.ch + "px",
+      "--s": G.s, "--pad": G.pad + "px", "--tw": G.tw + "px", "--hw": G.hw + "px", "--gap": G.tg + "px", "--heroH": (G.cy + G.ch + G.headGap) + "px",
+      "--bgH": (G.cy + G.ch + 360) + "px", "--rowGap": (G.lr ? 64 : 48) + "px" };
+    Object.entries(v).forEach(([k, x]) => root.style.setProperty(k, x));
+    /* backdrop mask: fades in from the art box top (60 above the card) to 110 inside it, out again toward the card's bottom edge */
+    const T = Math.min(170, G.ch * .3), B = 60 + G.ch;
+    root.style.setProperty("--gmask", `linear-gradient(180deg, transparent 0, rgba(0,0,0,.2) ${T * .32}px, rgba(0,0,0,.66) ${T * .68}px, #000 ${T}px, #000 ${B - T}px, rgba(0,0,0,.66) ${B - T * .68}px, rgba(0,0,0,.2) ${B - T * .32}px, transparent ${B}px)`);
+    wrap.innerHTML = ""; gbgs.innerHTML = "";
+    cards = D.map((d, j) => {
+      wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="pk" src="${artSrc(d)}" alt="">
+        <div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
+        ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div>
+        <button class="aud" type="button" title="Sound">${AUD_OFF}</button><div class="fog"></div><div class="rim"></div></div>`);
+      const c = wrap.lastElementChild;
+      gbgs.insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${layers(d)}</div></div>`);
+      c._bg = gbgs.lastElementChild;
+      const a = c.querySelector(".aud");
+      if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = Math.round(G.cw * 1.238 * 9 / 16 + 16) + "px"; }
+      return c;
+    });
+    moved = false;
+    show(index, null);
+    buildRails();
+  }
+
+  /* slot k: 0 = the card; 1 = next card peeking at the right; -1 = previous card peeking at the left (after the first move) */
+  const rel = (j, i) => { let k = (j - i + N) % N; if (k > N / 2) k -= N; return k; };
+  function put(c, k) {
+    c.style.transform = `translateX(${k * (G.cw + G.gap)}px)`;
+    c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;
+    c.style.zIndex = 10 - Math.abs(k);
+    c.style.pointerEvents = c.style.opacity === "1" ? "" : "none";
+    c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;
+  }
+  function show(i, prev) {
+    if (prev != null && prev !== i) moved = true;
+    cards.forEach((c, j) => {
+      const k = rel(j, i), was = prev == null ? k : rel(j, prev);
+      c.classList.toggle("cur", k === 0);
+      if (prev == null || Math.abs(k - was) > 1) { c.classList.add("snap"); c._bg.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); c._bg.classList.remove("snap"); }
+      else put(c, k);
+    });
+    bgImgs.forEach((im, n) => im.classList.toggle("on", n === i));
+    const h = cards[i].querySelector(".host");
+    if (G.lr) {
+      /* LR: the lockup rides with its card (C15): the outgoing one stays on its card while it slides away */
+      cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".mw:not(.out)").forEach((o) => { const t = prev != null && j === prev ? 800 : 0; setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 380); }, t); }); });
+      h.querySelectorAll(".mw").forEach((o) => o.remove());
+      h.insertAdjacentHTML("beforeend", `<div class="mw${prev != null ? " now" : ""}">${HK.metaBlock(D[i], { noSponsor: true, unfocused: true })}</div>`);
+      const row = h.querySelector(".mw:last-child .ctas");
+      if (row) row.insertAdjacentHTML("beforeend", `<span class="btn btn--round btn--chev" title="Next">${CHEV}</span>`);
+    } else {
+      /* mobile: the old lockup fades, the new one fades + rises in (A7) */
+      cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".lk:not(.leave)").forEach((o) => { o.classList.add("leave"); setTimeout(() => o.remove(), 400); }); });
+      h.querySelectorAll(".lk").forEach((o) => o.remove());
+      h.insertAdjacentHTML("beforeend", AK.lockup(D[i], prev != null ? "enter" : ""));
+      const bt = h.querySelector(".lk .ctas"); if (bt) bt.querySelectorAll(".btn--ico").forEach((b) => b.setAttribute("role", "button"));
+    }
+    armTrailer(i);
+  }
+  function go(n) {
+    const t = performance.now(); if (t - lastGo < 450) return; lastGo = t;
+    const prev = index; index = ((n % N) + N) % N; if (prev === index) return;
+    show(index, prev);
+  }
+
+  /* ---------- Trailer: still for 4s, then the title's own trailer fades in; page backdrop becomes the blurred trailer.
+     LR collapses (meta fades, logo glides down to 32px above the buttons, buttons never move); mobile keeps the full lockup. ---------- */
+  function armTrailer(i) {
+    stopTrailer();
+    const tok = tr = { i, anims: [], vids: [] };
+    tok.t = setTimeout(() => startTrailer(tok), 4000);
+  }
+  function mkVid(src, cls) { const v = document.createElement("video"); Object.assign(v, { src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" }); v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); if (cls) v.className = cls; return v; }
+  function startTrailer(tok) {
+    if (tr !== tok) return;
+    const c = cards[tok.i], src = `assets/titles/${D[tok.i].id}/video.mp4`;
+    let main;
+    if (G.lr) { main = mkVid(src, "trl"); c.querySelector(".art").append(main); tok.vids.push(main); }
+    else {
+      const r = document.createElement("div"); r.className = "refl"; r.style.setProperty("--vh", (G.cw * 1.238 * 9 / 16).toFixed(1) + "px");
+      main = mkVid(src, "top"); const flip = mkVid(src, "flip"); r.append(flip, document.createElement("i"), main);
+      c.querySelector(".art").append(r); tok.vids.push(main, flip); tok.refl = r;
+    }
+    const bg = mkVid(src, "bgv"); bgx.append(bg); tok.vids.push(bg); tok.bg = bg;
+    main.addEventListener("playing", () => {
+      if (tr !== tok) return;
+      tok.vids.forEach((v) => { if (v !== main) { try { v.currentTime = main.currentTime; } catch (e) {} v.play().catch(() => {}); } });
+      (tok.refl || main).classList.add("on"); bg.classList.add("on"); body.classList.add("is-trailer");
+      const a = c.querySelector(".aud"); a.classList.add("on"); a.innerHTML = audioOn ? AUD_ON : AUD_OFF;
+      if (audioOn) { main.muted = false; main.play().catch(() => { main.muted = true; }); }
+      if (G.lr) collapse(tok, c);
+    }, { once: true });
+    main.play().catch(() => {});
+  }
+  function collapse(tok, c) {
+    const mb = c.querySelector(".mw:not(.out) .meta-block"); if (!mb) return;
+    const logo = mb.querySelector(".logo"), ctas = mb.querySelector(".ctas");
+    tok.hidden = [...mb.children].filter((e) => e !== logo && e !== ctas);
+    tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" })));
+    tok.logo = logo; tok.dy = 0;
+    if (logo && ctas) {
+      const dy = ctas.offsetTop - (logo.offsetTop + logo.offsetHeight) - Math.round(32 * G.s / .72);   // 32px above the buttons at 1920, scaled below
+      if (dy > 2) { tok.dy = dy; tok.anims.push(logo.animate([{ transform: "none" }, { transform: `translateY(${dy.toFixed(1)}px)` }], { duration: 700, delay: 150, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" })); }
+    }
+    /* web: pointing at the buttons brings the full lockup back (TV: moving between CTAs) */
+    ctas && ctas.addEventListener("mouseenter", () => reveal(tok), { once: true });
+  }
+  function reveal(tok) {
+    if (tr !== tok || !tok.hidden || tok.revealed) return; tok.revealed = true;
+    if (tok.logo && tok.dy) tok.anims.push(tok.logo.animate([{ transform: `translateY(${tok.dy.toFixed(1)}px)` }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" }));
+    tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 150, easing: "ease", fill: "forwards" })));
+  }
+  function stopTrailer(now) {
+    const t = tr; if (!t) return; tr = null; clearTimeout(t.t);
+    body.classList.remove("is-trailer");
+    cards.forEach((c) => c.querySelector(".aud").classList.remove("on"));
+    const els = [...t.vids.filter((v) => v.classList.contains("trl") || v.classList.contains("bgv")), t.refl].filter(Boolean);
+    els.forEach((e) => e.classList.remove("on"));
+    setTimeout(() => { t.vids.forEach((v) => { v.pause(); v.remove(); }); t.refl && t.refl.remove(); }, now ? 0 : 800);
+    /* the outgoing lockup keeps its collapse while it slides away; anims are dropped with it */
+  }
+
+  /* ---------- Input: click a peek, the chevron, drag/swipe the hero, arrow keys ---------- */
+  wrap.addEventListener("click", (e) => {
+    const a = e.target.closest(".aud");
+    if (a) { audioOn = !audioOn; a.innerHTML = audioOn ? AUD_ON : AUD_OFF; const v = a.parentElement.querySelector("video.trl, video.top"); if (v) { v.muted = !audioOn; v.play().catch(() => {}); } return; }
+    if (e.target.closest(".btn--chev")) return go(index + 1);
+    const c = e.target.closest(".gc");
+    if (c && !c.classList.contains("cur") && !dragged) go(+c.dataset.j);
+  });
+  let sx = null, sy = 0, dragged = false;
+  hero.addEventListener("pointerdown", (e) => { if (e.button !== 0 || e.target.closest(".btn, .aud")) return; sx = e.clientX; sy = e.clientY; dragged = false; });
+  addEventListener("pointermove", (e) => { if (sx != null && Math.abs(e.clientX - sx) > 10) dragged = true; });
+  addEventListener("pointerup", (e) => {
+    if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
+    setTimeout(() => { dragged = false; }, 0);
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") go(index + 1); else if (e.key === "ArrowLeft") go(index - 1); else return;
+    e.preventDefault();
+  });
+
+  /* ---------- Rails ---------- */
+  const NAME = (d) => AK.titleText(d);
+  const order = (ks) => ks.map((k) => D[k % N]);
+  const ARR = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+  function tile(d, { live, prog, badge, white } = {}) {
+    return `<a class="tile" href="#"><div class="a"><img src="assets/titles/${d.id}/key-16x9.jpg" alt="" loading="lazy">
+      ${live ? '<span class="badge">Live</span>' : badge ? `<span class="badge blk">${badge}</span>` : ""}
+      ${prog != null ? `<span class="pr${white ? " w" : ""}" style="--p:${prog}%"><i></i></span>` : ""}</div><div class="l">${NAME(d)}</div></a>`;
+  }
+  function rail(title, items, cls = "") {
+    return `<div class="rail">${title ? `<h2 class="${cls}">${title}</h2>` : ""}<div class="rowwrap"><button class="rarr l" type="button" hidden>${ARR}</button><div class="row">${items}</div><button class="rarr${title ? "" : " hub-arr"}" type="button">${ARR}</button></div></div>`;
+  }
+  function buildRails() {
+    const P = [45, 70, 30, 55, 20, 60, 35, 50, 25, 65, 40, 15];
+    $("#rails").innerHTML = [
+      rail("Live Lineup", order([0, 3, 4, 1, 5, 2, 0, 3, 4, 1]).map((d, n) => tile(d, { live: true, prog: P[n] })).join(""), "live"),
+      rail("", ["News", "NFL", "Fast Laughs", "All Things Gordon", "Sports", "Reality", "Movies", "Kids", "Comedy", "Docs"].map((h) => `<div class="hub">${h}</div>`).join("")),
+      rail("Continue Watching", order([2, 3, 5, 1, 4, 2, 3, 5, 1]).map((d, n) => tile(d, { prog: P[n + 2], white: true, badge: n === 1 ? "Upcoming" : "" })).join("")),
+      rail("Trending", order([4, 1, 2, 5, 3, 0, 4, 1, 2]).map((d) => tile(d)).join("")),
+    ].join("");
+    document.querySelectorAll(".rowwrap").forEach((w) => {
+      const row = w.querySelector(".row"), [l, r] = w.querySelectorAll(".rarr");
+      const upd = () => { l.hidden = row.scrollLeft < 4; r.hidden = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; };
+      row.addEventListener("scroll", upd, { passive: true }); upd();
+      const page = (dir) => row.scrollBy({ left: dir * (row.clientWidth - 2 * G.M + G.tg), behavior: "smooth" });
+      r.addEventListener("click", () => page(1)); l.addEventListener("click", () => page(-1));
+    });
+  }
+
+  /* nav: always visible; turns solid once the page scrolls past the hero */
+  const nav = $("#nav");
+  addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > 40), { passive: true });
+
+  let lastW = 0, lastH = 0, rz = 0;
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
+    const W = root.clientWidth, H = innerHeight;
+    if (W === lastW && Math.abs(H - lastH) < 120) return; lastW = W; lastH = H; build();
+  }, 160); });
+  lastW = root.clientWidth; lastH = innerHeight;
+  build();
+})();
+</script>
+</body>
+</html>

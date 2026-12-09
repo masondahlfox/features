@@ -34,6 +34,7 @@
   .seg button.on { color: #000; }
   .seg i { position: absolute; left: 4px; top: 4px; width: 92px; height: 40px; border-radius: 9px; background: #fff; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
   .seg.app i { transform: translateX(92px); }
+  .seg.web i { transform: translateX(184px); }
   .view[hidden] { display: none; }
   .grid--app { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .grid--app .thumb { aspect-ratio: 390 / 844; background: #0b0b0d; }
@@ -42,7 +43,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button></div><a class="cta" href="lockups.html?v=20261208zl">Hero Lockups</a></div>
+  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button><button data-v="web">Web</button></div><a class="cta" href="lockups.html?v=20261208zl">Hero Lockups</a></div>
   <div class="view" id="v-lr">
   <div class="grid" id="concepts"></div>
   <h2 class="sec">Lockups</h2>
@@ -54,6 +55,9 @@
   <div class="grid grid--app" id="app"></div>
   <h2 class="sec">Archive</h2>
   <div class="grid grid--app" id="app-archive"></div>
+  </div>
+  <div class="view" id="v-web" hidden>
+  <div class="grid" id="web"></div>
   </div>
 </div>
 
@@ -86,6 +90,10 @@ const APP = [
   ["a5-card-stack.html?v=20261208zl", "a5", "Card Stack"],
   ["a6-scroll-wheel.html?v=20261208zl", "a6", "Scroll Wheel"],
 ];
+/* Web (Mason 2026-12-09): responsive web prototypes from his web.template.hub (breakpoints 360 / 600 / 960 / 1280 / 1920) */
+const WEB = [
+  ["w1-glass-card.html?v=20261209w1", "w1", "Glass Card"],
+];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
     <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261208zl" alt="" loading="lazy"></div>
@@ -97,16 +105,17 @@ document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261208zl"
 document.getElementById("grid").innerHTML = [...CONCEPTS.slice(1), ...OPTS].map(card).join("");
 document.getElementById("app").innerHTML = APP.slice(0, 1).map(card).join("");
 document.getElementById("app-archive").innerHTML = APP.slice(1).map(card).join("");
-/* LR / App slider: LR = living-room (TV) concepts, App = iOS app concepts. Choice is kept in the URL hash (#app). */
+document.getElementById("web").innerHTML = WEB.map(card).join("");
+/* LR / App / Web slider: LR = living-room (TV) concepts, App = iOS app concepts, Web = responsive web. Choice is kept in the URL hash (#app, #web). */
 const seg = document.getElementById("seg");
 function view(v) {
-  seg.classList.toggle("app", v === "app");
+  seg.classList.toggle("app", v === "app"); seg.classList.toggle("web", v === "web");
   seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  document.getElementById("v-lr").hidden = v === "app"; document.getElementById("v-app").hidden = v !== "app";
-  history.replaceState(null, "", v === "app" ? "#app" : location.pathname + location.search);
+  ["lr", "app", "web"].forEach((k) => { document.getElementById("v-" + k).hidden = v !== k; });
+  history.replaceState(null, "", v === "lr" ? location.pathname + location.search : "#" + v);
 }
 seg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) view(b.dataset.v); });
-view(location.hash === "#app" ? "app" : "lr");
+view(location.hash === "#app" ? "app" : location.hash === "#web" ? "web" : "lr");
 </script>
 </body>
 </html>
