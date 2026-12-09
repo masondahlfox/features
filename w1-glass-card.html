@@ -97,13 +97,14 @@
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
   .gc .host { position: absolute; z-index: 4; }
 
-  /* mobile trailer (A7): the 16:9 video top-aligned at 123.8% of the card width; a flipped, blurred copy fills the rest under a 0-85% black tint */
-  .gc .refl { position: absolute; left: -11.9%; top: 0; width: 123.8%; height: 100%; overflow: hidden; opacity: 0; transition: opacity .8s ease; pointer-events: none; background: #0b0b0c; }
+  /* mobile trailer (exactly AppKit .k-refl, as on A7): the 16:9 video top-aligned at 123.8% of the card width; below it a mirrored copy,
+     progressively blurred (canvas layers, no seam), under a 0-85% black tint */
+  .gc .refl { position: absolute; left: -11.9%; top: 0; bottom: 0; width: 123.8%; overflow: hidden; opacity: 0; transition: opacity .8s ease; pointer-events: none; background: #0b0b0c; }
   .gc .refl.on { opacity: 1; }
-  .gc .refl video { position: absolute; left: 0; width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
-  .gc .refl video.top { top: 0; }
-  .gc .refl video.flip { top: calc(100% * 0 + var(--vh) - 3px); transform: scaleY(-1); filter: blur(22px) saturate(1.2); }
-  .gc .refl i { position: absolute; left: 0; right: 0; top: var(--vh); bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 100%); }
+  .gc .refl > video.top { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .gc .refl > canvas { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+  .gc .refl > .tint { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 100%); }
+  body.m.is-trailer .gc.cur .scrim { opacity: 0; }
 
   /* audio toggle while the trailer plays: frosted circle */
   .aud { position: absolute; z-index: 7; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff;
@@ -229,10 +230,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w1"></script>
-<script src="shared/lockups-data.js?v=20261209w1"></script>
-<script src="shared/stage.js?v=20261209w1"></script>
-<script src="shared/app.js?v=20261209w1"></script>
+<script src="shared/data.js?v=20261209w2"></script>
+<script src="shared/lockups-data.js?v=20261209w2"></script>
+<script src="shared/stage.js?v=20261209w2"></script>
+<script src="shared/app.js?v=20261209w2"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -351,9 +352,22 @@
     let main;
     if (G.lr) { main = mkVid(src, "trl"); c.querySelector(".art").append(main); tok.vids.push(main); }
     else {
-      const r = document.createElement("div"); r.className = "refl"; r.style.setProperty("--vh", (G.cw * 1.238 * 9 / 16).toFixed(1) + "px");
-      main = mkVid(src, "top"); const flip = mkVid(src, "flip"); r.append(flip, document.createElement("i"), main);
-      c.querySelector(".art").append(r); tok.vids.push(main, flip); tok.refl = r;
+      /* AppKit reflection, ported 1:1: canvases repaint the frame tiled (normal, flipped, ...) so every blur samples real neighbours
+         across the seam; layer 0 is the sharp mirror from the seam down, stronger blurs fade in lower down */
+      const r = document.createElement("div"); r.className = "refl";
+      main = mkVid(src, "top"); r.append(main); c.querySelector(".art").append(r); tok.vids.push(main); tok.refl = r;
+      const W = c.clientWidth * 1.238, hv = W * 9 / 16, H = c.clientHeight + 60, dpr = Math.min(2, window.devicePixelRatio || 1);
+      const L = [[0, 0, 0, dpr], [3, 0, 26, .5], [8, 16, 70, .34], [16, 54, 135, .25], [28, 110, 210, .25]];
+      const cv = L.map(([bl, r0, r1, res]) => { const e = document.createElement("canvas");
+        e.width = Math.round(W * res); e.height = Math.round(H * res); e.style.height = H + "px";
+        if (bl) { e.style.filter = `blur(${bl}px) saturate(1.1)`; const m = `linear-gradient(180deg, transparent ${(hv + r0).toFixed(1)}px, #000 ${(hv + r1).toFixed(1)}px)`; e.style.webkitMaskImage = e.style.maskImage = m; }
+        r.append(e); return e; });
+      const tint = document.createElement("div"); tint.className = "tint"; tint.style.top = hv + "px"; r.append(tint);
+      const paint = (e) => { const x = e.getContext("2d"), cw = e.width, th = cw * 9 / 16, vw = main.videoWidth, vh = main.videoHeight, sy = Math.round(vh * .006), sh = vh - sy - Math.round(vh * .014);
+        for (let k = 0; k * th < e.height; k++) { if (k % 2) { x.save(); x.translate(0, (k + 1) * th); x.scale(1, -1); x.drawImage(main, 0, sy, vw, sh, 0, 0, cw, th); x.restore(); } else x.drawImage(main, 0, sy, vw, sh, 0, k * th, cw, th); } };
+      const tick = () => { if (tok.stopDraw) return; if (main.readyState >= 2) cv.forEach(paint);
+        if (main.requestVideoFrameCallback) main.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
+      main.addEventListener("playing", tick, { once: true });
     }
     const bg = mkVid(src, "bgv"); bgx.append(bg); tok.vids.push(bg); tok.bg = bg;
     main.addEventListener("playing", () => {
@@ -385,7 +399,7 @@
     tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 150, easing: "ease", fill: "forwards" })));
   }
   function stopTrailer(now) {
-    const t = tr; if (!t) return; tr = null; clearTimeout(t.t);
+    const t = tr; if (!t) return; tr = null; clearTimeout(t.t); t.stopDraw = true;
     body.classList.remove("is-trailer");
     cards.forEach((c) => c.querySelector(".aud").classList.remove("on"));
     const els = [...t.vids.filter((v) => v.classList.contains("trl") || v.classList.contains("bgv")), t.refl].filter(Boolean);
