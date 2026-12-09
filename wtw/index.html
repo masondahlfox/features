@@ -40,18 +40,9 @@ body.bare .sbar, body.bare .island { display: none; }
 .welcome { position: absolute; left: 0; right: 0; top: 192px; text-align: center; }
 .welcome small { display: block; font: 400 17px/1 var(--f); color: var(--grey); }
 .welcome h1 { margin-top: 14px; font: 500 29px/34px var(--f); letter-spacing: -.01em; color: #e9e9ea; }
-/* AskFOX orb, coded (no video): grey metal sphere, light bands of blue / amber / white drifting around it, black pill in the middle.
-   Motion is transform-only (rotating gradient layers) under a static blur. */
+/* AskFOX orb = Mason's AI insight animation (assets/ui/ai-insight.webm, mp4 fallback), the same file the hero app lockups use */
 .orb { position: absolute; left: 110px; top: 347px; width: 182px; height: 182px; }
-.fx { position: relative; border-radius: 50%; overflow: hidden; isolation: isolate;
-  background: radial-gradient(circle at 50% 45%, #a9adb5 0%, #82868e 50%, #55585f 80%, #2a2b30 100%); }
-.fx .l { position: absolute; inset: -30%; filter: blur(calc(var(--d) * .055)); will-change: transform; }
-.fx .l1 { background: conic-gradient(from 0deg, transparent 0 6%, #0d2f9a 12%, #2f6bff 17%, #b9d3ff 23%, transparent 31% 50%, #fff1dc 55%, #ff8a2a 60%, #5a2608 66%, transparent 73% 100%); animation: orbspin 9s linear infinite; }
-.fx .l2 { background: conic-gradient(from 120deg, transparent 0 22%, #f4f6fb 28%, transparent 35% 62%, #3b7bff 69%, #0a1f63 75%, transparent 82%); animation: orbspin 13s linear infinite reverse; opacity: .9; }
-.fx .l3 { inset: 10%; border-radius: 50%; background: radial-gradient(circle at 50% 80%, #fff3e0 0, rgba(255,190,120,.5) 18%, transparent 45%); animation: orbspin 7s linear infinite; transform-origin: 50% 40%; }
-.fx::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 calc(var(--d) * .08) rgba(0,0,0,.55); z-index: 2; }
-.fx .pill { position: absolute; z-index: 3; left: 50%; top: 50%; width: 22%; height: 62%; transform: translate(-50%, -50%); border-radius: 999px; background: #050506; box-shadow: 0 0 calc(var(--d) * .04) rgba(0,0,0,.6); }
-@keyframes orbspin { to { transform: rotate(360deg); } }
+video.ai { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; clip-path: circle(50%); background: #000; }
 .prompts { position: absolute; left: 0; right: 0; top: 680px; height: 42px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .prompts .track { display: flex; gap: 8px; width: max-content; animation: marquee 48s linear infinite; }
 @keyframes marquee { to { transform: translateX(-50%); } }
@@ -124,7 +115,6 @@ body.bare .sbar, body.bare .island { display: none; }
 .back svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .res h1 { margin-top: 128px; font: 500 26px/1.1 var(--f); letter-spacing: -.01em; }
 .think { width: 45px; height: 45px; margin-top: 46px; }
-.think .fx .l1, .think .fx .l2 { animation-duration: 2.4s; }
 .answer { margin-top: 18px; font: 400 15.5px/22px var(--f); color: #fff; min-height: 66px; }
 .answer span { opacity: 0; transition: opacity .25s; }
 .answer span.on { opacity: 1; }
@@ -209,7 +199,7 @@ body.bare .sbar, body.bare .island { display: none; }
   <!-- 1 · Landing -->
   <section class="view on" id="vLand">
     <div class="welcome"><small>Welcome Back</small><h1>Search. Browse.<br>Discover.</h1></div>
-    <div class="orb"><div class="fx" style="--d:182px;width:182px;height:182px"><i class="l l1"></i><i class="l l2"></i><i class="l l3"></i><i class="pill"></i></div></div>
+    <div class="orb"><video class="ai" autoplay muted loop playsinline><source src="../assets/ui/ai-insight.webm?v=1" type="video/webm"><source src="../assets/ui/ai-insight.mp4?v=1" type="video/mp4"></video></div>
     <div class="prompts"><div class="track" id="track"></div></div>
   </section>
 
@@ -237,7 +227,7 @@ body.bare .sbar, body.bare .island { display: none; }
     <button class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
     <div class="res" id="res">
       <h1 id="q">Cowboys game</h1>
-      <div class="think" id="think"><div class="fx" style="--d:45px;width:45px;height:45px"><i class="l l1"></i><i class="l l2"></i><i class="l l3"></i><i class="pill"></i></div></div>
+      <div class="think" id="think"><video class="ai" autoplay muted loop playsinline><source src="../assets/ui/ai-insight.webm?v=1" type="video/webm"><source src="../assets/ui/ai-insight.mp4?v=1" type="video/mp4"></video></div>
       <p class="answer" id="answer" hidden></p>
       <div class="card" id="game">
         <h3>Coming Up Next <svg viewBox="0 0 20 20"><path d="M4 13l6-6 6 6"/></svg></h3>
