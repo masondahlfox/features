@@ -236,10 +236,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209wi"></script>
-<script src="shared/lockups-data.js?v=20261209wi"></script>
-<script src="shared/stage.js?v=20261209wi"></script>
-<script src="shared/app.js?v=20261209wi"></script>
+<script src="shared/data.js?v=20261209wj"></script>
+<script src="shared/lockups-data.js?v=20261209wj"></script>
+<script src="shared/stage.js?v=20261209wj"></script>
+<script src="shared/app.js?v=20261209wj"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -298,7 +298,7 @@
       gbgs.insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${layers(d)}</div></div>`);
       c._bg = gbgs.lastElementChild;
       const a = c.querySelector(".aud");
-      if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = "16px"; }   // top-right: the video now ends mid-lockup, so below it would sit on the lockup
+      if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = Math.round(G.ch / 2 + 16) + "px"; }   // as on App: top-right of the mirrored half, 16px in and 16px below the sharp video
       return c;
     });
     moved = false;
