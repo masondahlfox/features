@@ -16,13 +16,13 @@
        rails >=960: 80 side margin, 28 gap, 6 / 5 / 4 tiles across (1920+ / 1280 / 960); <=959: 32 margin, 16 gap, 3 tiles at 600, 45vw at 360
              heading 24px bold (20px small), 25 above the tiles; tile labels 16px, 19 below the 16:9 art
      Hero: above 959 = the TV (C15) glass card with its left-aligned lockup; 959 and below = the app (A7) glass card, centered lockup.
-     Mouse/touch: click a peek card, drag/swipe the hero, or the arrow keys (no chevron button on web, Mason 2026-12-09). No auto-advance. */
+     Mouse/touch: click a peek card, drag/swipe or trackpad-scroll the hero (snaps one card), or the arrow keys (no chevron button on web, Mason 2026-12-09). No auto-advance. */
   :root { --ink: #fff; --ink-2: rgba(255,255,255,.82); --ink-3: rgba(255,255,255,.55); --live: #9e0022; --live-hot: #e0102f; --tagline: #4be34b;
     --f-ui: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; --ease: cubic-bezier(.2,.8,.2,1);
     --M: 80px; --gap: 28px; --tw: 270px; --hw: 227px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { background: #000; }
-  body { font-family: var(--f-ui); color: var(--ink); background: #000; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+  body { font-family: var(--f-ui); color: var(--ink); background: #000; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; overscroll-behavior-x: none; }
   img { display: block; -webkit-user-drag: none; user-select: none; }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
@@ -230,10 +230,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w3"></script>
-<script src="shared/lockups-data.js?v=20261209w3"></script>
-<script src="shared/stage.js?v=20261209w3"></script>
-<script src="shared/app.js?v=20261209w3"></script>
+<script src="shared/data.js?v=20261209w4"></script>
+<script src="shared/lockups-data.js?v=20261209w4"></script>
+<script src="shared/stage.js?v=20261209w4"></script>
+<script src="shared/app.js?v=20261209w4"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -420,6 +420,17 @@
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
     setTimeout(() => { dragged = false; }, 0);
   });
+  /* trackpad / wheel horizontal scroll acts like a swipe (Mason 2026-12-09): the first few px of a horizontal gesture snap one card
+     left or right; the rest of that gesture (incl. its momentum) is ignored until the wheel has been quiet for 220ms (and 650ms have passed since the snap) */
+  let wAcc = 0, wLock = false, wQuiet = 0, wAt = 0;
+  hero.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;   // vertical page scroll passes through
+    e.preventDefault();
+    clearTimeout(wQuiet); wQuiet = setTimeout(() => { wLock = false; wAcc = 0; }, Math.max(220, wAt + 650 - performance.now()));   // at least 650ms per snap
+    if (wLock) return;
+    wAcc += e.deltaX;
+    if (Math.abs(wAcc) > 14) { wLock = true; wAt = performance.now(); lastGo = 0; go(index + (wAcc > 0 ? 1 : -1)); }
+  }, { passive: false });
   addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") go(index + 1); else if (e.key === "ArrowLeft") go(index - 1); else return;
     e.preventDefault();
