@@ -156,7 +156,7 @@
   .btn svg.st { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .btn--primary { background: #fff; color: #000; }
   .btn--primary:hover { background: #e3e3e6; }
-  .btn--round, .btn--sq, .btn--ico { background: rgba(255,255,255,.2); color: #fff; }
+  .btn--round, .btn--sq, .btn--ico { background: rgba(255,255,255,.2); color: #fff; -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }   /* Mason 2026-12-09: blur behind secondaries for legibility */
   .btn--round:hover, .btn--sq:hover, .btn--ico:hover { background: rgba(255,255,255,.34); }
   .stagger > * { animation: rise .6s var(--ease) both; animation-delay: .25s; }
   .mw.now .stagger > * { animation: none; }
@@ -185,7 +185,7 @@
   .lk .ctas { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; }
   .lk .btn { height: 42px; padding: 0 22px 0 18px; border-radius: 7px; gap: 8px; font: 600 15px/1 var(--f-ui); }
   .lk .btn svg { width: 17px; height: 17px; }
-  .lk .btn--ico { width: 42px; padding: 0; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .lk .btn--ico { width: 42px; padding: 0; }
   .lk .btn--ico svg { width: 19px; height: 19px; }
 
   /* ---------- Rails (template) ---------- */
