@@ -237,10 +237,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209wa"></script>
-<script src="shared/lockups-data.js?v=20261209wa"></script>
-<script src="shared/stage.js?v=20261209wa"></script>
-<script src="shared/app.js?v=20261209wa"></script>
+<script src="shared/data.js?v=20261209wb"></script>
+<script src="shared/lockups-data.js?v=20261209wb"></script>
+<script src="shared/stage.js?v=20261209wb"></script>
+<script src="shared/app.js?v=20261209wb"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -397,19 +397,21 @@
     const mb = c.querySelector(".mw:not(.out) .meta-block"); if (!mb) return;
     const logo = mb.querySelector(".logo"), ctas = mb.querySelector(".ctas");
     tok.hidden = [...mb.children].filter((e) => e !== logo && e !== ctas);
-    tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: 450, easing: "ease", fill: "forwards" })));
-    tok.logo = logo; tok.dy = 0;
-    if (logo && ctas) {
-      const dy = ctas.offsetTop - (logo.offsetTop + logo.offsetHeight) - Math.round(32 * G.s / .72);   // 32px above the buttons at 1920, scaled below
-      if (dy > 2) { tok.dy = dy; tok.anims.push(logo.animate([{ transform: "none" }, { transform: `translateY(${dy.toFixed(1)}px)` }], { duration: 700, delay: 150, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" })); }
-    }
-    /* web: pointing at the buttons brings the full lockup back (TV: moving between CTAs) */
-    ctas && ctas.addEventListener("mouseenter", () => reveal(tok), { once: true });
+    tok.logo = logo; tok.dy = 0; tok.open = true;
+    if (logo && ctas) { const dy = ctas.offsetTop - (logo.offsetTop + logo.offsetHeight) - Math.round(32 * G.s / .72); if (dy > 2) tok.dy = dy; }   // 32px above the buttons at 1920, scaled below
+    /* web (Mason 2026-12-09): the cursor anywhere on the lockup stack brings the meta back; leaving it collapses again */
+    let t = 0;
+    mb.addEventListener("mouseenter", () => { clearTimeout(t); setOpen(tok, true); });
+    mb.addEventListener("mouseleave", () => { clearTimeout(t); t = setTimeout(() => setOpen(tok, false), 350); });
+    if (!mb.matches(":hover")) setOpen(tok, false);
   }
-  function reveal(tok) {
-    if (tr !== tok || !tok.hidden || tok.revealed) return; tok.revealed = true;
-    if (tok.logo && tok.dy) tok.anims.push(tok.logo.animate([{ transform: `translateY(${tok.dy.toFixed(1)}px)` }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" }));
-    tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: 150, easing: "ease", fill: "forwards" })));
+  /* open = full lockup; closed = logo glides down to the buttons and the meta fades. Starts from wherever it is, so it can reverse mid-move. */
+  function setOpen(tok, open) {
+    if (tr !== tok || !tok.hidden || tok.open === open) return; tok.open = open;
+    const ease = "cubic-bezier(.2,.7,.2,1)";
+    if (tok.logo && tok.dy) { const from = getComputedStyle(tok.logo).transform;
+      tok.anims.push(tok.logo.animate([{ transform: from }, { transform: open ? "none" : `translateY(${tok.dy.toFixed(1)}px)` }], { duration: open ? 550 : 700, delay: open ? 0 : 150, easing: ease, fill: "forwards" })); }
+    tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: open ? 1 : 0 }], { duration: 450, delay: open ? 120 : 0, easing: "ease", fill: "forwards" })));
   }
   function stopTrailer(now) {
     const t = tr; if (!t) return; tr = null; clearTimeout(t.t); t.stopDraw = true;
