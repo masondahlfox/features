@@ -62,6 +62,7 @@
   body.is-trailer .gbgs { opacity: 0; }
   .gbg, .gc { position: absolute; left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); transition: transform .8s var(--ease), opacity .8s var(--ease); will-change: transform, opacity; }
   .snap { transition: none !important; }
+  .hero.scrub .gc *, .hero.scrub .gbg { transition: none !important; }   /* drag scrubbing: layers follow the gesture 1:1 */
   /* art window: full page width, 60px above the card; card and backdrop draw the same art in the same box so it runs on across the card edge */
   .gbx, .gc .ab { position: absolute; left: calc(-1 * var(--cx)); top: -60px; width: var(--W); height: calc(var(--ch) + 200px); }
   .gbx { -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }
@@ -230,10 +231,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w7"></script>
-<script src="shared/lockups-data.js?v=20261209w7"></script>
-<script src="shared/stage.js?v=20261209w7"></script>
-<script src="shared/app.js?v=20261209w7"></script>
+<script src="shared/data.js?v=20261209w8"></script>
+<script src="shared/lockups-data.js?v=20261209w8"></script>
+<script src="shared/stage.js?v=20261209w8"></script>
+<script src="shared/app.js?v=20261209w8"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -318,13 +319,17 @@
     if (G.lr) {
       /* LR: the lockup rides with its card (C15): the outgoing one stays on its card while it slides away */
       cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".mw:not(.out)").forEach((o) => { const t = prev != null && j === prev ? 800 : 0; setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 380); }, t); }); });
-      h.querySelectorAll(".mw").forEach((o) => o.remove());
-      h.insertAdjacentHTML("beforeend", `<div class="mw${prev != null ? " now" : ""}">${HK.metaBlock(D[i], { noSponsor: true, unfocused: true })}</div>`);
+      const pre = h.querySelector(".mw.pre");   // built (and faded in) by the drag: keep it, it simply stays
+      h.querySelectorAll(".mw").forEach((o) => { if (o !== pre) o.remove(); });
+      if (pre) { pre.classList.remove("pre"); pre.style.opacity = ""; }
+      else h.insertAdjacentHTML("beforeend", `<div class="mw${prev != null ? " now" : ""}">${HK.metaBlock(D[i], { noSponsor: true, unfocused: true })}</div>`);
     } else {
       /* mobile: the old lockup fades, the new one fades + rises in (A7) */
       cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".lk:not(.leave)").forEach((o) => { o.classList.add("leave"); setTimeout(() => o.remove(), 400); }); });
-      h.querySelectorAll(".lk").forEach((o) => o.remove());
-      h.insertAdjacentHTML("beforeend", AK.lockup(D[i], prev != null ? "enter" : ""));
+      const pre = h.querySelector(".lk.pre");
+      h.querySelectorAll(".lk").forEach((o) => { if (o !== pre) o.remove(); });
+      if (pre) { pre.classList.remove("pre", "leave"); pre.style.opacity = ""; }
+      else h.insertAdjacentHTML("beforeend", AK.lockup(D[i], prev != null ? "enter" : ""));
       const bt = h.querySelector(".lk .ctas"); if (bt) bt.querySelectorAll(".btn--ico").forEach((b) => b.setAttribute("role", "button"));
     }
     armTrailer(i);
@@ -416,20 +421,57 @@
   /* Drag / scroll tracking (Mason 2026-12-09): the row first follows the gesture a little (transform only, no transition),
      then snaps to the next / previous card past a threshold, or springs back if the gesture stops short. */
   const STEP = () => G.cw + G.gap;
+  /* Scrub (Mason 2026-12-09): while the row follows the gesture, the incoming neighbour un-blurs (sharp art, sponsor, lockup fade in)
+     and the outgoing card does the reverse, in step with the drag. Opacity only. */
+  const LAYERS = ".ab, .art, .spon";
+  function scrub(c, p, lockup) {   // p: 0 = peek look (blurred, no lockup), 1 = selected look
+    c.querySelectorAll(LAYERS).forEach((e) => { e.style.opacity = p; });
+    c.querySelector(".pk").style.opacity = 1 - p;
+    c.querySelector(".fog").style.opacity = .3 * (1 - p);
+    c._bg.style.opacity = p;
+    if (lockup) lockup.style.opacity = p;
+  }
+  function preview(c, j) {   // the neighbour's lockup, built once per drag, hidden until scrubbed in
+    const h = c.querySelector(".host"), sel = G.lr ? ".mw.pre" : ".lk.pre";
+    let el = h.querySelector(sel);
+    if (!el) {
+      if (G.lr) h.insertAdjacentHTML("beforeend", `<div class="mw now pre" style="opacity:0">${HK.metaBlock(D[j], { noSponsor: true, unfocused: true })}</div>`);
+      else h.insertAdjacentHTML("beforeend", AK.lockup(D[j], "pre").replace('class="lk ', 'style="opacity:0" class="lk '));
+      el = h.querySelector(sel);
+    }
+    return el;
+  }
+  const curLockup = () => cards[index].querySelector(G.lr ? ".mw:not(.out):not(.pre)" : ".lk:not(.leave):not(.pre)");
   function follow(px) {
-    if ((px < 0 && index === N - 1) || (px > 0 && index === 0)) px *= .3;   // ends of the row: it gives a little, then springs back
+    const edge = (px < 0 && index === N - 1) || (px > 0 && index === 0);
+    if (edge) px *= .3;   // ends of the row: it gives a little, then springs back
+    hero.classList.add("scrub");
     cards.forEach((c, j) => {
       const k = rel(j, index); if (Math.abs(k) > 1) return;
       c.classList.add("snap"); c._bg.classList.add("snap");
       c.style.transform = c._bg.style.transform = `translateX(${k * STEP() + px}px)`;
       if (k === -1 && !moved) c.style.opacity = px > 0 ? Math.min(1, px / 40) : 0;   // the previous card shows as it is pulled in
     });
+    const p = edge ? 0 : Math.min(1, Math.abs(px) / (STEP() * .45)), nj = index + (px < 0 ? 1 : -1);
+    scrub(cards[index], 1 - p, curLockup());
+    cards.forEach((c, j) => { if (j !== index && j !== nj) { const pre = c.querySelector(".pre"); if (pre) pre.remove(); if (Math.abs(rel(j, index)) <= 1) scrub(c, 0); } });
+    if (!edge && nj >= 0 && nj < N) scrub(cards[nj], p, preview(cards[nj], nj));
+  }
+  function unscrub() {   // hand every layer back to the stylesheet; its transitions finish the move from wherever the drag left it
+    hero.classList.remove("scrub");
+    cards.forEach((c) => { c.querySelectorAll(LAYERS + ", .pk, .fog").forEach((e) => { e.style.opacity = ""; }); c._bg.style.opacity = ""; });
   }
   function settle(dir) {   // dir: +1 next, -1 previous, 0 spring back
     cards.forEach((c) => { c.classList.remove("snap"); c._bg.classList.remove("snap"); });
     void wrap.offsetWidth;
-    const t = index + dir;
-    if (dir && t >= 0 && t <= N - 1) { lastGo = 0; go(t); } else cards.forEach((c, j) => put(c, rel(j, index)));   // past the first / last title: spring back
+    unscrub();
+    const t = index + dir, cl = curLockup();
+    if (dir && t >= 0 && t <= N - 1) { if (cl) { cl.style.transition = "opacity .35s ease"; cl.style.opacity = 0; } lastGo = 0; go(t); }
+    else {   // spring back: previews fade away, the current lockup returns
+      cards.forEach((c, j) => put(c, rel(j, index)));
+      if (cl) { cl.style.transition = "opacity .4s ease"; cl.style.opacity = ""; setTimeout(() => { cl.style.transition = ""; }, 450); }
+      wrap.querySelectorAll(".pre").forEach((e) => { e.style.transition = "opacity .35s ease"; e.style.opacity = 0; setTimeout(() => e.remove(), 380); });
+    }
   }
   let sx = null, sy = 0, dragged = false, dx = 0;
   hero.addEventListener("pointerdown", (e) => { if (e.button !== 0 || e.target.closest(".btn, .aud")) return; sx = e.clientX; sy = e.clientY; dx = 0; dragged = false; });
