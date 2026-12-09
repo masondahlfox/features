@@ -40,8 +40,18 @@ body.bare .sbar, body.bare .island { display: none; }
 .welcome { position: absolute; left: 0; right: 0; top: 192px; text-align: center; }
 .welcome small { display: block; font: 400 17px/1 var(--f); color: var(--grey); }
 .welcome h1 { margin-top: 14px; font: 500 29px/34px var(--f); letter-spacing: -.01em; color: #e9e9ea; }
-.orb { position: absolute; left: 110px; top: 347px; width: 182px; height: 182px; border-radius: 50%; overflow: hidden; background: #000; }
-.orb video, .orb img { width: 100%; height: 100%; object-fit: cover; }
+/* AskFOX orb, coded (no video): grey metal sphere, light bands of blue / amber / white drifting around it, black pill in the middle.
+   Motion is transform-only (rotating gradient layers) under a static blur. */
+.orb { position: absolute; left: 110px; top: 347px; width: 182px; height: 182px; }
+.fx { position: relative; border-radius: 50%; overflow: hidden; isolation: isolate;
+  background: radial-gradient(circle at 50% 45%, #a9adb5 0%, #82868e 50%, #55585f 80%, #2a2b30 100%); }
+.fx .l { position: absolute; inset: -30%; filter: blur(calc(var(--d) * .055)); will-change: transform; }
+.fx .l1 { background: conic-gradient(from 0deg, transparent 0 6%, #0d2f9a 12%, #2f6bff 17%, #b9d3ff 23%, transparent 31% 50%, #fff1dc 55%, #ff8a2a 60%, #5a2608 66%, transparent 73% 100%); animation: orbspin 9s linear infinite; }
+.fx .l2 { background: conic-gradient(from 120deg, transparent 0 22%, #f4f6fb 28%, transparent 35% 62%, #3b7bff 69%, #0a1f63 75%, transparent 82%); animation: orbspin 13s linear infinite reverse; opacity: .9; }
+.fx .l3 { inset: 10%; border-radius: 50%; background: radial-gradient(circle at 50% 80%, #fff3e0 0, rgba(255,190,120,.5) 18%, transparent 45%); animation: orbspin 7s linear infinite; transform-origin: 50% 40%; }
+.fx::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 calc(var(--d) * .08) rgba(0,0,0,.55); z-index: 2; }
+.fx .pill { position: absolute; z-index: 3; left: 50%; top: 50%; width: 22%; height: 62%; transform: translate(-50%, -50%); border-radius: 999px; background: #050506; box-shadow: 0 0 calc(var(--d) * .04) rgba(0,0,0,.6); }
+@keyframes orbspin { to { transform: rotate(360deg); } }
 .prompts { position: absolute; left: 0; right: 0; top: 680px; height: 42px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .prompts .track { display: flex; gap: 8px; width: max-content; animation: marquee 48s linear infinite; }
 @keyframes marquee { to { transform: translateX(-50%); } }
@@ -68,6 +78,9 @@ body.bare .sbar, body.bare .island { display: none; }
 .tab { flex: 1; height: 52px; border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 600 11px/1 var(--f); color: #fff; }
 .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .tab.on { flex: 1.15; background: #050506; }
+.tabs { transition: opacity .25s var(--ease); }
+.device:not([data-view="land"]) .tabs { opacity: 0; pointer-events: none; }
+.ask.low { top: 806px; }
 
 /* Search panel (Trending / Suggested) */
 .panel { position: absolute; left: 16px; right: 16px; top: 76px; }
@@ -105,13 +118,13 @@ body.bare .sbar, body.bare .island { display: none; }
 .kbfoot svg { width: 28px; height: 28px; }
 
 /* Results */
-.res { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 0 16px 230px; }
+.res { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 0 16px 150px; }
 .res::-webkit-scrollbar { display: none; }
 .back { position: absolute; z-index: 40; left: 10px; top: 72px; width: 36px; height: 36px; display: grid; place-items: center; }
 .back svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .res h1 { margin-top: 128px; font: 500 26px/1.1 var(--f); letter-spacing: -.01em; }
-.think { width: 45px; height: 45px; margin-top: 46px; border-radius: 50%; overflow: hidden; }
-.think video { width: 100%; height: 100%; object-fit: cover; }
+.think { width: 45px; height: 45px; margin-top: 46px; }
+.think .fx .l1, .think .fx .l2 { animation-duration: 2.4s; }
 .answer { margin-top: 18px; font: 400 15.5px/22px var(--f); color: #fff; min-height: 66px; }
 .answer span { opacity: 0; transition: opacity .25s; }
 .answer span.on { opacity: 1; }
@@ -148,7 +161,7 @@ body.bare .sbar, body.bare .island { display: none; }
 .kal .mk b { font-weight: 500; color: #fff; }
 .kal svg.spark { display: block; width: 100%; height: 70px; margin-top: 14px; }
 
-.fadebot { position: absolute; z-index: 30; left: 0; right: 0; bottom: 0; height: 170px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.85) 55%, #000); pointer-events: none; }
+.fadebot { position: absolute; z-index: 30; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.85) 55%, #000); pointer-events: none; }
 
 /* Where to Watch sheet */
 .scrim { position: absolute; z-index: 100; inset: 0; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity .35s var(--ease); }
@@ -160,7 +173,8 @@ body.bare .sbar, body.bare .island { display: none; }
 .grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.28); margin: 0 auto 14px; }
 .sh-head { position: relative; padding: 4px 20px 16px; border-bottom: 1px solid var(--line); }
 .sh-head h2 { font: 700 22px/1.1 var(--f); letter-spacing: -.01em; }
-.sh-head p { margin-top: 7px; font: 400 13.5px/1.3 var(--f); color: var(--grey); display: flex; align-items: center; gap: 6px; }
+.sh-game { margin-top: 10px; font: 600 17px/1.2 var(--f); color: #d1d1d6; }
+.sh-head p { margin-top: 4px; font: 400 13.5px/1.3 var(--f); color: var(--grey); display: flex; align-items: center; gap: 6px; }
 .sh-head p img { height: 18px; width: auto; }
 .sh-head p .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--grey); }
 .sh-x { position: absolute; right: 16px; top: 0; width: 32px; height: 32px; border-radius: 50%; background: #2a2a2d; display: grid; place-items: center; }
@@ -185,7 +199,7 @@ body.bare .sbar, body.bare .island { display: none; }
 </style>
 </head>
 <body>
-<div class="device" id="dev">
+<div class="device" id="dev" data-view="land">
   <div class="sbar"><b>12:23</b><span>
     <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
     <svg viewBox="0 0 16 12"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.4 10.4 0 0 0 8 .3 10.4 10.4 0 0 0 .7 3.2L2 4.6a8.5 8.5 0 0 1 6-2.4Zm0 3.8c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.6 6.6 0 0 0 8 4.1c-1.8 0-3.4.7-4.7 1.8l1.3 1.4C5.5 6.5 6.7 6 8 6Zm0 3.7 2-2.1A2.9 2.9 0 0 0 8 7.9c-.8 0-1.5.3-2 .7l2 2.1Z"/></svg>
@@ -196,7 +210,7 @@ body.bare .sbar, body.bare .island { display: none; }
   <!-- 1 · Landing -->
   <section class="view on" id="vLand">
     <div class="welcome"><small>Welcome Back</small><h1>Search. Browse.<br>Discover.</h1></div>
-    <div class="orb"><video src="assets/orb.mp4?v=2" poster="assets/orb.jpg?v=1" autoplay muted loop playsinline></video></div>
+    <div class="orb"><div class="fx" style="--d:182px;width:182px;height:182px"><i class="l l1"></i><i class="l l2"></i><i class="l l3"></i><i class="pill"></i></div></div>
     <div class="prompts"><div class="track" id="track"></div></div>
   </section>
 
@@ -224,7 +238,7 @@ body.bare .sbar, body.bare .island { display: none; }
     <button class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
     <div class="res" id="res">
       <h1 id="q">Cowboys game</h1>
-      <div class="think" id="think"><video src="assets/orb.mp4?v=2" autoplay muted loop playsinline></video></div>
+      <div class="think" id="think"><div class="fx" style="--d:45px;width:45px;height:45px"><i class="l l1"></i><i class="l l2"></i><i class="l l3"></i><i class="pill"></i></div></div>
       <p class="answer" id="answer" hidden></p>
       <div class="card" id="game">
         <h3>Coming Up Next <svg viewBox="0 0 20 20"><path d="M4 13l6-6 6 6"/></svg></h3>
@@ -283,7 +297,8 @@ body.bare .sbar, body.bare .island { display: none; }
     <div class="grab"></div>
     <div class="sh-head">
       <h2>Where to Watch</h2>
-      <p>Cowboys vs. Rams<span class="dot"></span>Sun 4:25p<span class="dot"></span>CBS</p>
+      <div class="sh-game">Cowboys vs. Rams</div>
+      <p>Sun 4:25p<span class="dot"></span>CBS</p>
       <button class="sh-x" id="shX"><svg viewBox="0 0 14 14"><path d="M2 2l10 10M12 2 2 12"/></svg></button>
     </div>
     <div class="sh-sec">Streaming options</div>
@@ -317,7 +332,7 @@ body.bare .sbar, body.bare .island { display: none; }
   /* ---------- state ---------- */
   const ask = $('#ask'), kb = $('#kb'), typedEl = $('#typed'), ph = $('#ph'), go = $('#go');
   let text = '', shift = true, view = 'land', genTimers = [];
-  const show = id => { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); };
+  const show = id => { dev.dataset.view = {vLand:'land',vSearch:'search',vRes:'res'}[id]; ask.classList.toggle('low', id === 'vRes'); document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); };
 
   function render() {
     typedEl.textContent = text;
