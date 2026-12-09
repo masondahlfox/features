@@ -110,7 +110,7 @@
   .gc .refl > video.top { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .gc .refl > canvas { position: absolute; left: 0; top: 0; width: 100%; display: block; }
   .gc .refl > .tint { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 100%); }
-  body.m.is-trailer .gc.cur .scrim { opacity: 0; }
+  body.m.is-trailer .hero .gc.cur .scrim { opacity: 0; }
 
   /* audio toggle while the trailer plays: frosted circle */
   .aud { position: absolute; z-index: 7; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff;
@@ -189,7 +189,12 @@
   .lk .btn--ico svg { width: 19px; height: 19px; }
 
   /* ---------- Rails (template) ---------- */
-  .rails { position: relative; z-index: 3; padding-bottom: 96px; }
+  .rails { position: relative; z-index: 3; }
+  /* Promo unit (Mason 2026-12-09): the same Glass Card hero again below the last rail, one random title per load, to show the unit is modular.
+     Same geometry, art window, backdrop and lockup as the top hero; one card only, so no peeks, swiping or trailer. */
+  .promo { position: relative; z-index: 2; height: max(calc(var(--ch) + 60px + 96px), calc(var(--abH) + 24px)); margin-top: calc(var(--rowGap, 64px) - 60px); overflow: clip; }
+  .promo .gbg, .promo .gc { left: var(--M); top: 60px; transition: none; will-change: auto; }
+  .promo .gc { cursor: default; }
   .rail + .rail { margin-top: var(--rowGap, 64px); }
   .rail h2 { padding: 0 var(--M); display: flex; align-items: center; gap: 10px; font: 700 24px/1 var(--f-ui); letter-spacing: -.01em; }
   body.m .rail h2 { font-size: 20px; gap: 8px; }
@@ -235,6 +240,7 @@
 </header>
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
+<section class="promo" id="promo" aria-label="Promo"></section>
 
 <script src="shared/data.js?v=20261209wj"></script>
 <script src="shared/lockups-data.js?v=20261209wj"></script>
@@ -306,6 +312,17 @@
     moved = false;
     show(index, null);
     buildRails();
+    buildPromo();
+  }
+
+  /* ---------- Promo unit: one random title per page load (kept across resizes) ---------- */
+  const PROMO = Math.floor(Math.random() * N);
+  function buildPromo() {
+    const d = D[PROMO], el = $("#promo");
+    el.innerHTML = `<div class="gbg"><div class="gbx">${layers(d)}</div></div>
+      <div class="gc cur"><div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
+      ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div><div class="fog"></div><div class="rim"></div></div>`;
+    el.querySelector(".host").innerHTML = G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: true, unfocused: true })}</div>` : AK.lockup(d, "");
   }
 
   /* slot k: 0 = the card; 1 = next card peeking at the right; -1 = previous card peeking at the left (after the first move) */
