@@ -236,10 +236,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209wg"></script>
-<script src="shared/lockups-data.js?v=20261209wg"></script>
-<script src="shared/stage.js?v=20261209wg"></script>
-<script src="shared/app.js?v=20261209wg"></script>
+<script src="shared/data.js?v=20261209wh"></script>
+<script src="shared/lockups-data.js?v=20261209wh"></script>
+<script src="shared/stage.js?v=20261209wh"></script>
+<script src="shared/app.js?v=20261209wh"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -298,7 +298,7 @@
       gbgs.insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx">${layers(d)}</div></div>`);
       c._bg = gbgs.lastElementChild;
       const a = c.querySelector(".aud");
-      if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = Math.round(G.cw * 1.238 * 9 / 16 + 16) + "px"; }
+      if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = "16px"; }   // top-right: the video now ends mid-lockup, so below it would sit on the lockup
       return c;
     });
     moved = false;
@@ -368,14 +368,20 @@
          across the seam; layer 0 is the sharp mirror from the seam down, stronger blurs fade in lower down */
       const r = document.createElement("div"); r.className = "refl";
       main = mkVid(src, "top"); r.append(main); c.querySelector(".art").append(r); tok.vids.push(main); tok.refl = r;
-      const W = c.clientWidth * 1.238, hv = W * 9 / 16, H = c.clientHeight + 60, dpr = Math.min(2, window.devicePixelRatio || 1);
+      /* Mason 2026-12-09 (web small): the sharp video always ends at the middle of the lockup, so the mirrored blur sits behind its lower half.
+         Video box = seam tall, at least the card's width (16:9 cover, centred; a wide card crops the video's top and bottom a little). */
+      const cr = c.getBoundingClientRect(), lk = c.querySelector(".lk:not(.leave)"), lr = lk ? lk.getBoundingClientRect() : null;
+      const hv = Math.round(lr ? lr.top + lr.height / 2 - cr.top : cr.height * .55), W = Math.max(c.clientWidth, hv * 16 / 9), H = c.clientHeight + 60, dpr = Math.min(2, window.devicePixelRatio || 1);
+      r.style.left = ((c.clientWidth - W) / 2) + "px"; r.style.width = W + "px";
+      Object.assign(main.style, { height: hv + "px", aspectRatio: "auto", objectFit: "cover" });
       const L = [[0, 0, 0, dpr], [3, 0, 26, .5], [8, 16, 70, .34], [16, 54, 135, .25], [28, 110, 210, .25]];
       const cv = L.map(([bl, r0, r1, res]) => { const e = document.createElement("canvas");
         e.width = Math.round(W * res); e.height = Math.round(H * res); e.style.height = H + "px";
         if (bl) { e.style.filter = `blur(${bl}px) saturate(1.1)`; const m = `linear-gradient(180deg, transparent ${(hv + r0).toFixed(1)}px, #000 ${(hv + r1).toFixed(1)}px)`; e.style.webkitMaskImage = e.style.maskImage = m; }
         r.append(e); return e; });
       const tint = document.createElement("div"); tint.className = "tint"; tint.style.top = hv + "px"; r.append(tint);
-      const paint = (e) => { const x = e.getContext("2d"), cw = e.width, th = cw * 9 / 16, vw = main.videoWidth, vh = main.videoHeight, sy = Math.round(vh * .006), sh = vh - sy - Math.round(vh * .014);
+      const paint = (e) => { const x = e.getContext("2d"), cw = e.width, th = e.width * hv / W, vw = main.videoWidth, vh = main.videoHeight;
+        const e0 = Math.round(vh * .006), e1 = Math.round(vh * .014), sh = Math.min(vh - e0 - e1, vw * hv / W), sy = e0 + (vh - e0 - e1 - sh) / 2;   // same cover crop as the sharp video
         for (let k = 0; k * th < e.height; k++) { if (k % 2) { x.save(); x.translate(0, (k + 1) * th); x.scale(1, -1); x.drawImage(main, 0, sy, vw, sh, 0, 0, cw, th); x.restore(); } else x.drawImage(main, 0, sy, vw, sh, 0, k * th, cw, th); } };
       const tick = () => { if (tok.stopDraw) return; if (main.readyState >= 2) cv.forEach(paint);
         if (main.requestVideoFrameCallback) main.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
