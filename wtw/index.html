@@ -40,9 +40,9 @@ body.bare .sbar, body.bare .island { display: none; }
 .welcome { position: absolute; left: 0; right: 0; top: 192px; text-align: center; }
 .welcome small { display: block; font: 400 17px/1 var(--f); color: var(--grey); }
 .welcome h1 { margin-top: 14px; font: 500 29px/34px var(--f); letter-spacing: -.01em; color: #e9e9ea; }
-/* AskFOX orb = Mason's AI insight animation (assets/ui/ai-insight.webm, mp4 fallback), the same file the hero app lockups use */
+/* AskFOX orb = Mason's FOX companion animation, 500px source (wtw/assets/fox-companion.webm, h264 mp4 fallback). No upscaling, no blur. */
 .orb { position: absolute; left: 110px; top: 347px; width: 182px; height: 182px; }
-video.ai { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; clip-path: circle(50%); background: #000; }
+video.ai { width: 100%; height: 100%; object-fit: cover; background: #000; }
 .prompts { position: absolute; left: 0; right: 0; top: 680px; height: 42px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .prompts .track { display: flex; gap: 8px; width: max-content; animation: marquee 48s linear infinite; }
 @keyframes marquee { to { transform: translateX(-50%); } }
@@ -199,7 +199,7 @@ video.ai { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; cli
   <!-- 1 · Landing -->
   <section class="view on" id="vLand">
     <div class="welcome"><small>Welcome Back</small><h1>Search. Browse.<br>Discover.</h1></div>
-    <div class="orb"><video class="ai" autoplay muted loop playsinline><source src="../assets/ui/ai-insight.webm?v=1" type="video/webm"><source src="../assets/ui/ai-insight.mp4?v=1" type="video/mp4"></video></div>
+    <div class="orb"><video class="ai" autoplay muted loop playsinline><source src="assets/fox-companion.webm?v=1" type="video/webm"><source src="assets/fox-companion.mp4?v=1" type="video/mp4"></video></div>
     <div class="prompts"><div class="track" id="track"></div></div>
   </section>
 
@@ -227,7 +227,7 @@ video.ai { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; cli
     <button class="back" id="back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
     <div class="res" id="res">
       <h1 id="q">Cowboys game</h1>
-      <div class="think" id="think"><video class="ai" autoplay muted loop playsinline><source src="../assets/ui/ai-insight.webm?v=1" type="video/webm"><source src="../assets/ui/ai-insight.mp4?v=1" type="video/mp4"></video></div>
+      <div class="think" id="think"><video class="ai" autoplay muted loop playsinline><source src="assets/fox-companion.webm?v=1" type="video/webm"><source src="assets/fox-companion.mp4?v=1" type="video/mp4"></video></div>
       <p class="answer" id="answer" hidden></p>
       <div class="card" id="game">
         <h3>Coming Up Next <svg viewBox="0 0 20 20"><path d="M4 13l6-6 6 6"/></svg></h3>
