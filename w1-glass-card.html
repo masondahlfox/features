@@ -231,10 +231,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w8"></script>
-<script src="shared/lockups-data.js?v=20261209w8"></script>
-<script src="shared/stage.js?v=20261209w8"></script>
-<script src="shared/app.js?v=20261209w8"></script>
+<script src="shared/data.js?v=20261209w9"></script>
+<script src="shared/lockups-data.js?v=20261209w9"></script>
+<script src="shared/stage.js?v=20261209w9"></script>
+<script src="shared/app.js?v=20261209w9"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -256,6 +256,7 @@
     let ch;
     if (lr) ch = Math.min(W >= 1920 ? 761 : 725, Math.max(460, H - cy - 150));        // template: rail heading at 905 (1920+) / 869 (960-1919)
     else ch = Math.min(618, W >= 600 ? 618 : Math.round(cw * 1.63), Math.max(440, H - cy - 110));   // rail heading at 732
+    ch = Math.round(ch * 1.15);   // Mason 2026-12-09: hero ~15% taller than the template's black area at every breakpoint
     const s = W >= 1920 ? .72 : W >= 1280 ? .64 : .6;    // LR lockup scale from the TV (1920 at 10 ft) lockup
     const pad = W >= 1280 ? 56 : 44;
     const n = W >= 1920 ? 6 : W >= 1280 ? 5 : W >= 960 ? 4 : 3, tg = lr ? 28 : 16;
