@@ -92,7 +92,8 @@ const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document
 /* FALLBACK (Mason 2026-12-08): content with only a 16:9 (logo baked in). The card and backdrop become a blurred, tinted wash of that image,
    the image itself sits as a rounded 16:9 tile on the right, and the lockup drops the sponsor and title logo. It still fades to the video preview. */
 const FALLBACK = { "best-medicine": "assets/titles/best-medicine/wide.jpg" };
-const SRC = (d) => FALLBACK[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
+const KEY_LR = new Set(["jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]); /* Mason 2026-12-09: right-weighted LR art */
+const SRC = (d) => FALLBACK[d.id] || (KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : `assets/titles/${d.id}/key-16x9.jpg`);
 const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${SRC(d)}" alt="" draggable="false">`).join("");
 
 const cards = K.data.map((d, j) => {

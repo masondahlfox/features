@@ -270,7 +270,9 @@
     return { W, H, lr, M, navH, cx: M, cy, cw, ch, gap, s, pad, tw, tg, hw, headGap: lr ? 56 : 42 };
   }
 
-  const artSrc = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
+  /* Mason 2026-12-09: LR (left-aligned lockup) uses right-weighted key art; mobile keeps key-16x9 / portrait. */
+  const KEY_LR = new Set(["jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
+  const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
   const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
   const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
   const layers = (d) => G.lr ? `<div class="t">${imgs(d)}</div><div class="t m">${imgs(d)}</div>` : imgs(d);   // LR: art + its mirror below
