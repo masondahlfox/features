@@ -110,7 +110,7 @@
   .gc .refl > video.top { position: absolute; left: 0; top: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
   .gc .refl > canvas { position: absolute; left: 0; top: 0; width: 100%; display: block; }
   .gc .refl > .tint { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 100%); }
-  body.m.is-trailer .hero .gc.cur .scrim { opacity: 0; }
+  body.m.is-trailer .hero .gc.cur .scrim, body.m .promo.is-trailer .gc .scrim { opacity: 0; }
 
   /* audio toggle while the trailer plays: frosted circle */
   .aud { position: absolute; z-index: 7; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff;
@@ -195,6 +195,12 @@
   .promo { position: relative; z-index: 2; height: max(calc(var(--ch) + 60px + 96px), calc(var(--abH) + 24px)); margin-top: calc(var(--rowGap, 64px) - 60px); overflow: clip; }
   .promo .gbg, .promo .gc { left: var(--M); top: 60px; transition: none; will-change: auto; }
   .promo .gc { cursor: default; }
+  .promo .gbg { transition: opacity .7s ease; }
+  .promo.is-trailer .gbg { opacity: 0; }
+  /* its own trailer backdrop: the blurred trailer behind the card, masked like the art backdrop (the page backdrop belongs to the top hero) */
+  .promo .pbg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }
+  .promo .pbg video { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(48px) saturate(1.15); transition: opacity 1s ease; }
+  .promo .pbg video.on { opacity: .3; }
   .rail + .rail { margin-top: var(--rowGap, 64px); }
   .rail h2 { padding: 0 var(--M); display: flex; align-items: center; gap: 10px; font: 700 24px/1 var(--f-ui); letter-spacing: -.01em; }
   body.m .rail h2 { font-size: 20px; gap: 8px; }
@@ -319,11 +325,23 @@
   const PROMO = Math.floor(Math.random() * N);
   function buildPromo() {
     const d = D[PROMO], el = $("#promo");
-    el.innerHTML = `<div class="gbg"><div class="gbx">${layers(d)}</div></div>
+    stopPromo(true);
+    el.innerHTML = `<div class="pbg"></div><div class="gbg"><div class="gbx">${layers(d)}</div></div>
       <div class="gc cur"><div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
-      ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div><div class="fog"></div><div class="rim"></div></div>`;
+      ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div>
+      <button class="aud" type="button" title="Sound">${AUD_OFF}</button><div class="fog"></div><div class="rim"></div></div>`;
+    const c = el.querySelector(".gc"), a = c.querySelector(".aud");
+    if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = Math.round(G.ch / 2 + 16) + "px"; }
     el.querySelector(".host").innerHTML = G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: true, unfocused: true })}</div>` : AK.lockup(d, "");
+    if (promoSeen) armPromo();
   }
+  /* the promo works just like the top hero (Mason 2026-12-09): 4s still, then its trailer (LR collapse + hover meta, mobile mirrored blur, mute button).
+     It runs while the unit is on screen and stops when it scrolls away. */
+  let ptr = null, promoSeen = false;
+  function armPromo() { stopPromo(); const c = $("#promo .gc"); if (!c) return; const tok = ptr = { i: PROMO, c, promo: true, anims: [], vids: [] }; tok.t = setTimeout(() => startTrailer(tok), 4000); }
+  function stopPromo(now) { const t = ptr; if (!t) return; ptr = null; endTrailer(t, now); }
+  new IntersectionObserver((es) => es.forEach((e) => { promoSeen = e.isIntersecting; if (promoSeen) { if (!ptr) armPromo(); } else stopPromo(); }), { threshold: .5 }).observe($("#promo"));
+  $("#promo").addEventListener("click", (e) => { const a = e.target.closest(".aud"); if (a) toggleAudio(a); });
 
   /* slot k: 0 = the card; 1 = next card peeking at the right; -1 = previous card peeking at the left (after the first move) */
   const rel = (j, i) => j - i;   // no looping (Mason 2026-12-09): the row stops at the first and last title
@@ -377,9 +395,10 @@
     tok.t = setTimeout(() => startTrailer(tok), 4000);
   }
   function mkVid(src, cls) { const v = document.createElement("video"); Object.assign(v, { src, muted: true, loop: true, playsInline: true, autoplay: true, preload: "auto" }); v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); if (cls) v.className = cls; return v; }
+  const alive = (tok) => tok === tr || tok === ptr;
   function startTrailer(tok) {
-    if (tr !== tok) return;
-    const c = cards[tok.i], src = `assets/titles/${D[tok.i].id}/video.mp4`;
+    if (!alive(tok)) return;
+    const c = tok.c || cards[tok.i], src = `assets/titles/${D[tok.i].id}/video.mp4`;
     let main;
     if (G.lr) { main = mkVid(src, "trl"); c.querySelector(".art").append(main); tok.vids.push(main); }
     else {
@@ -405,11 +424,11 @@
         if (main.requestVideoFrameCallback) main.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
       main.addEventListener("playing", tick, { once: true });
     }
-    const bg = mkVid(src, "bgv"); bgx.append(bg); tok.vids.push(bg); tok.bg = bg;
+    const bg = mkVid(src, "bgv"); (tok.promo ? $("#promo .pbg") : bgx).append(bg); tok.vids.push(bg); tok.bg = bg;
     main.addEventListener("playing", () => {
-      if (tr !== tok) return;
+      if (!alive(tok)) return;
       tok.vids.forEach((v) => { if (v !== main) { try { v.currentTime = main.currentTime; } catch (e) {} v.play().catch(() => {}); } });
-      (tok.refl || main).classList.add("on"); bg.classList.add("on"); body.classList.add("is-trailer");
+      (tok.refl || main).classList.add("on"); bg.classList.add("on"); (tok.promo ? $("#promo") : body).classList.add("is-trailer");
       const a = c.querySelector(".aud"); a.classList.add("on"); a.innerHTML = audioOn ? AUD_ON : AUD_OFF;
       if (audioOn) { main.muted = false; main.play().catch(() => { main.muted = true; }); }
       if (G.lr) collapse(tok, c);
@@ -430,26 +449,30 @@
   }
   /* open = full lockup; closed = logo glides down to the buttons and the meta fades. Starts from wherever it is, so it can reverse mid-move. */
   function setOpen(tok, open) {
-    if (tr !== tok || !tok.hidden || tok.open === open) return; tok.open = open;
+    if (!alive(tok) || !tok.hidden || tok.open === open) return; tok.open = open;
     const ease = "cubic-bezier(.2,.7,.2,1)";
     if (tok.logo && tok.dy) { const from = getComputedStyle(tok.logo).transform;
       tok.anims.push(tok.logo.animate([{ transform: from }, { transform: open ? "none" : `translateY(${tok.dy.toFixed(1)}px)` }], { duration: open ? 550 : 700, delay: open ? 0 : 150, easing: ease, fill: "forwards" })); }
     tok.hidden.forEach((e) => tok.anims.push(e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: open ? 1 : 0 }], { duration: 450, delay: open ? 120 : 0, easing: "ease", fill: "forwards" })));
   }
-  function stopTrailer(now) {
-    const t = tr; if (!t) return; tr = null; clearTimeout(t.t); t.stopDraw = true;
-    body.classList.remove("is-trailer");
-    cards.forEach((c) => c.querySelector(".aud").classList.remove("on"));
+  function stopTrailer(now) { const t = tr; if (!t) return; tr = null; endTrailer(t, now); }
+  function endTrailer(t, now) {
+    clearTimeout(t.t); t.stopDraw = true;
+    if (t.promo) { $("#promo").classList.remove("is-trailer"); t.c.querySelector(".aud").classList.remove("on");
+      if (t.anims) t.anims.forEach((a) => a.cancel()); }   // the promo stays on its card: its lockup opens again
+    else { body.classList.remove("is-trailer"); cards.forEach((c) => c.querySelector(".aud").classList.remove("on")); }
     const els = [...t.vids.filter((v) => v.classList.contains("trl") || v.classList.contains("bgv")), t.refl].filter(Boolean);
     els.forEach((e) => e.classList.remove("on"));
     setTimeout(() => { t.vids.forEach((v) => { v.pause(); v.remove(); }); t.refl && t.refl.remove(); }, now ? 0 : 800);
     /* the outgoing lockup keeps its collapse while it slides away; anims are dropped with it */
   }
 
+  function toggleAudio(a) { audioOn = !audioOn; a.innerHTML = audioOn ? AUD_ON : AUD_OFF; const v = a.parentElement.querySelector("video.trl, video.top"); if (v) { v.muted = !audioOn; v.play().catch(() => {}); } }
+
   /* ---------- Input: click a peek, drag/swipe the hero, arrow keys ---------- */
   wrap.addEventListener("click", (e) => {
     const a = e.target.closest(".aud");
-    if (a) { audioOn = !audioOn; a.innerHTML = audioOn ? AUD_ON : AUD_OFF; const v = a.parentElement.querySelector("video.trl, video.top"); if (v) { v.muted = !audioOn; v.play().catch(() => {}); } return; }
+    if (a) { toggleAudio(a); return; }
     const c = e.target.closest(".gc");
     if (c && !c.classList.contains("cur") && !dragged) go(+c.dataset.j);
   });
