@@ -57,7 +57,7 @@
   body.m .nav__icons button, body.m .nav__icons svg { width: 22px; height: 22px; }
 
   /* ---------- Hero ---------- */
-  .hero { position: relative; z-index: 2; height: var(--heroH, 900px); overflow: hidden; touch-action: pan-y; user-select: none; }
+  .hero { position: relative; z-index: 2; height: var(--heroH, 900px); overflow-x: clip; overflow-y: visible; touch-action: pan-y; user-select: none; }
   .gbgs { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity .7s ease; }
   body.is-trailer .gbgs { opacity: 0; }
   .gbg, .gc { position: absolute; left: var(--cx); top: var(--cy); width: var(--cw); height: var(--ch); transition: transform .8s var(--ease), opacity .8s var(--ease); will-change: transform, opacity; }
@@ -67,6 +67,12 @@
   .gbx, .gc .ab { position: absolute; left: calc(-1 * var(--cx)); top: -60px; width: var(--W); height: calc(var(--ch) + 200px); }
   .gbx { -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }
   .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
+  /* LR (Mason 2026-12-09): no fade or blur toward the bottom. The 16:9 art continues below itself as a mirrored copy, so the
+     backdrop runs on under the card and into the rails with full detail on the right; blur only comes in from the left. */
+  body.lr .gbx, body.lr .gc .ab { height: var(--abH); }
+  body.lr .gbx::after { background: rgba(0,0,0,.5); }
+  .ab .t, .gbx .t { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--W) * 9 / 16); }
+  .ab .t.m, .gbx .t.m { top: calc(var(--W) * 9 / 16 - 1px); transform: scaleY(-1); }
   .gbx img, .gc .ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* progressive blur: LR = strongest at the left under the lockup; mobile = sharp top to blurred bottom */
   .p1 { filter: blur(6px); } .p2 { filter: blur(16px); } .p3 { filter: blur(34px) saturate(1.1); }
@@ -90,7 +96,7 @@
   .gc .fog { position: absolute; inset: 0; z-index: 6; background: #070708; opacity: .3; pointer-events: none; transition: opacity .6s var(--ease); }
   .gc.cur .fog { opacity: 0; }
   .gc .scrim { position: absolute; inset: 0; pointer-events: none; }
-  body.lr .gc .scrim { background: linear-gradient(90deg, rgba(8,8,10,.72) 0%, rgba(8,8,10,.42) 30%, rgba(8,8,10,0) 58%), linear-gradient(0deg, rgba(8,8,10,.55) 0%, rgba(8,8,10,0) 45%); }
+  body.lr .gc .scrim { background: linear-gradient(90deg, rgba(8,8,10,.72) 0%, rgba(8,8,10,.42) 30%, rgba(8,8,10,0) 58%); }   /* left only: no bottom darkening */
   body.m .gc .scrim { background: linear-gradient(180deg, rgba(20,20,22,0) 44%, rgba(20,20,22,.45) 70%, rgba(20,20,22,.62) 100%); }
   .gc .rim { position: absolute; inset: 0; z-index: 5; border-radius: inherit; pointer-events: none; padding: 1.5px;
     background: linear-gradient(135deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 70%, rgba(255,255,255,.28) 100%);
@@ -231,10 +237,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w9"></script>
-<script src="shared/lockups-data.js?v=20261209w9"></script>
-<script src="shared/stage.js?v=20261209w9"></script>
-<script src="shared/app.js?v=20261209w9"></script>
+<script src="shared/data.js?v=20261209wa"></script>
+<script src="shared/lockups-data.js?v=20261209wa"></script>
+<script src="shared/stage.js?v=20261209wa"></script>
+<script src="shared/app.js?v=20261209wa"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -267,7 +273,8 @@
 
   const artSrc = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
   const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
-  const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
+  const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
+  const layers = (d) => G.lr ? `<div class="t">${imgs(d)}</div><div class="t m">${imgs(d)}</div>` : imgs(d);   // LR: art + its mirror below
 
   function build() {
     stopTrailer(true);
@@ -275,11 +282,13 @@
     body.classList.toggle("lr", G.lr); body.classList.toggle("m", !G.lr);
     const v = { "--W": G.W + "px", "--M": G.M + "px", "--navH": G.navH + "px", "--cx": G.cx + "px", "--cy": G.cy + "px", "--cw": G.cw + "px", "--ch": G.ch + "px",
       "--s": G.s, "--pad": G.pad + "px", "--tw": G.tw + "px", "--hw": G.hw + "px", "--gap": G.tg + "px", "--heroH": (G.cy + G.ch + G.headGap) + "px",
-      "--bgH": (G.cy + G.ch + 360) + "px", "--rowGap": (G.lr ? 64 : 48) + "px" };
+      "--bgH": (G.cy + G.ch + 360) + "px", "--abH": (60 + G.ch + G.headGap + 420) + "px", "--rowGap": (G.lr ? 64 : 48) + "px" };
     Object.entries(v).forEach(([k, x]) => root.style.setProperty(k, x));
     /* backdrop mask: fades in from the art box top (60 above the card) to 110 inside it, out again toward the card's bottom edge */
     const T = Math.min(170, G.ch * .3), B = 60 + G.ch;
     root.style.setProperty("--gmask", `linear-gradient(180deg, transparent 0, rgba(0,0,0,.2) ${T * .32}px, rgba(0,0,0,.66) ${T * .68}px, #000 ${T}px, #000 ${B - T}px, rgba(0,0,0,.66) ${B - T * .68}px, rgba(0,0,0,.2) ${B - T * .32}px, transparent ${B}px)`);
+    if (G.lr) { const E = B + G.headGap + 420;   // LR: solid past the card's bottom edge, then a long fade down behind the rails
+      root.style.setProperty("--gmask", `linear-gradient(180deg, transparent 0, rgba(0,0,0,.2) ${T * .32}px, rgba(0,0,0,.66) ${T * .68}px, #000 ${T}px, #000 ${B + 40}px, rgba(0,0,0,.66) ${B + 40 + (E - B - 40) * .35}px, rgba(0,0,0,.2) ${B + 40 + (E - B - 40) * .7}px, transparent ${E}px)`); }
     wrap.innerHTML = ""; gbgs.innerHTML = "";
     cards = D.map((d, j) => {
       wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="pk" src="${artSrc(d)}" alt="">
