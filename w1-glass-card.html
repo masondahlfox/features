@@ -192,13 +192,16 @@
   .rails { position: relative; z-index: 3; }
   /* Promo unit (Mason 2026-12-09): the same Glass Card hero again below the last rail, one random title per load, to show the unit is modular.
      Same geometry, art window, backdrop and lockup as the top hero; one card only, so no peeks, swiping or trailer. */
-  .promo { position: relative; z-index: 2; height: max(calc(var(--ch) + 60px + 96px), calc(var(--abH) + 24px)); margin-top: calc(var(--rowGap, 64px) - 60px); overflow: clip; }
+  .promo { position: relative; z-index: 2; height: calc(var(--ch) + 60px + 96px); margin-top: calc(var(--rowGap, 64px) - 60px); overflow: clip; }
   .promo .gbg, .promo .gc { left: var(--M); top: 60px; transition: none; will-change: auto; }
   .promo .gc { cursor: default; }
   .promo .gbg { transition: opacity .7s ease; }
   .promo.is-trailer .gbg { opacity: 0; }
   /* its own trailer backdrop: the blurred trailer behind the card, masked like the art backdrop (the page backdrop belongs to the top hero) */
-  .promo .pbg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }
+  .promo .pbg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* Mason 2026-12-09: the promo's backdrop (still art + trailer) fades the same above and below the card, so it blends equally into
+     the units on both sides. Only the fade changes; the art sits exactly where it does in the top hero. */
+  .promo .gbx, .promo .pbg { -webkit-mask-image: var(--pmask); mask-image: var(--pmask); }
   .promo .pbg video { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(48px) saturate(1.15); transition: opacity 1s ease; }
   .promo .pbg video.on { opacity: .3; }
   .rail + .rail { margin-top: var(--rowGap, 64px); }
@@ -326,6 +329,9 @@
   function buildPromo() {
     const d = D[PROMO], el = $("#promo");
     stopPromo(true);
+    /* symmetric fade, in promo coordinates (card top at 60): in over the 60px above the card + T into it, out the same way at the bottom */
+    const T = Math.min(170, G.ch * .3), Z = G.ch + 120;
+    el.style.setProperty("--pmask", `linear-gradient(180deg, transparent 0, rgba(0,0,0,.2) ${T * .32}px, rgba(0,0,0,.66) ${T * .68}px, #000 ${T}px, #000 ${Z - T}px, rgba(0,0,0,.66) ${Z - T * .68}px, rgba(0,0,0,.2) ${Z - T * .32}px, transparent ${Z}px)`);
     el.innerHTML = `<div class="pbg"></div><div class="gbg"><div class="gbx">${layers(d)}</div></div>
       <div class="gc cur"><div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
       ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div>
