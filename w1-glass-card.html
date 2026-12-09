@@ -204,6 +204,17 @@
   .promo .gbx .t0.u { top: calc(1px - var(--ch) - 200px); transform: scaleY(-1); }
   .promo .gbx .t0.d { top: calc(var(--ch) + 199px); transform: scaleY(-1); }
   .promo .gc { cursor: default; }
+  /* countdown (promo only; Mason's Rams vs Eagles reference): big bold white numbers, colons, small grey uppercase labels below */
+  .promo .cd { position: absolute; z-index: 4; top: var(--pad); right: var(--pad); display: flex; align-items: flex-start; gap: calc(14px * var(--s)); color: #fff; filter: drop-shadow(0 2px 12px rgba(0,0,0,.45)); }
+  .promo .cd__u { display: flex; flex-direction: column; align-items: center; min-width: calc(66px * var(--s)); }
+  .promo .cd__u b { font: 700 calc(54px * var(--s))/1 var(--f-ui); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .promo .cd__u i { margin-top: calc(10px * var(--s)); font: 500 calc(19px * var(--s))/1 var(--f-ui); font-style: normal; text-transform: uppercase; letter-spacing: .02em; color: rgba(255,255,255,.62); }
+  .promo .cd__c { font: 700 calc(36px * var(--s))/1 var(--f-ui); line-height: calc(54px * var(--s)); color: rgba(255,255,255,.85); transform: translateY(-4%); }
+  body.m .promo .cd { top: 18px; right: 18px; gap: 6px; }
+  body.m .promo .cd__u { min-width: 30px; }
+  body.m .promo .cd__u b { font-size: 24px; }
+  body.m .promo .cd__u i { margin-top: 5px; font-size: 10px; }
+  body.m .promo .cd__c { font-size: 16px; line-height: 24px; }
   .promo .gbg { transition: opacity .7s ease; }
   .promo.is-trailer .gbg { opacity: 0; }
   /* its own trailer backdrop: the blurred trailer behind the card, masked like the art backdrop (the page backdrop belongs to the top hero) */
@@ -336,8 +347,25 @@
 
   /* ---------- Promo unit: always Jets vs Bears (Mason 2026-12-09) ---------- */
   const PROMO = (() => { const q = new URLSearchParams(location.search).get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.max(0, D.findIndex((d) => d.id === "jets-bears")); })();   // Mason 2026-12-09: always Jets vs Bears (?promo=<id> overrides)
+  /* Promo only (Mason 2026-12-09): the lockup always advertises an upcoming game (Game / Upcoming state, never Live or random), with a
+     live countdown to kickoff at the top right of the card. Kickoff = the next Sunday 1pm (local) at least a day away. */
+  const KICKOFF = (() => { const t = new Date(); t.setHours(13, 0, 0, 0); t.setDate(t.getDate() + ((7 - t.getDay()) % 7)); while (t - Date.now() < 864e5) t.setDate(t.getDate() + 7); return t; })();
+  function promoItem() {
+    const base = D[PROMO], st = (window.HERO_LOCKUPS && HERO_LOCKUPS.states.game) || {}, up = st["Upcoming"];
+    if (!up || base.id !== "jets-bears") return base;   // ?promo=<other id> keeps that title's own lockup
+    const v = { ...up, meta: ["Sun 1pm"] };
+    return { ...base, lockup: v, type: "show", status: { badge: v.badge[1], kind: "new" }, meta: [v.net, ...v.meta], tagline: v.tag || "",
+      ctas: v.ctas.map((c, i) => i === 0 ? { label: c.label, icon: c.icon } : { icon: c.icon, label: c.icon }) };
+  }
+  function tickCountdown() {
+    const u = [...document.querySelectorAll("#promo .cd__u b")]; if (!u.length) return;
+    let sec = Math.max(0, Math.floor((KICKOFF - Date.now()) / 1000));
+    const v = [Math.floor(sec / 86400), Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60];
+    u.forEach((b, n) => { const t = n ? String(v[n]).padStart(2, "0") : String(v[n]); if (b.textContent !== t) b.textContent = t; });
+  }
+  setInterval(tickCountdown, 1000);
   function buildPromo() {
-    const d = D[PROMO], el = $("#promo");
+    const d = promoItem(), el = $("#promo");
     stopPromo(true);
     /* symmetric fade, in promo coordinates (card top at 60): in over the 60px above the card + T into it, out the same way at the bottom */
     /* Mason 2026-12-09: solid across the card, then the same long fade above and below it (as the hero's fade under its card) */
@@ -352,7 +380,9 @@
     el.innerHTML = `<div class="pbg"></div><div class="gbg"><div class="gbx">${ext}</div></div>
       <div class="gc cur"><div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
       ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div>
+      <div class="cd" aria-label="Countdown to kickoff">${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>
       <button class="aud" type="button" title="Sound">${AUD_OFF}</button><div class="fog"></div><div class="rim"></div></div>`;
+    tickCountdown();
     const c = el.querySelector(".gc"), a = c.querySelector(".aud");
     if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = Math.round(G.ch / 2 + 16) + "px"; }
     el.querySelector(".host").innerHTML = G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: true, unfocused: true })}</div>` : AK.lockup(d, "");
