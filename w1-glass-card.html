@@ -334,8 +334,8 @@
     buildPromo();
   }
 
-  /* ---------- Promo unit: one random title per page load (kept across resizes) ---------- */
-  const PROMO = (() => { const q = new URLSearchParams(location.search).get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.floor(Math.random() * N); })();   // ?promo=<id> pins it
+  /* ---------- Promo unit: always Jets vs Bears (Mason 2026-12-09) ---------- */
+  const PROMO = (() => { const q = new URLSearchParams(location.search).get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.max(0, D.findIndex((d) => d.id === "jets-bears")); })();   // Mason 2026-12-09: always Jets vs Bears (?promo=<id> overrides)
   function buildPromo() {
     const d = D[PROMO], el = $("#promo");
     stopPromo(true);
