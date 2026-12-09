@@ -286,7 +286,7 @@
     let ch;
     if (lr) ch = Math.min(W >= 1920 ? 761 : 725, Math.max(460, H - cy - 150));        // template: rail heading at 905 (1920+) / 869 (960-1919)
     else ch = Math.min(618, W >= 600 ? 618 : Math.round(cw * 1.63), Math.max(440, H - cy - 110));   // rail heading at 732
-    ch = Math.round(ch * 1.15);   // Mason 2026-12-09: hero ~15% taller than the template's black area at every breakpoint
+    ch = Math.round(ch * 1.15 * 1.2);   // Mason 2026-12-09: hero ~15% taller than the template's black area, then another 20% (hero + promo)
     const s = W >= 1920 ? .72 : W >= 1280 ? .64 : .6;    // LR lockup scale from the TV (1920 at 10 ft) lockup
     const pad = W >= 1280 ? 56 : 44;
     const n = W >= 1920 ? 6 : W >= 1280 ? 5 : W >= 960 ? 4 : 3, tg = lr ? 28 : 16;
