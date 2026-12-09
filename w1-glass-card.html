@@ -16,7 +16,7 @@
        rails >=960: 80 side margin, 28 gap, 6 / 5 / 4 tiles across (1920+ / 1280 / 960); <=959: 32 margin, 16 gap, 3 tiles at 600, 45vw at 360
              heading 24px bold (20px small), 25 above the tiles; tile labels 16px, 19 below the 16:9 art
      Hero: above 959 = the TV (C15) glass card with its left-aligned lockup; 959 and below = the app (A7) glass card, centered lockup.
-     Mouse/touch: click a peek card, drag/swipe the hero, the chevron button (large), or the arrow keys. No auto-advance. */
+     Mouse/touch: click a peek card, drag/swipe the hero, or the arrow keys (no chevron button on web, Mason 2026-12-09). No auto-advance. */
   :root { --ink: #fff; --ink-2: rgba(255,255,255,.82); --ink-3: rgba(255,255,255,.55); --live: #9e0022; --live-hot: #e0102f; --tagline: #4be34b;
     --f-ui: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; --ease: cubic-bezier(.2,.8,.2,1);
     --M: 80px; --gap: 28px; --tw: 270px; --hw: 227px; }
@@ -230,16 +230,15 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w2"></script>
-<script src="shared/lockups-data.js?v=20261209w2"></script>
-<script src="shared/stage.js?v=20261209w2"></script>
-<script src="shared/app.js?v=20261209w2"></script>
+<script src="shared/data.js?v=20261209w3"></script>
+<script src="shared/lockups-data.js?v=20261209w3"></script>
+<script src="shared/stage.js?v=20261209w3"></script>
+<script src="shared/app.js?v=20261209w3"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
   Object.keys(AK.FALLBACK).forEach((k) => delete AK.FALLBACK[k]);   // web shows every title with its own art + logo
   const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
-  const CHEV = '<svg class="st" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>';
   const AUD_ON = AK.AUDIO_ON, AUD_OFF = AK.AUDIO_OFF;
   const $ = (s) => document.querySelector(s), body = document.body, root = document.documentElement;
   const hero = $("#hero"), wrap = $("#wrap"), gbgs = $("#gbgs"), bgx = $("#bgx");
@@ -321,8 +320,6 @@
       cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".mw:not(.out)").forEach((o) => { const t = prev != null && j === prev ? 800 : 0; setTimeout(() => { o.classList.add("out"); setTimeout(() => o.remove(), 380); }, t); }); });
       h.querySelectorAll(".mw").forEach((o) => o.remove());
       h.insertAdjacentHTML("beforeend", `<div class="mw${prev != null ? " now" : ""}">${HK.metaBlock(D[i], { noSponsor: true, unfocused: true })}</div>`);
-      const row = h.querySelector(".mw:last-child .ctas");
-      if (row) row.insertAdjacentHTML("beforeend", `<span class="btn btn--round btn--chev" title="Next">${CHEV}</span>`);
     } else {
       /* mobile: the old lockup fades, the new one fades + rises in (A7) */
       cards.forEach((c, j) => { if (j !== i) c.querySelectorAll(".lk:not(.leave)").forEach((o) => { o.classList.add("leave"); setTimeout(() => o.remove(), 400); }); });
@@ -408,11 +405,10 @@
     /* the outgoing lockup keeps its collapse while it slides away; anims are dropped with it */
   }
 
-  /* ---------- Input: click a peek, the chevron, drag/swipe the hero, arrow keys ---------- */
+  /* ---------- Input: click a peek, drag/swipe the hero, arrow keys ---------- */
   wrap.addEventListener("click", (e) => {
     const a = e.target.closest(".aud");
     if (a) { audioOn = !audioOn; a.innerHTML = audioOn ? AUD_ON : AUD_OFF; const v = a.parentElement.querySelector("video.trl, video.top"); if (v) { v.muted = !audioOn; v.play().catch(() => {}); } return; }
-    if (e.target.closest(".btn--chev")) return go(index + 1);
     const c = e.target.closest(".gc");
     if (c && !c.classList.contains("cur") && !dragged) go(+c.dataset.j);
   });
