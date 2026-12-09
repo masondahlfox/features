@@ -16,7 +16,7 @@
        rails >=960: 80 side margin, 28 gap, 6 / 5 / 4 tiles across (1920+ / 1280 / 960); <=959: 32 margin, 16 gap, 3 tiles at 600, 45vw at 360
              heading 24px bold (20px small), 25 above the tiles; tile labels 16px, 19 below the 16:9 art
      Hero: above 959 = the TV (C15) glass card with its left-aligned lockup; 959 and below = the app (A7) glass card, centered lockup.
-     Mouse/touch: click a peek card, drag/swipe or trackpad-scroll the hero (snaps one card), or the arrow keys (no chevron button on web, Mason 2026-12-09). No auto-advance. */
+     Mouse/touch: click a peek card, drag/swipe or trackpad-scroll the hero (follows a little, then snaps one card or springs back), or the arrow keys (no chevron button on web, Mason 2026-12-09). No auto-advance. */
   :root { --ink: #fff; --ink-2: rgba(255,255,255,.82); --ink-3: rgba(255,255,255,.55); --live: #9e0022; --live-hot: #e0102f; --tagline: #4be34b;
     --f-ui: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; --ease: cubic-bezier(.2,.8,.2,1);
     --M: 80px; --gap: 28px; --tw: 270px; --hw: 227px; }
@@ -230,10 +230,10 @@
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 
-<script src="shared/data.js?v=20261209w4"></script>
-<script src="shared/lockups-data.js?v=20261209w4"></script>
-<script src="shared/stage.js?v=20261209w4"></script>
-<script src="shared/app.js?v=20261209w4"></script>
+<script src="shared/data.js?v=20261209w5"></script>
+<script src="shared/lockups-data.js?v=20261209w5"></script>
+<script src="shared/stage.js?v=20261209w5"></script>
+<script src="shared/app.js?v=20261209w5"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -412,24 +412,47 @@
     const c = e.target.closest(".gc");
     if (c && !c.classList.contains("cur") && !dragged) go(+c.dataset.j);
   });
-  let sx = null, sy = 0, dragged = false;
-  hero.addEventListener("pointerdown", (e) => { if (e.button !== 0 || e.target.closest(".btn, .aud")) return; sx = e.clientX; sy = e.clientY; dragged = false; });
-  addEventListener("pointermove", (e) => { if (sx != null && Math.abs(e.clientX - sx) > 10) dragged = true; });
-  addEventListener("pointerup", (e) => {
-    if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
+  /* Drag / scroll tracking (Mason 2026-12-09): the row first follows the gesture a little (transform only, no transition),
+     then snaps to the next / previous card past a threshold, or springs back if the gesture stops short. */
+  const STEP = () => G.cw + G.gap;
+  function follow(px) {
+    cards.forEach((c, j) => {
+      const k = rel(j, index); if (Math.abs(k) > 1) return;
+      c.classList.add("snap"); c._bg.classList.add("snap");
+      c.style.transform = c._bg.style.transform = `translateX(${k * STEP() + px}px)`;
+      if (k === -1 && !moved) c.style.opacity = px > 0 ? Math.min(1, px / 40) : 0;   // the previous card shows as it is pulled in
+    });
+  }
+  function settle(dir) {   // dir: +1 next, -1 previous, 0 spring back
+    cards.forEach((c) => { c.classList.remove("snap"); c._bg.classList.remove("snap"); });
+    void wrap.offsetWidth;
+    if (dir) { lastGo = 0; go(index + dir); } else cards.forEach((c, j) => put(c, rel(j, index)));
+  }
+  let sx = null, sy = 0, dragged = false, dx = 0;
+  hero.addEventListener("pointerdown", (e) => { if (e.button !== 0 || e.target.closest(".btn, .aud")) return; sx = e.clientX; sy = e.clientY; dx = 0; dragged = false; });
+  addEventListener("pointermove", (e) => {
+    if (sx == null) return; dx = e.clientX - sx;
+    if (!dragged && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - sy)) dragged = true;
+    if (dragged) follow(dx * .85);
+  });
+  addEventListener("pointerup", () => {
+    if (sx == null) return; sx = null;
+    if (dragged) settle(Math.abs(dx) > Math.min(140, STEP() * .18) ? (dx < 0 ? 1 : -1) : 0);
     setTimeout(() => { dragged = false; }, 0);
   });
-  /* trackpad / wheel horizontal scroll acts like a swipe (Mason 2026-12-09): the first few px of a horizontal gesture snap one card
-     left or right; the rest of that gesture (incl. its momentum) is ignored until the wheel has been quiet for 220ms (and 650ms have passed since the snap) */
+  /* trackpad / wheel horizontal scroll: the row tracks the scroll (damped, capped), snaps one card once it passes the threshold,
+     springs back if the gesture ends short of it; the rest of a gesture that snapped (incl. momentum) is ignored */
+  const W_SNAP = 120, W_DAMP = .55;
   let wAcc = 0, wLock = false, wQuiet = 0, wAt = 0;
   hero.addEventListener("wheel", (e) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;   // vertical page scroll passes through
     e.preventDefault();
-    clearTimeout(wQuiet); wQuiet = setTimeout(() => { wLock = false; wAcc = 0; }, Math.max(220, wAt + 650 - performance.now()));   // at least 650ms per snap
+    clearTimeout(wQuiet);
+    wQuiet = setTimeout(() => { if (!wLock && wAcc) settle(0); wLock = false; wAcc = 0; }, wLock ? Math.max(220, wAt + 650 - performance.now()) : 140);
     if (wLock) return;
     wAcc += e.deltaX;
-    if (Math.abs(wAcc) > 14) { wLock = true; wAt = performance.now(); lastGo = 0; go(index + (wAcc > 0 ? 1 : -1)); }
+    if (Math.abs(wAcc) > W_SNAP / W_DAMP) { const d = wAcc > 0 ? 1 : -1; wLock = true; wAt = performance.now(); wAcc = 0; settle(d); }
+    else follow(-wAcc * W_DAMP);
   }, { passive: false });
   addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") go(index + 1); else if (e.key === "ArrowLeft") go(index - 1); else return;
