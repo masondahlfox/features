@@ -27,4 +27,9 @@
     T("baywatch", { focusX: 0.6, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch" }),
     T("murder-small-town", { focusX: 0.55, accent: "#6f9fb8", typeLabel: "Drama Series", logoAlt: "Murder in a Small Town" }),
   ];
+  /* Asset Testing (Mason 2026-12-10): ?set=asset-test keeps only the four new titles, in this order (/multihero/<platform>/asset-test/). */
+  if (new URLSearchParams(location.search).get("set") === "asset-test") {
+    const ids = ["memory-of-a-killer", "big-ten-championship", "jesse-watters", "fox-news-at-night"];
+    window.HERO_DATA = ids.map((id) => window.HERO_DATA.find((d) => d.id === id)).filter(Boolean);
+  }
 })();
