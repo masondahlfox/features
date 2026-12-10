@@ -184,7 +184,8 @@
         kit.refreshHud(); return true;
       },
       next(manual) { return api.go(i + 1, 1, manual); },
-      prev(manual) { return api.go(i - 1, -1, manual); },
+      /* LR loop is forward-only (Mason 2026-12-10): Right past the last title wraps to the first; Left on the first title does nothing */
+      prev(manual) { return i > 0 ? api.go(i - 1, -1, manual) : false; },
       toggle() { paused = !paused; kit.refreshHud(); },
       setPaused(v) { paused = v; kit.refreshHud(); },
       restartTimer() { elapsed = 0; },

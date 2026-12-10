@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261208zl">
+<link rel="stylesheet" href="shared/base.css?v=20261210a">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
@@ -82,10 +82,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261208zl"></script>
-<script src="shared/lockups-data.js?v=20261208zl"></script>
-<script src="shared/art.js?v=20261202a"></script>
-<script src="shared/stage.js?v=20261208zl"></script>
+<script src="shared/data.js?v=20261210a"></script>
+<script src="shared/lockups-data.js?v=20261210a"></script>
+<script src="shared/art.js?v=20261210a"></script>
+<script src="shared/stage.js?v=20261210a"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
@@ -108,17 +108,19 @@ const cards = K.data.map((d, j) => {
 });
 
 /* slot k: 0 = the card; 1 = next card peeking at the right edge; -1 = previous card peeking at the left (after the first move) */
-const STEP = 1704; let moved = false;
+const STEP = 1704; let moved = false, at = 0;
 const put = (c, k) => {
   c.style.transform = `translateX(${k * STEP}px)`;
-  c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;
+  c.style.opacity = k === 0 || k === 1 || (k === -1 && moved && at > 0) ? 1 : 0;   // no left peek on the first title (Left does nothing there)
   c.style.zIndex = 10 - Math.abs(k);
   c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;   // backdrop rides with its card and crossfades
 };
-const rel = (j, i) => j - i;   // no looping (Mason 2026-12-09): stops at the first and last title
+/* forward-only loop (Mason 2026-12-10): Right past the last title brings the first back in from the right; Left on the first does nothing */
+const rel = (j, i) => { const k = (j - i + N) % N; return k === N - 1 && N > 2 ? -1 : k; };
 
 function show(i, prev) {
   if (prev != null && prev !== i) moved = true;
+  at = i;
   cards.forEach((c, j) => {
     const k = rel(j, i), was = prev == null ? k : rel(j, prev);
     c.classList.toggle("cur", k === 0);
@@ -142,7 +144,7 @@ function show(i, prev) {
   /* LR (Mason 2026-12-08): a › chevron as the last button. OK (or a click) on it moves to the next card and focus stays on it,
      so repeated presses cycle through the cards without stepping across the buttons each time. */
   const row = nw.querySelector(".ctas"), sq = row && row.querySelector(".btn:not(.btn--primary)");
-  if (row && i < N - 1) row.insertAdjacentHTML("beforeend", `<span class="btn ${sq ? [...sq.classList].filter((c) => c !== "btn" && c !== "is-focused").join(" ") : "btn--sq"} btn--chev" title="Next">${CHEV}</span>`);
+  if (row) row.insertAdjacentHTML("beforeend", `<span class="btn ${sq ? [...sq.classList].filter((c) => c !== "btn" && c !== "is-focused").join(" ") : "btn--sq"} btn--chev" title="Next">${CHEV}</span>`);
   if (prev != null) nw.classList.add("now");   // rides in with the card: fully visible from the start of the slide
   void nw.offsetWidth; nw.classList.add("is-active");
 }
@@ -154,11 +156,6 @@ const chevNext = () => {
   K.focus.setCta(Math.max(0, b.length - 1));   // focus stays on the chevron (its index can change with the new title's buttons)
 };
 K.onKey((e) => {
-  /* last title: Right on the last button stays put (no looping, Mason 2026-12-09) */
-  if (e.key === "ArrowRight" && K.zone === "hero" && K.rot.index === N - 1) {
-    const b = [...document.querySelectorAll(".gc.cur .mw:not(.out):not(.leaving) .ctas .btn")];
-    if (K.focus.cta >= b.length - 1) return true;
-  }
   if (e.key !== "Enter" || K.zone !== "hero") return false;
   const b = [...document.querySelectorAll(".gc.cur .mw:not(.out):not(.leaving) .ctas .btn")];
   if (!b.length || Math.min(K.focus.cta, b.length - 1) !== b.length - 1 || !b[b.length - 1].classList.contains("btn--chev")) return false;
@@ -167,8 +164,7 @@ K.onKey((e) => {
 document.addEventListener("click", (e) => { if (e.target.closest(".btn--chev")) chevNext(); });
 
 K.rot = K.Rotator({ count: N, minGap: 900, durationFor: () => 8000, onChange: (i, prev) => show(i, prev) });
-/* no looping (Mason 2026-12-09): Right past the last button on the last title and Left on the first title do nothing */
-{ const r = K.rot, g = r.go.bind(r); r.next = (m) => r.index < N - 1 ? g(r.index + 1, 1, m) : false; r.prev = (m) => r.index > 0 ? g(r.index - 1, -1, m) : false; }
+/* forward-only loop (Mason 2026-12-10): next wraps last -> first; prev stops at the first title (Rotator default in shared/stage.js) */
 K.trailerCfg = {
   host: () => document.querySelector(".gc.cur .art"),
   root: () => document.querySelector(".gc.cur .mw:not(.out):not(.leaving) .meta-block"),
