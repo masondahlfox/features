@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limelight · Web 02 · Center Stage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261210p">
+<style>
+  /* 02 Center Stage (Limelight web option, Mason 2026-12-10): one title owns a full-bleed band, edge to edge (no card, no corners).
+     The art fades into the page at the top and bottom, the lockup is centered at the bottom, the countdown centered at the top.
+     The trailer plays across the whole band. */
+  .ll--stage .u { position: relative; height: var(--uh); }
+  .stage-art { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
+  .stage-art .media { position: absolute; inset: 0; background: none; }
+  .stage-art .scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 42%, rgba(0,0,0,.5) 68%, rgba(0,0,0,.72) 100%); }
+  .stage-cd { position: absolute; z-index: 3; left: 50%; top: var(--pt); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: calc(14px * var(--s) / .72);
+    --cdN: calc(64px * var(--s) / .72); --cdL: calc(17px * var(--s) / .72); --cdG: calc(12px * var(--s) / .72); filter: drop-shadow(0 2px 14px rgba(0,0,0,.5)); }
+  .stage-lk { position: absolute; z-index: 3; left: 50%; bottom: var(--pb); transform: translateX(-50%); width: min(calc(980px * var(--s)), 90%); }
+  .stage-lk .meta-block { align-items: center; text-align: center; }
+  .stage-lk .meta-block .logo { transform-origin: center bottom; }
+  .stage-lk .meta-block .meta { justify-content: center; }
+  .stage-lk .meta-block .insight { text-align: left; }
+  .stage-lk .meta-block .sponsor img { height: calc(30px * var(--s)); width: auto; }
+  .ll--stage .aud { right: var(--M); bottom: var(--pb); }
+  body.m .stage-cd { position: static; transform: none; margin-top: 28px; --cdN: 30px; --cdL: 10px; --cdG: 5px; gap: 8px; }
+  body.m .stage-lk { width: calc(100% - 40px); }
+  body.m .stage-art .media { bottom: auto; height: 64%; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+  body.m .ll--stage .aud { right: 20px; bottom: auto; top: 20%; }
+</style>
+</head>
+<body class="lr">
+<script src="limelight/shared/data.js?v=20261210p"></script>
+<script src="limelight/shared/lockups-data.js?v=20261210p"></script>
+<script src="limelight/shared/stage.js?v=20261210p"></script>
+<script src="limelight/shared/app.js?v=20261210p"></script>
+<script src="limelight/shared/promo-web.js?v=20261210p"></script>
+<script>
+LL.init({ cls: "ll--stage", build(G, d, u) {
+  const art = G.lr ? (d.id === "jets-bears" ? "assets/titles/jets-bears/wide.jpg" : `assets/titles/${d.id}/key-16x9.jpg`) : (LL.AK.PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`);
+  const k = G.s / .72, uh = G.lr ? Math.round(Math.min(840, Math.max(680, G.W * .42))) : Math.round(G.W * 1.62);
+  u.style.setProperty("--uh", uh + "px");
+  u.style.setProperty("--pt", (G.lr ? Math.round(uh * .16) : 40) + "px");
+  u.style.setProperty("--pb", (G.lr ? Math.round(uh * .12) : 56) + "px");
+  const CD = `<div class="stage-cd"><span class="cd__k">Kickoff in</span>${LL.countdown()}</div>`;   // mobile: under the buttons, clear of the faces
+  u.innerHTML = `<div class="stage-art"><div class="media"><img class="still" src="${art}" alt="" style="object-position:50% ${G.lr ? "50%" : "0%"}"></div><div class="scrim"></div></div>
+    <div class="stage-lk flow">${LL.lockup(d, { sponsor: true })}${G.lr ? "" : CD}</div>${G.lr ? CD : ""}${LL.audBtn()}`;
+  return { media: u.querySelector(".media") };
+} });
+</script>
+</body>
+</html>

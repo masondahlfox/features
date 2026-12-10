@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limelight · Web 03 · Split Screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261210p">
+<style>
+  /* 03 Split Screen (Limelight web option, Mason 2026-12-10): no card. A floating 16:9 screen on the left plays the trailer; the right
+     side is the title's own space: the countdown as frosted tiles, then the lockup. The page backdrop is the title's blurred art. */
+  .ll--split .u { position: relative; display: grid; grid-template-columns: var(--mw) 1fr; column-gap: var(--cg); align-items: center; padding: 0 var(--M); }
+  .split-media { position: relative; width: var(--mw); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .split-media .media { position: absolute; inset: 0; }
+  .split-media .rim { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  .split-media .aud { right: 20px; bottom: 20px; }
+  .split-side { display: flex; flex-direction: column; align-items: flex-start; }
+  .split-side .cd__k { margin-bottom: calc(16px * var(--s) / .72); }
+  .split-side .mw { margin-top: calc(56px * var(--s) / .72); }
+  .split-side .meta-block .sponsor img { height: calc(30px * var(--s)); width: auto; }
+  /* countdown as frosted tiles (no colons) */
+  .cd--tiles { --cdN: calc(46px * var(--s) / .72); --cdL: calc(14px * var(--s) / .72); --cdG: calc(12px * var(--s) / .72); }
+  .cd--tiles .cd__c { display: none; }
+  .cd--tiles .cd__u { width: calc(var(--cdN) * 2.05); padding: calc(var(--cdN) * .36) 0 calc(var(--cdN) * .3); border-radius: calc(12px * var(--s) / .72);
+    background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .cd--tiles .cd__u i { color: rgba(255,255,255,.7); }
+  body.m .ll--split .u { grid-template-columns: 1fr; row-gap: 24px; }
+  body.m .split-media { width: 100%; border-radius: 12px; }
+  body.m .split-side { align-items: center; }
+  body.m .split-side .cd__k { margin-bottom: 10px; }
+  body.m .cd--tiles { --cdN: 24px; --cdL: 10px; --cdG: 8px; }
+  body.m .cd--tiles .cd__u { width: 64px; border-radius: 10px; }
+  body.m .split-side .lk { margin-top: 28px; }
+</style>
+</head>
+<body class="lr">
+<script src="limelight/shared/data.js?v=20261210p"></script>
+<script src="limelight/shared/lockups-data.js?v=20261210p"></script>
+<script src="limelight/shared/stage.js?v=20261210p"></script>
+<script src="limelight/shared/app.js?v=20261210p"></script>
+<script src="limelight/shared/promo-web.js?v=20261210p"></script>
+<script>
+LL.init({ cls: "ll--split", build(G, d, u) {
+  const k = G.s / .72;
+  u.style.setProperty("--mw", (G.lr ? Math.round(G.cw * .58) : G.cw) + "px");
+  u.style.setProperty("--cg", Math.round(72 * k) + "px");
+  u.innerHTML = `<div class="split-media"><div class="media"><img class="still" src="assets/titles/${d.id}/key-16x9.jpg" alt=""></div><div class="rim"></div>${LL.audBtn()}</div>
+    <div class="split-side flow"><span class="cd__k">Kickoff in</span>${LL.countdown("cd--tiles")}${LL.lockup(d, { sponsor: true })}</div>`;
+  return { media: u.querySelector(".media") };
+} });
+</script>
+</body>
+</html>

@@ -43,6 +43,11 @@
   .row { display: grid; grid-template-columns: 1fr .26fr 1fr; gap: 28px; margin-top: 36px; align-items: stretch; }
   .row .opt.app .thumb { aspect-ratio: 390 / 844; background: #0b0b0d; }
   .row .opt.app .thumb img { object-position: top; }
+  /* Web promo options (Mason 2026-12-10): one row of four below the platform row */
+  .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 20px; }
+  @media (max-width: 1100px) { .row4 { grid-template-columns: repeat(2, 1fr); } }
+  .row4 .opt h2 { font-size: 18px; }
+  .row4 .opt p { padding: 0 22px 20px; margin-top: -12px; font-size: 14px; color: #9a9aa4; }
 </style>
 </head>
 <body>
@@ -52,6 +57,13 @@
     <a class="opt" href="lr/01/"><div class="thumb"><img src="../assets/ui/thumbs/c15.jpg?v=20261210l" alt=""></div><h2>LR</h2></a>
     <a class="opt app" href="app/01/"><div class="thumb"><img src="../assets/ui/thumbs/a7.jpg?v=20261210l" alt=""></div><h2>App</h2></a>
     <a class="opt" href="web/01/"><div class="thumb"><img src="../assets/ui/thumbs/w1.jpg?v=20261210l" alt=""></div><h2>Web</h2></a>
+  </div>
+  <h2 class="sec">Web promo options</h2>
+  <div class="row4">
+    <a class="opt" href="web/02/"><div class="thumb"><img src="../assets/ui/thumbs/ll-w02.jpg?v=20261210p" alt=""></div><h2>Web 02 · Center Stage</h2><p>Full-bleed band, centered lockup, countdown on top</p></a>
+    <a class="opt" href="web/03/"><div class="thumb"><img src="../assets/ui/thumbs/ll-w03.jpg?v=20261210p" alt=""></div><h2>Web 03 · Split Screen</h2><p>Floating 16:9 trailer screen, countdown tiles + lockup beside it</p></a>
+    <a class="opt" href="web/04/"><div class="thumb"><img src="../assets/ui/thumbs/ll-w04.jpg?v=20261210p" alt=""></div><h2>Web 04 · Ticket</h2><p>Compact frosted strip: trailer, lockup, perforated countdown stub</p></a>
+    <a class="opt" href="web/05/"><div class="thumb"><img src="../assets/ui/thumbs/ll-w05.jpg?v=20261210p" alt=""></div><h2>Web 05 · Countdown</h2><p>Giant clock headline, lockup below, tall portrait trailer frame</p></a>
   </div>
 </div>
 </body>

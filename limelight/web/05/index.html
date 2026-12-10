@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limelight · Web 05 · Countdown</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261210p">
+<style>
+  /* 05 Countdown (Limelight web option, Mason 2026-12-10): the clock is the headline. A huge countdown and the lockup share the left;
+     a tall portrait frame on the right holds the key art, then the trailer (cropped to the frame). */
+  .ll--clock .u { display: grid; grid-template-columns: 1fr var(--pw); column-gap: var(--cg); height: var(--uh); padding: 0 var(--M); }
+  .clock-side { display: flex; flex-direction: column; justify-content: space-between; padding: calc(8px * var(--k)) 0 0; min-width: 0; }
+  .clock-cd { display: flex; flex-direction: column; align-items: flex-start; gap: calc(18px * var(--k));
+    --cdL: max(11px, calc(var(--cdN) * .128)); --cdG: calc(var(--cdN) * .128); }
+  .clock-cd .cd__k { font-size: calc(22px * var(--k)); }
+  .clock-cd .cd__u { align-items: flex-start; min-width: 0; }
+  .clock-cd .cd__u b { font-weight: 800; letter-spacing: -.035em; }
+  .clock-cd .cd__u i { margin-top: calc(var(--cdN) * .02); margin-left: calc(6px * var(--k)); color: rgba(255,255,255,.7); }
+  .clock-cd .cd__c { color: rgba(255,255,255,.4); font-weight: 600; }
+  .clock-side .meta-block .sponsor img { height: calc(30px * var(--s)); width: auto; }
+  .clock-media { position: relative; height: 100%; border-radius: 20px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .clock-media .media { position: absolute; inset: 0; }
+  .clock-media .still { object-position: 50% 0%; }
+  .clock-media .rim { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  .clock-media .aud { right: 20px; bottom: 20px; }
+  body.m .ll--clock .u { grid-template-columns: 1fr; height: auto; row-gap: 28px; }
+  body.m .clock-side { display: contents; }
+  body.m .clock-cd { order: 0; align-items: center; --cdG: 6px; gap: 10px; }
+  body.m .clock-cd .cd__k { font-size: 12px; }
+  body.m .clock-media { order: 1; height: auto; aspect-ratio: 4 / 5; border-radius: 16px; }
+  body.m .clock-side .lk { order: 2; }
+</style>
+</head>
+<body class="lr">
+<script src="limelight/shared/data.js?v=20261210p"></script>
+<script src="limelight/shared/lockups-data.js?v=20261210p"></script>
+<script src="limelight/shared/stage.js?v=20261210p"></script>
+<script src="limelight/shared/app.js?v=20261210p"></script>
+<script src="limelight/shared/promo-web.js?v=20261210p"></script>
+<script>
+LL.init({ cls: "ll--clock", build(G, d, u) {
+  const k = G.s / .72, uh = Math.round(720 * k), pw = Math.round(Math.min(uh * .8, G.cw * .38)), cg = Math.round(80 * k);
+  const vars = { "--uh": uh + "px", "--pw": pw + "px", "--cg": cg + "px", "--k": k.toFixed(3), "--cdN": (G.lr ? Math.min(172 * k, (G.cw - pw - cg) / 5.9).toFixed(1) : 44) + "px" };
+  Object.entries(vars).forEach(([n, v]) => u.style.setProperty(n, v));
+  const still = LL.AK.PORTRAIT[d.id] || `assets/titles/${d.id}/poster.jpg`;
+  u.innerHTML = `<div class="clock-side flow"><div class="clock-cd"><span class="cd__k">Kickoff in</span>${LL.countdown()}</div>${LL.lockup(d, { sponsor: true })}</div>
+    <div class="clock-media"><div class="media"><img class="still" src="${still}" alt=""></div><div class="rim"></div>${LL.audBtn()}</div>`;
+  return { media: u.querySelector(".media") };
+} });
+</script>
+</body>
+</html>
