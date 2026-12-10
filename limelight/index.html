@@ -39,36 +39,20 @@
   .grid--app { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
   .grid--app .thumb { aspect-ratio: 390 / 844; background: #0b0b0d; }
   .grid--app .thumb img { object-position: top; }
+  /* Limelight (Mason 2026-12-10): no platform toggle; LR, App, Web side by side, equal thumb heights */
+  .row { display: grid; grid-template-columns: 1fr .26fr 1fr; gap: 28px; margin-top: 36px; align-items: stretch; }
+  .row .opt.app .thumb { aspect-ratio: 390 / 844; background: #0b0b0d; }
+  .row .opt.app .thumb img { object-position: top; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Limelight</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button><button data-v="web">Web</button></div></div>
-  <div class="view" id="v-lr"><div class="grid" id="concepts"></div></div>
-  <div class="view" id="v-app" hidden><div class="grid grid--app" id="app"></div></div>
-  <div class="view" id="v-web" hidden><div class="grid" id="web"></div></div>
+  <div class="head"><h1>Limelight</h1></div>
+  <div class="row">
+    <a class="opt" href="lr/01/"><div class="thumb"><img src="../assets/ui/thumbs/c15.jpg?v=20261210l" alt=""></div><h2>LR</h2></a>
+    <a class="opt app" href="app/01/"><div class="thumb"><img src="../assets/ui/thumbs/a7.jpg?v=20261210l" alt=""></div><h2>App</h2></a>
+    <a class="opt" href="web/01/"><div class="thumb"><img src="../assets/ui/thumbs/w1.jpg?v=20261210l" alt=""></div><h2>Web</h2></a>
+  </div>
 </div>
-
-<script>
-/* Limelight (Mason 2026-12-10): started as a copy of Multihero's top prototype per platform (Glass Card); no archive */
-const card = ([f, th, t]) => `
-  <a class="opt" href="${f}">
-    <div class="thumb"><img src="../assets/ui/thumbs/${th}.jpg?v=20261210l" alt="" loading="lazy"></div>
-    <h2>${t}</h2>
-  </a>`;
-document.getElementById("concepts").innerHTML = card(["lr/01/", "c15", "Glass Card"]);
-document.getElementById("app").innerHTML = card(["app/01/", "a7", "Glass Card"]);
-document.getElementById("web").innerHTML = card(["web/01/", "w1", "Glass Card"]);
-/* LR / App / Web slider: LR = living-room (TV) concepts, App = iOS app concepts, Web = responsive web. Choice is kept in the URL hash (#app, #web). */
-const seg = document.getElementById("seg");
-function view(v) {
-  seg.classList.toggle("app", v === "app"); seg.classList.toggle("web", v === "web");
-  seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  ["lr", "app", "web"].forEach((k) => { document.getElementById("v-" + k).hidden = v !== k; });
-  history.replaceState(null, "", v === "lr" ? location.pathname + location.search : "#" + v);
-}
-seg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) view(b.dataset.v); });
-view(location.hash === "#app" ? "app" : location.hash === "#web" ? "web" : "lr");
-</script>
 </body>
 </html>
