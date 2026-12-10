@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261210a">
+<link rel="stylesheet" href="shared/base.css?v=20261210b">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
@@ -14,6 +14,9 @@
      so the art overflows above, below and beside the card with soft mirrored fades, dimmed outside the card. Left side progressively blurred
      under the lockup. The 16:9 trailer plays in the card (no reflection needed on TV). */
   .bgx img { opacity: 0 !important; }            /* the per-card backdrop below replaces the pre-blurred key art */
+  /* rail 32px further below the card (Mason 2026-12-10): tiles start 70px under the card; same spot as before once focused */
+  .page-rail { top: 962px; }
+  .stage.at-rail .page-rail { transform: translateY(-468px); }
   .bgx video.bgv { filter: blur(48px) saturate(1.15) brightness(.5); }   /* trailer backdrop dimmed like the app */
   .wrap { position: absolute; inset: 0; z-index: 2; }
   .gbgs { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .7s ease; }
@@ -82,10 +85,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261210a"></script>
-<script src="shared/lockups-data.js?v=20261210a"></script>
-<script src="shared/art.js?v=20261210a"></script>
-<script src="shared/stage.js?v=20261210a"></script>
+<script src="shared/data.js?v=20261210b"></script>
+<script src="shared/lockups-data.js?v=20261210b"></script>
+<script src="shared/art.js?v=20261210b"></script>
+<script src="shared/stage.js?v=20261210b"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
@@ -111,11 +114,11 @@ const cards = K.data.map((d, j) => {
 const STEP = 1704; let moved = false, at = 0;
 const put = (c, k) => {
   c.style.transform = `translateX(${k * STEP}px)`;
-  c.style.opacity = k === 0 || k === 1 || (k === -1 && moved && at > 0) ? 1 : 0;   // no left peek on the first title (Left does nothing there)
+  c.style.opacity = k === 0 || k === 1 || (k === -1 && moved && (at > 0 || (K.rot && K.rot.looped))) ? 1 : 0;   // no left peek on the first title until the loop has wrapped once
   c.style.zIndex = 10 - Math.abs(k);
   c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;   // backdrop rides with its card and crossfades
 };
-/* forward-only loop (Mason 2026-12-10): Right past the last title brings the first back in from the right; Left on the first does nothing */
+/* loop (Mason 2026-12-10): Right past the last title brings the first back in from the right; after that first wrap it is circular both ways */
 const rel = (j, i) => { const k = (j - i + N) % N; return k === N - 1 && N > 2 ? -1 : k; };
 
 function show(i, prev) {

@@ -169,7 +169,7 @@
 
   /* ---------- Rotation timer ---------- */
   function Rotator({ count, durationFor, onChange, onTick, minGap = 420 }) {
-    let i = 0, elapsed = 0, last = performance.now(), paused = false, lastManual = -1e9;
+    let i = 0, elapsed = 0, last = performance.now(), paused = false, lastManual = -1e9, looped = false;
     const api = {
       get index() { return i; },
       get paused() { return paused; },
@@ -183,9 +183,11 @@
         updatePeeks(i);
         kit.refreshHud(); return true;
       },
-      next(manual) { return api.go(i + 1, 1, manual); },
-      /* LR loop is forward-only (Mason 2026-12-10): Right past the last title wraps to the first; Left on the first title does nothing */
-      prev(manual) { return i > 0 ? api.go(i - 1, -1, manual) : false; },
+      next(manual) { const was = looped; if (i === count - 1) looped = true; const ok = api.go(i + 1, 1, manual); if (!ok) looped = was; return ok; },
+      /* LR loop (Mason 2026-12-10): not circular on load (Left on the first title does nothing). Once Right has wrapped past the last
+         title to the first, the carousel is fully circular in both directions for the rest of the session. */
+      get looped() { return looped; },
+      prev(manual) { return i > 0 || looped ? api.go(i - 1, -1, manual) : false; },
       toggle() { paused = !paused; kit.refreshHud(); },
       setPaused(v) { paused = v; kit.refreshHud(); },
       restartTimer() { elapsed = 0; },
