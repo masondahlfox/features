@@ -1,0 +1,317 @@
+/* ============================================================
+   Fox One · Multi-Hero prototypes — shared stage + FOX One design system
+   Authored at 1920×1080 (1080p TV) and scaled to fit the window.
+   Components measured from LR.template.home (1353px wide → ×1.419 to 1920):
+     nav       logo x120 h44 · items centered, pill 60h r10 pad 24 · avatar 60 r10 at right 120
+     title     condensed display, ~120px · meta row 26px badges, 22px caps, 30 gap
+     buttons   primary 60h r10 white/black · secondary 60 round, 2px ring
+     tiles     252×378 r12, 32 gap · tile badge 30h r6 · progress 5h red
+     hero card x120 y130 1680×800 r24 inner pad 64 (card concepts)
+   ============================================================ */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+:root {
+  /* color */
+  --bg: #020202;
+  --ink: #ffffff;
+  --ink-2: rgba(255, 255, 255, 0.82);
+  --ink-3: rgba(255, 255, 255, 0.55);
+  --live: #9e0022;             /* template LIVE badge */
+  --live-hot: #e0102f;         /* template progress bars + live dots */
+  --chip: #1a1a1a;             /* template 4K / spec badge */
+  --pill: rgba(255, 255, 255, 0.28);   /* template nav Home pill */
+  --ring: rgba(255, 255, 255, 0.32);   /* template round button ring */
+  --tile-bg: #15161a;
+  --tagline: #4be34b;          /* green tagline (Mason's lockups) */
+  --btn-2: rgba(255, 255, 255, 0.16);
+
+  /* type */
+  --f-ui: Inter, -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  --f-display: var(--f-ui);    /* all typography is Inter; display = Inter 800, tight */
+  --t-title: 104px;            /* hero title (DODGERS vs BREWERS) */
+  --t-row: 28px;               /* row heading (Live Lineup) */
+  --t-nav: 24px;
+  --t-btn: 23px;
+  --t-meta: 22px;
+  --t-body: 21px;
+  --t-badge: 17px;
+
+  /* shape + spacing */
+  --r-badge: 4px;
+  --r-chip: 6px;
+  --r-ctl: 10px;               /* buttons, nav pill, avatar */
+  --r-tile: 12px;
+  --margin: 120px;             /* page side margin */
+  --gap: 32px;                 /* tile gap */
+  --tile-w: 252px;
+  --tile-h: 378px;
+  --ctl-h: 60px;               /* button + nav pill height */
+
+  /* hero card (card-based concepts) */
+  --card-x: 120px;
+  --card-y: 130px;
+  --card-w: 1680px;
+  --card-h: 800px;
+  --card-r: 24px;
+  --pad: 64px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.77, 0, 0.18, 1);
+  --ease-std: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+body { font-family: var(--f-ui); color: var(--ink); -webkit-font-smoothing: antialiased; }
+img { display: block; }
+
+/* ---------- Viewport + stage scaling ---------- */
+.viewport { position: fixed; inset: 0; background: #000; }
+.stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  transform-origin: center center;
+  overflow: hidden; background: var(--bg); isolation: isolate;
+}
+body.native .stage { transform: translate(-50%, -50%) scale(1); }
+
+/* ---------- Page nav (FOX One) — live HTML, identical in every concept ---------- */
+.page-nav {
+  position: absolute; z-index: 160; left: 0; top: 0; width: 1920px; height: 132px;
+  display: flex; align-items: flex-start; padding: 36px var(--margin) 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.22) 60%, rgba(0,0,0,0) 100%);
+  transition: opacity .5s var(--ease-std), transform .5s var(--ease-std);
+}
+.fo-nav__logo { width: 186px; height: 44px; margin-top: 8px; flex: none; }
+.fo-nav__items { position: absolute; left: 50%; top: 36px; transform: translateX(-50%); display: flex; gap: 12px; }
+.fo-nav__item {
+  height: var(--ctl-h); padding: 0 24px; border-radius: var(--r-ctl); display: inline-flex; align-items: center;
+  font: 500 var(--t-nav)/1 var(--f-ui); color: var(--ink-2); white-space: nowrap;
+}
+.fo-nav__item svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8;   /* matched to Mason's design: search glyph ~24px drawn */ stroke-linecap: round; }
+.fo-nav__item--icon { width: var(--ctl-h); padding: 0; justify-content: center; }
+.fo-nav__item.is-active { background: var(--pill); color: #fff; font-weight: 600; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.fo-nav__profile {
+  margin-left: auto; width: var(--ctl-h); height: var(--ctl-h); border-radius: var(--r-ctl); overflow: hidden;
+  display: grid; place-items: center; border-radius: 50%; color: rgba(255,255,255,.85);
+}
+.fo-nav__profile img { width: 32px; height: 32px; display: block; }   /* FOX One profile asset (Mason, 2026-12-01) */
+
+/* ---------- Next rail: Live Lineup row below the hero (D-pad ↓ destination) ---------- */
+.page-rail {
+  position: absolute; z-index: 150; left: 0; top: 930px; width: 1920px; height: 620px; padding: 0 0 0 var(--margin);
+  transition: opacity .5s var(--ease-std), transform .55s var(--ease-std), background .4s;
+}
+.rail-head { height: 28px; opacity: 0; transition: opacity .4s; }
+.rail-tiles { display: flex; gap: var(--gap); margin-top: 20px; transition: transform .35s var(--ease-std); }
+/* ↓ from the hero: the row rises over the lower hero, heading shows, a tile takes focus */
+.stage.at-rail .page-rail {
+  opacity: 1; transform: translateY(-436px); pointer-events: auto; padding-top: 100px; height: 720px;
+  background: linear-gradient(180deg, rgba(2,2,2,0) 0, rgba(2,2,2,.88) 50px, #020202 96px);
+}
+.stage.at-rail .rail-head { opacity: 1; }
+.stage.no-rail:not(.at-rail) .page-rail { opacity: 0; transform: translateY(160px); pointer-events: none; }
+.stage.at-rail::after { content: ""; position: absolute; inset: 0; z-index: 149; background: rgba(0,0,0,.45); pointer-events: none; }
+
+/* ---------- Focus states (TV D-pad) ---------- */
+.fo-nav__item, .fo-nav__profile { transition: background .35s var(--ease-std), color .35s var(--ease-std), box-shadow .35s var(--ease-std); }
+.fo-nav__item.is-focused { background: #fff; color: #000; }
+.fo-nav__profile.is-focused { box-shadow: 0 0 0 4px #fff; }
+.tile-p { transition: box-shadow .35s var(--ease-std); }
+.tile-p.is-focused { box-shadow: 0 0 0 4px #fff, 0 18px 40px rgba(0,0,0,.6); z-index: 2; }
+.is-pressed { }   /* no press pop: motion stays smooth and simple */
+
+/* ---------- Up-next peek (replaces pagination) ---------- */
+.peek { position: absolute; z-index: 30; right: var(--pad); bottom: var(--pad); width: 288px; height: 162px; }
+.peek__in { position: absolute; inset: 0; border-radius: var(--r-tile); overflow: hidden; background: var(--tile-bg); box-shadow: 0 12px 34px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(255,255,255,.18); }
+.peek__card { position: absolute; inset: 0; opacity: 0; transform: translateX(16px); transition: opacity .8s var(--ease-std), transform .9s var(--ease-out); }
+.peek__card.in { opacity: 1; transform: none; }
+.peek__card.out { opacity: 0; transform: translateX(-16px); }
+.peek__card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.65), rgba(0,0,0,0) 60%); }
+.peek__art { width: 100%; height: 100%; object-fit: cover; }
+.peek__logo { position: absolute; z-index: 1; left: 16px; bottom: 18px; max-width: 150px; max-height: 52px; object-fit: contain; object-position: left bottom; }
+.peek__card .badge { position: absolute; z-index: 2; left: 12px; top: 12px; }
+.peek__bar { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: 8px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.25); overflow: hidden; }
+.peek__bar i { display: block; height: 100%; width: 0; background: #fff; }
+
+/* ---------- Row heading ---------- */
+.row-head { display: flex; align-items: center; gap: 10px; font: 600 var(--t-row)/1 var(--f-ui); color: #fff; letter-spacing: -.005em; }
+.row-head--live::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--live-hot); }
+
+/* ---------- Tile (portrait 252×378) ---------- */
+.tile-p { position: relative; flex: none; width: var(--tile-w); height: var(--tile-h); border-radius: var(--r-tile); overflow: hidden; background: var(--tile-bg); }
+.tile-p > img.tile-p__art { width: 100%; height: 100%; object-fit: cover; }
+.tile-p::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.7), rgba(0,0,0,0) 50%); }
+.tile-p__logo { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 44px; height: 70px; display: flex; justify-content: center; align-items: flex-end; }
+.tile-p__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tile-p .badge { position: absolute; z-index: 2; left: 16px; top: 16px; }
+.tile-p__prog { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 24px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.28); }
+.tile-p__prog i { display: block; height: 100%; width: var(--p, 50%); border-radius: 3px; background: var(--live-hot); }
+
+.stage.no-nav:not(.nav-focus) .page-nav { opacity: 0; transform: translateY(-40px); pointer-events: none; }
+.stage.nav-focus .page-nav { opacity: 1 !important; transform: none !important; }
+.ref-overlay { position: absolute; inset: 0; z-index: 300; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.stage.show-ref .ref-overlay { opacity: .5; }
+
+/* ---------- Hero card ---------- */
+.card {
+  position: absolute; z-index: 10;
+  left: var(--card-x); top: var(--card-y); width: var(--card-w); height: var(--card-h);
+  border-radius: var(--card-r); overflow: hidden; background: #0c0c0e;
+  transform: translateZ(0); /* clip children with radius in Safari */
+}
+.layer { position: absolute; inset: 0; }
+.art { position: absolute; inset: 0; }
+.art > svg, .art > img, .art > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.6) 28%, rgba(0,0,0,.15) 55%, rgba(0,0,0,0) 70%),
+    linear-gradient(0deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 40%);
+}
+
+.grain {
+  position: absolute; inset: 0; z-index: 50; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- Metadata block (template stack: title · meta row · subtitle · description · CTAs) ---------- */
+.meta-block {
+  position: absolute; z-index: 20; left: var(--pad); bottom: var(--pad); width: 760px;
+  display: flex; flex-direction: column; align-items: flex-start;
+}
+.meta-block > * + * { margin-top: 16px; }
+.meta-block > .logo + * { margin-top: 30px; }
+
+.sponsor { display: flex; align-items: baseline; gap: 10px; font: 500 19px/1 var(--f-ui); color: var(--ink-3); }
+.sponsor b { font-size: 21px; font-weight: 700; color: var(--ink-2); }
+.sponsor img { display: block; height: 30px; width: auto; filter: drop-shadow(0 2px 10px rgba(0,0,0,.5)); }   /* American logo only, no 'Presented by' (Mason 2026-12-08, same as mobile) */
+
+/* Badges: one geometry everywhere (32h, r6, 19px bold, sentence case). Live = red, Upgrade = gold, everything else black. */
+.badge {
+  display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 6px;
+  font: 700 19px/1 var(--f-ui); letter-spacing: 0; text-transform: none; white-space: nowrap;
+  background: var(--chip); color: #fff;
+}
+.badge--live { background: var(--live); }
+.badge--live .dot, .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.badge--new { background: #000; color: #fff; }   /* every non-Live badge: black, no stroke, Live geometry */
+.badge--premiere { background: linear-gradient(90deg, #c9a24b, #f3d98b); color: #1b1400; }
+.badge--spec { background: #000; }
+.badge--outline { background: #000; }
+/* Tile badge: template "Live" chip on tiles (30h, r6, 18px sentence case) */
+.badge--tile { height: 30px; padding: 0 10px; border-radius: var(--r-chip); font: 600 18px/1 var(--f-ui); letter-spacing: 0; text-transform: none; }
+@keyframes pulse { }   /* retired: no looping micro-animations on TV */
+
+/* Title: logo art when supplied, else condensed display type */
+.logo { display: block; transform-origin: left bottom; }
+.logo img { width: auto; height: auto; max-width: 600px; max-height: 190px; filter: drop-shadow(0 6px 30px rgba(0,0,0,.35)); }
+.logo--type, .title-display {
+  font-family: var(--f-display); font-size: var(--t-title); line-height: .9; font-weight: 800; letter-spacing: -.035em;
+  text-transform: uppercase; max-width: 900px; text-shadow: 0 6px 30px rgba(0,0,0,.35);
+}
+.title-display .vs, .logo--type .vs { font-size: .42em; font-style: italic; margin: 0 .12em; vertical-align: .55em; }
+
+/* Meta row: [LIVE] FOX [4K] MLB  OCT 14  6:00P */
+.meta { display: flex; align-items: center; gap: 30px; font: 600 var(--t-meta)/1 var(--f-ui); letter-spacing: .01em; text-transform: none;   /* Mason 2026-12-08: meta phrases in proper case, exactly as written */ color: #fff; white-space: nowrap; }
+.meta .net { font-weight: 900; font-size: 23px; letter-spacing: -.04em; font-style: normal; }
+.meta .badge { margin: 0; }
+.meta .when { text-transform: none; }   /* dates read "Tue 8pm et" exactly (Mason 2026-12-07) */
+.tagline { font: 700 var(--t-meta)/1.2 var(--f-ui); text-transform: uppercase; color: var(--tagline); letter-spacing: .01em; }
+/* Lockup lines (shared/lockups-data.js → HeroKit.ui.extra) */
+.ep { font: 500 var(--t-meta)/1.36 var(--f-ui); color: var(--ink-2); }   /* styled like the (now hidden) description, Mason 2026-12-07 */
+.insight { display: flex; align-items: flex-start; gap: 9px; font: 400 var(--t-meta)/1.32 var(--f-ui); color: var(--ink-2); max-width: 620px; }
+.insight i { flex: none; width: 30px; height: 30px; margin-top: -1px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px; color: #fff; background: radial-gradient(circle at 35% 30%, #8a8a92, #2a2a30); overflow: hidden; clip-path: circle(50%); }
+.insight i video { display: block; width: 100%; height: 100%; object-fit: cover; }   /* Mason 2026-12-08: AI insight animation */
+.desc { font: 400 var(--t-meta)/1.36 var(--f-ui); color: var(--ink-2); max-width: 620px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lk-prog { display: flex; align-items: center; gap: 16px; font: 500 20px/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; }
+.lk-prog--left { text-transform: none; }   /* time left reads "23m left" (Mason 2026-12-07) */
+.lk-prog__bar { width: 280px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+.lk-prog__bar i { display: block; height: 100%; width: var(--p); border-radius: 3px; background: #fff; }
+.lk-prog--live .lk-prog__bar i { background: var(--live); }   /* same red as the Live badge (Mason 2026-12-07) */
+.social { display: flex; align-items: center; gap: 10px; font: 400 var(--t-body)/1.35 var(--f-ui); color: var(--ink-2); max-width: 620px; }
+.social .ico { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; }
+.social .ico svg { width: 22px; height: 22px; fill: currentColor; opacity: .9; }
+.social .ico--live { width: 10px; height: 10px; border-radius: 50%; background: var(--live-hot); }
+.status-row { display: flex; align-items: center; gap: 12px; }
+
+/* Buttons: primary = icon + label; secondary = 60px icon-only rounded square, filled grey, no stroke */
+.ctas { display: flex; align-items: center; gap: 12px; margin-top: 30px !important; }
+.btn {
+  height: var(--ctl-h); padding: 0 34px 0 28px; border-radius: 8px; display: inline-flex; align-items: center; gap: 14px;
+  font: 600 var(--t-btn)/1 var(--f-ui); background: var(--btn-2); color: #fff; white-space: nowrap;
+  transition: background .35s var(--ease-std), color .35s var(--ease-std), box-shadow .35s var(--ease-std);
+}
+.btn svg { width: 24px; height: 24px; fill: currentColor; }
+.btn svg.st, svg.st { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn.is-focused { background: #fff; color: #000; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.btn--sq, .btn--round {   /* secondary = icon-only rounded square, filled, no stroke (matches lockups.html) */
+  width: var(--ctl-h); padding: 0; justify-content: center; border-radius: 8px;
+  background: rgba(255,255,255,.2); box-shadow: none;
+}
+.btn--sq svg, .btn--round svg { width: 26px; height: 26px; }
+.btn--sq.is-focused, .btn--round.is-focused { background: #fff; color: #000; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+
+/* Live modules */
+.score {
+  display: inline-flex; align-items: stretch; height: 34px; border-radius: var(--r-badge); overflow: hidden;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  font: 700 19px/1 var(--f-ui); font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16);
+}
+.score__t { display: flex; align-items: center; gap: 10px; padding: 0 12px; border-left: 4px solid var(--c); }
+.score__t em { font-style: normal; display: inline-block; min-width: 24px; text-align: right; }
+.score__clock { display: flex; align-items: center; padding: 0 12px; font-size: 17px; font-weight: 600; color: var(--ink-2); background: rgba(255,255,255,.08); }
+
+.livebar { display: flex; align-items: center; gap: 14px; font: 500 18px/1 var(--f-ui); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.livebar__track { position: relative; width: 300px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.28); }
+.livebar__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--live-hot); width: var(--p, 50%); }
+
+.countdown { display: flex; align-items: center; gap: 10px; font: 600 18px/1 var(--f-ui); color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+.countdown__u { display: inline-flex; flex-direction: column; align-items: center; min-width: 56px; padding: 8px 6px 6px; border-radius: var(--r-chip); background: rgba(255,255,255,.14); }
+.countdown__u b { font-size: 24px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: 0; }
+.countdown__u small { font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--ink-3); margin-top: 4px; }
+
+/* ---------- Lockup-in helper: one simple fade + short rise for the whole group (no cascade) ---------- */
+.stagger > * { opacity: 0; transform: translateY(14px); }
+.is-active .stagger > * {
+  animation: rise .6s var(--ease-std) both;
+  animation-delay: var(--delay, 200ms);           /* whole lockup moves together: no per-line cascade (TV-safe) */
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes dissolve { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Overlays: safe zones + grid ---------- */
+.overlay { position: absolute; inset: 0; z-index: 250; pointer-events: none; display: none; }
+.stage.show-safe .overlay--safe, .stage.show-grid .overlay--grid { display: block; }
+.safe-box { position: absolute; border: 2px dashed; }
+.safe-box span { position: absolute; top: 6px; left: 8px; font: 700 14px/1 var(--f-ui); padding: 4px 6px; border-radius: 4px; color: #000; }
+.safe-box--action { inset: 54px 96px; border-color: #20e3ff; }
+.safe-box--action span { background: #20e3ff; }
+.safe-box--title { inset: 108px 192px; border-color: #ff4fd8; }
+.safe-box--title span { background: #ff4fd8; }
+.safe-box--card { left: 184px; top: 194px; width: 1552px; height: 672px; border-color: #ffe14d; }
+.safe-box--card span { background: #ffe14d; }
+.overlay--grid { padding: 0 120px; }
+.overlay--grid .cols { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 32px; height: 100%; }
+.overlay--grid .cols div { background: rgba(255, 60, 90, .09); border-left: 1px solid rgba(255,60,90,.35); border-right: 1px solid rgba(255,60,90,.35); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before, .stage *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* ---------- Immersive backdrop (every concept): blurred, darkened key art of the current title. Pre-blurred jpgs, opacity crossfade only. ---------- */
+.bgx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #070708; }
+.bgx img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease-std); }
+.bgx img.on { opacity: .9; }
+.bgx video.bgv { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; opacity: 0; filter: blur(48px) saturate(1.15); }   /* blurred trailer backdrop */
+.bgx::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(7,7,8,.82) 0%, rgba(7,7,8,.5) 45%, rgba(7,7,8,.32) 100%), linear-gradient(0deg, rgba(7,7,8,.65) 0%, rgba(7,7,8,0) 40%), linear-gradient(180deg, rgba(7,7,8,.55) 0%, rgba(7,7,8,0) 22%); }
+
+/* ---------- Trailer layer (shared/stage.js): sits over the hero art, fades in after 4s ---------- */
+video.k-trailer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+
+/* No auto-advance anywhere (Mason 2026-12-01): hide every countdown/dwell bar. Live-event progress (.livebar) stays. */
+.peek__bar, .prog, .plane .pr, .np__bar, .thumb__bar, .row__bar, .tile .bar, .ptimer { display: none !important; }

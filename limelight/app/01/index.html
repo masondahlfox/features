@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../../../">
+<script>/* Limelight copy (Mason 2026-12-10): forked from Multihero; base = site root so assets/ resolve; own code in limelight/shared/. Dummy href="#" links must not navigate to the site root. */
+document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });</script>
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Limelight · App 01</title>
+<link rel="stylesheet" href="limelight/shared/app.css?v=20261210l">
+<style>
+  /* A7 (Mason's Figma, 2026-12-07): one rounded glass card per title, nearly full width, the next card peeking at the right edge.
+     Key art fills the card; its lower half turns to frosted glass (blurred art + dark tint) under a centered lockup:
+     title logo, network + rating, two-line description, Watch Now + icon-only secondaries.
+     Swipe: the row slides one card (transform only); the lockup crossfades. */
+  .wrap { position: absolute; inset: 0; }
+  .gc { position: absolute; left: var(--gl, 30px); top: 94px; width: var(--gw, 330px); height: var(--gh, 538px); border-radius: 26px; overflow: hidden; background: #15161a;
+    clip-path: inset(0 round 26px);   /* hard-clip every layer (canvas, video, blur) to the rounded corners; overflow+radius alone let a square corner through */
+    transition: transform .7s var(--ease), opacity .6s var(--ease); will-change: transform, opacity; }
+  .gc.snap { transition: none; }
+  /* backdrop box matches the card art box exactly; progressive blur masks are shared so it stays continuous across the card edge */
+  /* Per-card backdrop (Mason 2026-12-07): each card carries its own aligned copy of the art behind it, moving in lockstep with the card
+     (same transform) and crossfading with it, so the art stays continuous across the card edge during the swipe too. */
+  .bgx .bgp { display: none; }
+  .gbgs { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity .7s ease; }
+  .is-trailer .gbgs { opacity: 0; }   /* the trailer's blurred backdrop takes over */
+  .gbg { position: absolute; left: var(--gl, 30px); top: 94px; width: var(--gw, 330px); height: var(--gh, 538px); transition: transform .7s var(--ease), opacity .7s var(--ease); will-change: transform, opacity; }
+  .gbg.snap { transition: none; }
+  .gbx { position: absolute; left: calc(-1 * var(--gl, 30px)); top: -60px; width: var(--dw, 390px); height: calc(var(--gh, 538px) + 200px);
+    -webkit-mask-image: var(--gmask); mask-image: var(--gmask); }   /* art top edge 60px above the card; fades 109px long (Mason: 30% then 40% longer), starting 49px inside the card edges, mirrored */
+  .gbx img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gbx .p1 { filter: blur(4px); } .gbx .p2 { filter: blur(11px); } .gbx .p3 { filter: blur(24px) saturate(1.1); }
+  .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
+  .gbx.fb img { filter: blur(40px) saturate(1.3); transform: scale(1.25); }   /* fallback: the backdrop is the same blurred poster wash */
+  .gbx.fb .p1, .gbx.fb .p2, .gbx.fb .p3 { display: none; }
+  .gbx .p1, .gc img.art-prog.ap1 { -webkit-mask-image: linear-gradient(180deg, transparent 39%, #000 49%); mask-image: linear-gradient(180deg, transparent 39%, #000 49%); }
+  .gbx .p2, .gc img.art-prog.ap2 { -webkit-mask-image: linear-gradient(180deg, transparent 46%, #000 60%); mask-image: linear-gradient(180deg, transparent 46%, #000 60%); }
+  .gbx .p3, .gc img.art-prog.ap3 { -webkit-mask-image: linear-gradient(180deg, transparent 55%, #000 73%); mask-image: linear-gradient(180deg, transparent 55%, #000 73%); }
+  .gc > img.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gc video.k-trailer { z-index: 0; }
+  /* frosted lower half: a pre-blurred copy of the card's own art (and of the trailer while it plays), oversized so the blur
+     runs cleanly to every edge under the rim (backdrop-filter left a sharp sliver at the bottom edge) */
+  .gc .glass { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 44%, #000 66%); mask-image: linear-gradient(180deg, transparent 0%, transparent 44%, #000 66%); }
+  .gc .glass > img, .gc .glass > video { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(22px) saturate(1.2); }
+  .gc .glass > img { display: none; }   /* the still's blur now comes from AppKit's progressive layers (Mason 2026-12-07) */
+  .gc .glass > video { opacity: 0; transition: opacity .8s ease; }
+  .gc .glass > video.on { opacity: 1; }
+  /* trailer reflection playing (AppKit .k-refl): its blurred flipped copy is the frost, so the still-art glass steps aside */
+  .gc .glass { transition: opacity .8s ease; }
+  .gc.k-refl-on .glass { opacity: 0; }
+  .gc .glass::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,20,22,0) 44%, rgba(20,20,22,.45) 70%, rgba(20,20,22,.62) 100%); }
+  /* gradient stroke (Mason 2026-12-07): white only at the top-left (stronger) and bottom-right corners, fading out along the edges */
+  .gc .rim { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.3) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .gc .fog { position: absolute; inset: 0; z-index: 4; background: #070708; opacity: 0; pointer-events: none; transition: opacity .6s var(--ease); }
+  /* centered lockup inside the card */
+  .gc .lkhost { z-index: 2; bottom: 36px; }
+  .gc .lk { align-items: center; text-align: center; left: 24px; right: 24px; }
+  .gc .lk-logo { transform-origin: center bottom; }
+  .gc .lk-logo img { margin: 0 auto; }   /* untrimmed logo canvas, 67px tall, centered as a whole */
+  .gc .lk .sponsor { justify-content: center; }
+  .gc .lk .meta { justify-content: center; gap: 6px 14px; font-size: 13px; text-transform: none; letter-spacing: 0; }
+  .gc .lk .meta .net { font-size: 15px; }
+  .gc .lk .desc, .gc .lk .insight, .gc .lk .ep, .gc .lk .tagline { text-align: center; margin-left: auto; margin-right: auto; }
+  .gc .lk .ep { font-size: 13px; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.78); }
+  .gc .lk .desc { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.78); max-width: 290px; }
+  .gc .lk .lk-prog { justify-content: center; }
+  .gc .lk .ctas { justify-content: center; gap: 8px; margin-top: 20px; }
+  .gc .btn { height: 42px; font-size: 15px; padding: 0 22px 0 18px; border-radius: 7px; }
+  .gc .btn--ico { width: 42px; padding: 0; background: rgba(255,255,255,.22); }
+</style>
+</head>
+<body>
+<script src="limelight/shared/data.js?v=20261210l"></script>
+<script src="limelight/shared/lockups-data.js?v=20261210l"></script>
+<script src="limelight/shared/stage.js?v=20261210l"></script>
+<script src="limelight/shared/app.js?v=20261210l"></script>
+<script>
+/* Open on Doc (Mason's example title) and use its portrait key art in this concept */
+(function () { const D = window.HERO_DATA, i = D.findIndex((d) => d.id === "doc"); if (i > 0) D.push(...D.splice(0, i)); })();
+const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
+/* Mason 2026-12-07: the card is a clipped window onto the page backdrop. Both draw the same art in the same box
+   (full screen width, 390 x 738, top edge 60px above the card; fades start at the card edges and run 60px outward, mirrored), so it overflows above, below and beside the card, so the art runs continuously across the card edge; outside it is dimmed. */
+const ART = (d) => (AppKit.FALLBACK[d.id] || {}).poster || PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`;
+const POS = (d) => PORTRAIT[d.id] ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
+/* Geometry (Mason 2026-12-08: Mobile / Tablet switch). Phone 390x844: card 330x538 at x 30. Tablet (iPad 820x1180): card 660x820 at x 80,
+   so both peeks show 63px. The art window is the full device width, 60px above the card to 140px below it; fades 109px, starting 49px inside the card edges. */
+const TABLET = { w: 820, h: 1180 };
+const geo = () => {
+  const G = AppKit.SET.device === "tablet" ? { dw: 820, l: 80, w: 660, h: 820 } : { dw: 390, l: 30, w: 330, h: 538 };
+  const FADE = [[0, 0], [.06, 16], [.2, 35], [.42, 54], [.66, 74], [.86, 91], [1, 109]], B0 = 60 + G.h - 49;
+  G.win = `left:${-G.l}px;top:-60px;width:${G.dw}px;height:${G.h + 200}px`;
+  G.mask = `linear-gradient(180deg, ${FADE.map(([a, y]) => `rgba(0,0,0,${a}) ${y}px`).join(", ")}, #000 ${B0}px, ${FADE.slice(0, -1).reverse().map(([a, y]) => `rgba(0,0,0,${a}) ${B0 + 109 - y}px`).join(", ")})`;
+  return G;
+};
+/* no looping (Mason 2026-12-09): swiping past the last title or before the first does nothing */
+AppKit.next = function (m) { if (this.index < this.N - 1) this.go(this.index + 1, 1, m); };
+AppKit.prev = function (m) { if (this.index > 0) this.go(this.index - 1, -1, m); };
+AppKit.init({
+  heroH: () => geo().h + 112, tablet: TABLET, settings: true,
+  hero(el, K) {
+    const G = geo(), WIN = G.win;
+    el.innerHTML = `<div class="wrap" id="wrap"><div class="gbgs"></div></div>`;
+    el.style.cssText += `;--gl:${G.l}px;--gw:${G.w}px;--gh:${G.h}px;--dw:${G.dw}px;--gmask:${G.mask}`;
+    const wrap = el.querySelector("#wrap"), N = K.N;
+    const cards = K.data.map((d, j) => {
+      const src = ART(d), pos = POS(d);
+      wrap.insertAdjacentHTML("beforeend", `<div class="gc" data-j="${j}"><img class="art" src="${src}" style="object-position:${pos};${WIN}" alt="" draggable="false">
+        <div class="glass"><img src="${src}" style="object-position:${pos}" alt=""></div><div class="lkhost"></div><div class="rim"></div><div class="fog"></div></div>`);
+      const c = wrap.lastElementChild;
+      wrap.querySelector(".gbgs").insertAdjacentHTML("beforeend", `<div class="gbg"><div class="gbx${AppKit.FALLBACK[d.id] ? " fb" : ""}">${[0, 1, 2, 3].map((n) => `<img class="p${n}" src="${src}" style="object-position:${pos}" alt="">`).join("")}</div></div>`);
+      c._bg = wrap.querySelector(".gbgs").lastElementChild;
+      return c;
+    });
+    /* trailer: mirror the playing video into the glass layer (blurred) so the frost stays continuous to the edges */
+    cards.forEach((c) => new MutationObserver(() => {
+      const v = c.querySelector(":scope > video.k-trailer"), g = c.querySelector(".glass"), m = g.querySelector("video");
+      if (v && !m) {
+        const b = document.createElement("video"); Object.assign(b, { src: v.src, muted: true, loop: true, playsInline: true, autoplay: true });
+        b.setAttribute("muted", ""); b.setAttribute("playsinline", ""); b.style.objectPosition = v.style.objectPosition; g.append(b);
+        v.addEventListener("playing", () => { try { b.currentTime = v.currentTime; } catch (e) {} b.play().catch(() => {}); b.classList.add("on"); }, { once: true });
+      } else if (!v && m) { m.classList.remove("on"); setTimeout(() => m.remove(), 800); }
+    }).observe(c, { childList: true }));
+    /* slot k: 0 = card at x 30; 1 = next card peeking at the right edge (x 377); -1 = previous card peeking at the left edge (after the first swipe); others hidden */
+    const STEP = G.w + 17; let moved = false;
+    const put = (c, k) => {
+      c.style.transform = `translateX(${k * STEP}px)`;
+      c.style.opacity = k === 0 || k === 1 || (k === -1 && moved) ? 1 : 0;   // first load: right peek only; once swiped, the previous card peeks on the left too
+      c.style.zIndex = 10 - Math.abs(k);
+      c._bg.style.transform = c.style.transform; c._bg.style.opacity = k === 0 ? 1 : 0;   // backdrop rides with its card and crossfades with the swipe
+      c.querySelector(".fog").style.opacity = k === 0 ? 0 : .3;
+    };
+    const rel = (j, i) => j - i;   // no looping (Mason 2026-12-09): stops at the first and last title
+    function go(i, prev) {
+      if (prev != null && prev !== i) moved = true;
+      cards.forEach((c, j) => {
+        const k = rel(j, i), was = prev == null ? k : rel(j, prev);
+        c.classList.toggle("cur", k === 0);
+        if (prev != null && Math.abs(k - was) > 1) { c.classList.add("snap"); c._bg.classList.add("snap"); put(c, k); void c.offsetWidth; c.classList.remove("snap"); c._bg.classList.remove("snap"); }
+        else put(c, k);
+      });
+      if (prev != null && prev !== i) cards[prev].querySelectorAll(".lk").forEach((o) => K.fadeOut(o));
+      K.swapLockup(cards[i].querySelector(".lkhost"), K.data[i]);
+    }
+    go(0);
+    K.swipe(el, { onTap: (e) => { const c = e.target.closest(".gc"); if (c && !c.classList.contains("cur")) K.go(+c.dataset.j, 1, true); } });
+    return {
+      go,
+      trailer: (i) => ({ host: cards[i], after: cards[i].querySelector(".art"), lk: cards[i].querySelector(".lk:not(.leave)"), pos: K.pos(K.data[i]) }),
+    };
+  },
+});
+</script>
+</body>
+</html>
