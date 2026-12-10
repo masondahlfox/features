@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261210c">
+<link rel="stylesheet" href="shared/base.css?v=20261210d">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 148..948); the next card peeks at the right edge, the previous at the left
@@ -23,10 +23,11 @@
   .is-trailer .gbgs { opacity: 0; }
   .gbg { position: absolute; left: 120px; top: 148px; width: 1680px; height: 800px; transition: transform .8s var(--ease-std), opacity .8s var(--ease-std); will-change: transform, opacity; }
   .gbg.snap, .gc.snap { transition: none !important; }
-  /* art box: 1920x1080, top edge 60px above the card. Fades run 170px, starting 60px inside the card edges, mirrored top and bottom. */
+  /* art box: 1920x1080, top edge 60px above the card. Top fade 170px into the card. Bottom (Mason 2026-12-10, like W1): full art down to the
+     card's bottom edge, then it overflows below the card and fades out by the bottom of the screen, behind the rail. */
   .gbx { position: absolute; left: -120px; top: -60px; width: 1920px; height: 1080px;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.06) 25px, rgba(0,0,0,.2) 54px, rgba(0,0,0,.42) 84px, rgba(0,0,0,.66) 115px, rgba(0,0,0,.86) 142px, #000 170px, #000 690px, rgba(0,0,0,.86) 718px, rgba(0,0,0,.66) 745px, rgba(0,0,0,.42) 776px, rgba(0,0,0,.2) 806px, rgba(0,0,0,.06) 835px, transparent 860px);
-            mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.06) 25px, rgba(0,0,0,.2) 54px, rgba(0,0,0,.42) 84px, rgba(0,0,0,.66) 115px, rgba(0,0,0,.86) 142px, #000 170px, #000 690px, rgba(0,0,0,.86) 718px, rgba(0,0,0,.66) 745px, rgba(0,0,0,.42) 776px, rgba(0,0,0,.2) 806px, rgba(0,0,0,.06) 835px, transparent 860px); }
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.06) 25px, rgba(0,0,0,.2) 54px, rgba(0,0,0,.42) 84px, rgba(0,0,0,.66) 115px, rgba(0,0,0,.86) 142px, #000 170px, #000 860px, rgba(0,0,0,.86) 880px, rgba(0,0,0,.66) 905px, rgba(0,0,0,.42) 928px, rgba(0,0,0,.2) 951px, rgba(0,0,0,.06) 972px, transparent 992px);
+            mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,.06) 25px, rgba(0,0,0,.2) 54px, rgba(0,0,0,.42) 84px, rgba(0,0,0,.66) 115px, rgba(0,0,0,.86) 142px, #000 170px, #000 860px, rgba(0,0,0,.86) 880px, rgba(0,0,0,.66) 905px, rgba(0,0,0,.42) 928px, rgba(0,0,0,.2) 951px, rgba(0,0,0,.06) 972px, transparent 992px); }
   .gbx::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.59); }
   .gbx img, .gc .ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
   /* progressive blur, strongest at the left (under the lockup) and sharp on the right; same masks in the same box on card + backdrop */
@@ -85,10 +86,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261210c"></script>
-<script src="shared/lockups-data.js?v=20261210c"></script>
-<script src="shared/art.js?v=20261210c"></script>
-<script src="shared/stage.js?v=20261210c"></script>
+<script src="shared/data.js?v=20261210d"></script>
+<script src="shared/lockups-data.js?v=20261210d"></script>
+<script src="shared/art.js?v=20261210d"></script>
+<script src="shared/stage.js?v=20261210d"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
