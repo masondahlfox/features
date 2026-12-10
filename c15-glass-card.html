@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261210x">
+<link rel="stylesheet" href="shared/base.css?v=20261210y">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 148..948); the next card peeks at the right edge, the previous at the left
@@ -105,10 +105,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261210x"></script>
-<script src="shared/lockups-data.js?v=20261210x"></script>
-<script src="shared/art.js?v=20261210x"></script>
-<script src="shared/stage.js?v=20261210x"></script>
+<script src="shared/data.js?v=20261210y"></script>
+<script src="shared/lockups-data.js?v=20261210y"></script>
+<script src="shared/art.js?v=20261210y"></script>
+<script src="shared/stage.js?v=20261210y"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
@@ -116,7 +116,8 @@ const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document
    the image itself sits as a rounded 16:9 tile on the right, and the lockup drops the sponsor and title logo. It still fades to the video preview. */
 const FALLBACK = { "best-medicine": "assets/titles/best-medicine/wide.jpg" };
 const KEY_LR = new Set(["jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]); /* Mason 2026-12-09: right-weighted LR art */
-const SRC = (d) => FALLBACK[d.id] || (KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : `assets/titles/${d.id}/key-16x9.jpg`);
+const AT_LR = (window.ASSET_TEST || {}).keyLR || {};   // Asset Testing overrides (?set=asset-test only)
+const SRC = (d) => FALLBACK[d.id] || AT_LR[d.id] || (KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : `assets/titles/${d.id}/key-16x9.jpg`);
 const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${SRC(d)}" alt="" draggable="false">`).join("");
 
 const cards = K.data.map((d, j) => {

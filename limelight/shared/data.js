@@ -37,6 +37,10 @@
         "big-ten-championship": "assets/asset-test/big-ten-championship/app-portrait.jpg",
         "jesse-watters": "assets/asset-test/jesse-watters/app-portrait.jpg",
       },
+      keyLR: {   // right-weighted 16:9 art for LR and the left-aligned Web breakpoints (>=960)
+        "big-ten-championship": "assets/asset-test/big-ten-championship/key-lr.jpg",
+        "jesse-watters": "assets/asset-test/jesse-watters/key-lr.jpg",
+      },
     };
   }
 })();

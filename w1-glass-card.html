@@ -272,10 +272,10 @@
 <div class="rails" id="rails"></div>
 <section class="promo" id="promo" aria-label="Promo"></section>
 
-<script src="shared/data.js?v=20261210x"></script>
-<script src="shared/lockups-data.js?v=20261210x"></script>
+<script src="shared/data.js?v=20261210y"></script>
+<script src="shared/lockups-data.js?v=20261210y"></script>
 <script src="shared/stage.js?v=20261210ds"></script>
-<script src="shared/app.js?v=20261210x"></script>
+<script src="shared/app.js?v=20261210y"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -309,7 +309,8 @@
 
   /* Mason 2026-12-09: LR (left-aligned lockup) uses right-weighted key art; mobile keeps key-16x9 / portrait. */
   const KEY_LR = new Set(["jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
-  const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
+  const AT_LR = (window.ASSET_TEST || {}).keyLR || {};   // Asset Testing overrides (?set=asset-test only)
+  const artSrc = (d) => G.lr && AT_LR[d.id] ? AT_LR[d.id] : G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
   const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
   const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
   const layers = (d) => G.lr ? `<div class="t">${imgs(d)}</div><div class="t m">${imgs(d)}</div>` : imgs(d);   // LR: art + its mirror below
