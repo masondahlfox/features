@@ -39,7 +39,12 @@
   .main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; margin-top: 20px; align-items: start; }
   .stagebox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .stage { position: relative; width: 100%; aspect-ratio: 4096 / 2160; background: #000; user-select: none; touch-action: none; overflow: hidden; }
-  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .stage canvas#art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  .stage.drop::after { content: "Drop image to load it"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); outline: 3px dashed #fff; outline-offset: -12px; font: 700 22px Inter, sans-serif; z-index: 5; }
+  .chip.up { background: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); color: var(--ink); border-style: dashed; }
+  .chip.up:hover { box-shadow: inset 0 0 0 1px #fff; }
+  .chip .x { margin-left: 2px; opacity: .5; font-weight: 700; } .chip .x:hover { opacity: 1; }
+  .note { color: #ffb020; font-size: 12px; }
   .stage .dim { position: absolute; inset: 0; pointer-events: none; }
   .meta { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 12px; margin-top: 10px; }
 
@@ -108,7 +113,7 @@
     <div>
       <a class="back" href="../">‹ Multihero</a>
       <h1>Safezones</h1>
-      <div class="sub">4096 × 2160 key-art master. Drag inside the selected box to move it, drag the white handles to resize, or type exact margins. Click a box’s edge, label or panel to select it. Arrow keys nudge the selected box (Shift = 10px).</div>
+      <div class="sub">4096 × 2160 key-art master. Drag inside the selected box to move it, drag the white handles to resize, or type exact margins. Click a box’s edge, label or panel to select it. Arrow keys nudge the selected box (Shift = 10px). Upload or drop any image to test it (stays in this browser tab, nothing is saved).</div>
     </div>
     <div class="actions">
       <button class="btn" id="paste">Load settings</button>
@@ -116,15 +121,15 @@
     </div>
   </div>
 
-  <div class="titles" id="titles"></div>
+  <div class="titles"><div class="titles" id="titles" style="margin:0"></div><button class="chip up" id="upload">+ Upload image</button><input type="file" id="file" accept="image/*" multiple hidden></div>
 
   <div class="main">
     <div class="stagebox">
       <div class="stage" id="stage">
-        <img id="art" alt="">
+        <canvas id="art" width="4096" height="2160"></canvas>
         <svg class="dim" id="dim" viewBox="0 0 4096 2160" preserveAspectRatio="none"></svg>
       </div>
-      <div class="meta"><span id="meta-l">4096 × 2160</span><span id="meta-r"></span></div>
+      <div class="meta"><span id="meta-l">4096 × 2160</span><span class="note" id="note"></span><span id="meta-r"></span></div>
     </div>
     <div class="side" id="side">
       <div class="card">
@@ -180,6 +185,7 @@ const LS = "safezones.v1";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const defaults = () => Object.fromEntries(OVERLAYS.map(o => [o.key, clone(o.def)]));
 let state = load() || { all: defaults(), titles: {}, hidden: {}, lock: {} };
+Object.keys(state.titles).forEach(k => { if (k.startsWith("upload-")) delete state.titles[k]; });   // uploads do not survive a reload
 let cur = TITLES[0].id, sel = "red", scope = "all";
 
 function load() { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }
@@ -205,8 +211,40 @@ const $ = (id) => document.getElementById(id);
 const stage = $("stage"), art = $("art"), dim = $("dim");
 const els = {};
 
-$("titles").innerHTML = TITLES.map(t => `<button class="chip" data-id="${t.id}"><span class="dot"></span>${t.name}</button>`).join("");
-$("titles").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) pick(b.dataset.id); });
+function chips() {
+  $("titles").innerHTML = TITLES.map(t => `<button class="chip" data-id="${t.id}" title="${t.file ? t.name.replace(/"/g, "") : ""}"><span class="dot"></span>${t.file ? "↑ " : ""}${t.short || t.name}${t.file ? '<span class="x" data-x="1">✕</span>' : ""}</button>`).join("");
+}
+chips();
+$("titles").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (e.target.dataset.x) { removeUpload(b.dataset.id); return; }
+  pick(b.dataset.id);
+});
+
+/* Uploads (Mason 2026-12-10): any local image, front end only. Nothing is stored or sent anywhere; uploads vanish on reload.
+   The image is fitted into the 4096x2160 frame (fills it exactly when it is 4096x2160 or the same ratio). */
+let upN = 0;
+$("upload").onclick = () => $("file").click();
+$("file").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+["dragenter", "dragover"].forEach(ev => stage.addEventListener(ev, (e) => { if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); stage.classList.add("drop"); } }));
+["dragleave", "drop"].forEach(ev => stage.addEventListener(ev, () => stage.classList.remove("drop")));
+stage.addEventListener("drop", (e) => { e.preventDefault(); addFiles(e.dataTransfer.files); });
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => { e.preventDefault(); if (!stage.contains(e.target)) addFiles(e.dataTransfer.files); });
+function addFiles(files) {
+  let last = null;
+  [...files].filter(f => f.type.startsWith("image/")).forEach(f => {
+    const id = "upload-" + (++upN), name = f.name.replace(/\.[^.]+$/, "");
+    TITLES.push({ id, name, short: name.length > 22 ? name.slice(0, 21) + "…" : name, file: URL.createObjectURL(f) });
+    last = id;
+  });
+  if (last) { chips(); pick(last); }
+}
+function removeUpload(id) {
+  const i = TITLES.findIndex(t => t.id === id); if (i < 0) return;
+  URL.revokeObjectURL(TITLES[i].file); TITLES.splice(i, 1); delete state.titles[id]; save(); chips();
+  if (cur === id) pick(TITLES[Math.min(i, TITLES.length - 1)].id); else render();
+}
 
 OVERLAYS.forEach(o => {
   const d = document.createElement("div");
@@ -310,11 +348,23 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------- render ---------- */
 function pick(id) {
-  cur = id; art.src = `../../assets/titles/${id}/src-4096.jpg`;
+  cur = id;
+  const t = TITLES.find(t => t.id === id), img = new Image();
+  img.onload = () => {
+    if (cur !== id) return;
+    const ctx = art.getContext("2d"), iw = img.naturalWidth, ih = img.naturalHeight;
+    const k = Math.min(W / iw, H / ih), dw = iw * k, dh = ih * k;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    art.ready = true;
+    $("meta-l").textContent = `${iw} × ${ih}`;
+    $("note").textContent = (iw === W && ih === H) ? "" : Math.abs(iw / ih - W / H) < .002 ? `Scaled to 4096 × 2160` : `Not 4096 × 2160 ratio, fitted into the frame (black bars)`;
+    drawPreviews();
+  };
+  img.src = t.file || `../../assets/titles/${id}/src-4096.jpg`;
   if (scope === "one" && !state.titles[cur]) state.titles[cur] = {};
   render();
 }
-art.addEventListener("load", () => drawPreviews());
 
 function render(skipInput) {
   document.querySelectorAll(".chip").forEach(c => {
@@ -363,7 +413,7 @@ function drawPreviews() {
     if (cv.width !== wid || cv.height !== hgt) { cv.width = wid; cv.height = hgt; }
     cv.style.height = "340px";
     const ctx = cv.getContext("2d"); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, wid, hgt);
-    if (art.complete && art.naturalWidth) ctx.drawImage(art, r.x, r.y, r.w, r.h, 0, 0, wid, hgt);
+    if (art.ready) ctx.drawImage(art, r.x, r.y, r.w, r.h, 0, 0, wid, hgt);
     const out = outSize(o, r);
     pv.querySelector(".cap").innerHTML = `<b>${o.name}</b> → ${o.file} (${out.w} × ${out.h}) · ${o.platforms.map(p => p.split(" (")[0].split(",")[0]).join(", ")}`;
   });
@@ -379,7 +429,7 @@ function exportText() {
   lines.push(`  "titles": {` + (ov.length ? "" : "}"));
   ov.forEach((t, i) => {
     const parts = OVERLAYS.filter(o => state.titles[t.id][o.key]).map(o => `"${o.key}": ${fmt(state.titles[t.id][o.key])}`);
-    lines.push(`    "${t.id}": { ${parts.join(", ")} }${i < ov.length - 1 ? "," : ""}`);
+    lines.push(`    "${t.file ? "upload: " + t.name.replace(/["\\]/g, "") : t.id}": { ${parts.join(", ")} }${i < ov.length - 1 ? "," : ""}`);
   });
   if (ov.length) lines.push("  }");
   lines.push("}");
