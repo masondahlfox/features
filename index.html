@@ -5,7 +5,11 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fox One · Multi-Hero Motion Options</title>
+<title>FOX One · Features</title>
+<script>
+/* Old bookmarks: /hero/#app and /hero/#web were the Multihero slider tabs; send them to the Multihero page */
+if (location.hash === "#app" || location.hash === "#web" || location.hash === "#lr") location.replace("multihero.html?v=20261210f" + location.hash);
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <style>
   :root { --bg: #070708; --panel: #121214; --line: rgba(255,255,255,.09); --ink: #f4f4f6; --ink-3: #74747e; }
@@ -14,108 +18,35 @@
   a { color: inherit; text-decoration: none; }
   .wrap { max-width: 1480px; margin: 0 auto; padding: 56px 48px 80px; }
   h1 { font: 800 40px/1.05 Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; }
-
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 28px; margin-top: 36px; }
   .opt { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .25s, box-shadow .25s; }
-  .opt:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.25); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+  a.opt:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.25); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
   .thumb { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
-  .opt:hover .thumb img { transform: scale(1.03); }
+  a.opt:hover .thumb img { transform: scale(1.03); }
   .opt h2 { padding: 18px 22px 20px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-  h2.sec { margin-top: 56px; font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
-  .grid--small { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
-  .grid--small .opt { opacity: .78; } .grid--small .opt:hover { opacity: 1; }
-  .grid--small .opt h2 { font-size: 16px; padding: 14px 18px 16px; }
-  .head { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-  .cta { margin-left: auto; height: 52px; padding: 0 26px; border-radius: 10px; display: inline-flex; align-items: center; background: #fff; color: #000; font: 600 18px/1 Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; transition: background .3s; }
-  .cta:hover { background: #dcdce0; }
-  .seg { position: relative; display: inline-flex; padding: 4px; border-radius: 12px; background: #1b1b1f; box-shadow: inset 0 0 0 1px var(--line); }
-  .seg button { position: relative; z-index: 1; width: 92px; height: 40px; border: 0; background: none; color: var(--ink-3); font: 600 16px/1 Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; cursor: pointer; transition: color .3s; }
-  .seg button.on { color: #000; }
-  .seg i { position: absolute; left: 4px; top: 4px; width: 92px; height: 40px; border-radius: 9px; background: #fff; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-  .seg.app i { transform: translateX(92px); }
-  .seg.web i { transform: translateX(184px); }
-  .view[hidden] { display: none; }
-  .grid--app { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-  .grid--app .thumb { aspect-ratio: 390 / 844; background: #0b0b0d; }
-  .grid--app .thumb img { object-position: top; }
+  .opt.soon { cursor: default; }
+  .opt.soon .thumb { display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 40%, #1d1d22 0%, #0b0b0d 70%); }
+  .opt.soon .thumb span { font-size: 14px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button><button data-v="web">Web</button></div><a class="cta" href="lockups.html?v=20261210l">Hero Lockups</a></div>
-  <div class="view" id="v-lr">
-  <div class="grid" id="concepts"></div>
-  <h2 class="sec">Lockups</h2>
-  <div class="grid" id="lockups"></div>
-  <h2 class="sec">Archive</h2>
-  <div class="grid grid--small" id="grid"></div>
-  </div>
-  <div class="view" id="v-app" hidden>
-  <div class="grid grid--app" id="app"></div>
-  <h2 class="sec">Archive</h2>
-  <div class="grid grid--app" id="app-archive"></div>
-  </div>
-  <div class="view" id="v-web" hidden>
-  <div class="grid" id="web"></div>
+  <h1>Features</h1>
+  <div class="grid">
+    <a class="opt" href="multihero.html?v=20261210f">
+      <div class="thumb"><img src="assets/ui/thumbs/f-multihero.jpg?v=20261210f" alt=""></div>
+      <h2>Multihero</h2>
+    </a>
+    <div class="opt soon">
+      <div class="thumb"><span>Coming soon</span></div>
+      <h2>Limelight</h2>
+    </div>
+    <a class="opt" href="wtw/?v=20261210f">
+      <div class="thumb"><img src="assets/ui/thumbs/f-wtw.jpg?v=20261210f" alt=""></div>
+      <h2>Where to Watch</h2>
+    </a>
   </div>
 </div>
-
-<script>
-const CONCEPTS = [
-  ["c15-glass-card.html?v=20261210l", "c15", "Glass Card"],   // Mason 2026-12-08: the direction going forward (TV), always first
-  ["c1-magnify-conveyor.html?v=20261210l", "c1", "Magnify Conveyor"],
-  ["c5-depth-queue.html?v=20261210l", "c5", "Depth Queue"],
-  ["c7-game-dash.html?v=20261210l", "c7", "Game Dash"],
-  ["c8-editorial-split.html?v=20261210l", "c8", "Editorial Split"],
-  ["c9-spine-shelf.html?v=20261210l", "c9", "Spine Shelf"],
-  ["c12-signal-hue.html?v=20261210l", "c12", "Signal Hue"],
-  ["c13-slit-reel.html?v=20261210l", "c13", "Curtains"],
-  ["c14-strip-wave.html?v=20261210l", "c14", "Strip Wave"],
-];
-const OPTS = [
-  ["01-cinematic-crossfade.html?v=20261210l", "01", "Cinematic Crossfade"],
-  ["02-peek-carousel.html?v=20261210l", "02", "Peek Carousel"],
-  ["03-thumbnail-selector.html?v=20261210l", "03", "Thumbnail Selector"],
-  ["04-diagonal-wipe.html?v=20261210l", "04", "Diagonal Wipe"],
-  ["05-parallax-depth.html?v=20261210l", "05", "Parallax Depth"],
-  ["06-live-takeover.html?v=20261210l", "06", "Live Takeover"],
-  ["07-content-tabs.html?v=20261210l", "07", "Content-Type Tabs"],
-];
-const APP = [
-  ["a7-flex-row.html?v=20261210l", "a7", "Glass Card"],   // Mason 2026-12-08: the direction going forward, always first
-  ["a1-magnify-swipe.html?v=20261210l", "a1", "Magnify Swipe"],
-  ["a2-depth-stack.html?v=20261210l", "a2", "Depth Stack"],
-  ["a4-curtains.html?v=20261210l", "a4", "Curtains"],
-  ["a5-card-stack.html?v=20261210l", "a5", "Card Stack"],
-  ["a6-scroll-wheel.html?v=20261210l", "a6", "Scroll Wheel"],
-];
-/* Web (Mason 2026-12-09): responsive web prototypes from his web.template.hub (breakpoints 360 / 600 / 960 / 1280 / 1920) */
-const WEB = [
-  ["w1-glass-card.html?v=20261210l", "w1", "Glass Card"],
-];
-const card = ([f, th, t]) => `
-  <a class="opt" href="${f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261210l" alt="" loading="lazy"></div>
-    <h2>${t}</h2>
-  </a>`;
-/* Mason 2026-12-08: Glass Card is the only main concept (LR and App); everything else lives in Archive */
-document.getElementById("concepts").innerHTML = CONCEPTS.slice(0, 1).map(card).join("");
-document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261210l", "lockups", "Hero Lockups"]);
-document.getElementById("grid").innerHTML = [...CONCEPTS.slice(1), ...OPTS].map(card).join("");
-document.getElementById("app").innerHTML = APP.slice(0, 1).map(card).join("");
-document.getElementById("app-archive").innerHTML = APP.slice(1).map(card).join("");
-document.getElementById("web").innerHTML = WEB.map(card).join("");
-/* LR / App / Web slider: LR = living-room (TV) concepts, App = iOS app concepts, Web = responsive web. Choice is kept in the URL hash (#app, #web). */
-const seg = document.getElementById("seg");
-function view(v) {
-  seg.classList.toggle("app", v === "app"); seg.classList.toggle("web", v === "web");
-  seg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-  ["lr", "app", "web"].forEach((k) => { document.getElementById("v-" + k).hidden = v !== k; });
-  history.replaceState(null, "", v === "lr" ? location.pathname + location.search : "#" + v);
-}
-seg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) view(b.dataset.v); });
-view(location.hash === "#app" ? "app" : location.hash === "#web" ? "web" : "lr");
-</script>
 </body>
 </html>
