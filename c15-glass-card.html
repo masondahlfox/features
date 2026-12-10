@@ -6,22 +6,22 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261210b">
+<link rel="stylesheet" href="shared/base.css?v=20261210c">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
-     One rounded glass card per title under the nav (120..1800 x 140..940); the next card peeks at the right edge, the previous at the left
+     One rounded glass card per title under the nav (120..1800 x 148..948); the next card peeks at the right edge, the previous at the left
      after the first move. The card is a clipped window onto the page backdrop: both draw the same 16:9 key art in the same 1920x1080 box,
      so the art overflows above, below and beside the card with soft mirrored fades, dimmed outside the card. Left side progressively blurred
      under the lockup. The 16:9 trailer plays in the card (no reflection needed on TV). */
   .bgx img { opacity: 0 !important; }            /* the per-card backdrop below replaces the pre-blurred key art */
   /* rail 32px further below the card (Mason 2026-12-10): tiles start 70px under the card; same spot as before once focused */
-  .page-rail { top: 962px; }
-  .stage.at-rail .page-rail { transform: translateY(-468px); }
+  .page-rail { top: 970px; }
+  .stage.at-rail .page-rail { transform: translateY(-476px); }
   .bgx video.bgv { filter: blur(48px) saturate(1.15) brightness(.5); }   /* trailer backdrop dimmed like the app */
   .wrap { position: absolute; inset: 0; z-index: 2; }
   .gbgs { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .7s ease; }
   .is-trailer .gbgs { opacity: 0; }
-  .gbg { position: absolute; left: 120px; top: 140px; width: 1680px; height: 800px; transition: transform .8s var(--ease-std), opacity .8s var(--ease-std); will-change: transform, opacity; }
+  .gbg { position: absolute; left: 120px; top: 148px; width: 1680px; height: 800px; transition: transform .8s var(--ease-std), opacity .8s var(--ease-std); will-change: transform, opacity; }
   .gbg.snap, .gc.snap { transition: none !important; }
   /* art box: 1920x1080, top edge 60px above the card. Fades run 170px, starting 60px inside the card edges, mirrored top and bottom. */
   .gbx { position: absolute; left: -120px; top: -60px; width: 1920px; height: 1080px;
@@ -35,7 +35,7 @@
   .p2 { -webkit-mask-image: linear-gradient(90deg, #000 22%, transparent 38%); mask-image: linear-gradient(90deg, #000 22%, transparent 38%); }
   .p3 { -webkit-mask-image: linear-gradient(90deg, #000 12%, transparent 30%); mask-image: linear-gradient(90deg, #000 12%, transparent 30%); }
 
-  .gc { position: absolute; left: 120px; top: 140px; width: 1680px; height: 800px; border-radius: 28px; overflow: hidden; background: #15161a;
+  .gc { position: absolute; left: 120px; top: 148px; width: 1680px; height: 800px; border-radius: 28px; overflow: hidden; background: #15161a;
     clip-path: inset(0 round 28px); transition: transform .8s var(--ease-std), opacity .8s var(--ease-std); will-change: transform, opacity; }
   .gc .ab { position: absolute; left: -120px; top: -60px; width: 1920px; height: 1080px; }   /* same box as the backdrop */
   .gc .art { position: absolute; inset: 0; }   /* trailer host: the 16:9 video covers the card */
@@ -85,10 +85,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261210b"></script>
-<script src="shared/lockups-data.js?v=20261210b"></script>
-<script src="shared/art.js?v=20261210b"></script>
-<script src="shared/stage.js?v=20261210b"></script>
+<script src="shared/data.js?v=20261210c"></script>
+<script src="shared/lockups-data.js?v=20261210c"></script>
+<script src="shared/art.js?v=20261210c"></script>
+<script src="shared/stage.js?v=20261210c"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");

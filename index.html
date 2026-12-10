@@ -43,7 +43,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button><button data-v="web">Web</button></div><a class="cta" href="lockups.html?v=20261210b">Hero Lockups</a></div>
+  <div class="head"><h1>Multi-Hero — Display Concepts</h1><div class="seg" id="seg"><i></i><button data-v="lr" class="on">LR</button><button data-v="app">App</button><button data-v="web">Web</button></div><a class="cta" href="lockups.html?v=20261210c">Hero Lockups</a></div>
   <div class="view" id="v-lr">
   <div class="grid" id="concepts"></div>
   <h2 class="sec">Lockups</h2>
@@ -63,45 +63,45 @@
 
 <script>
 const CONCEPTS = [
-  ["c15-glass-card.html?v=20261210b", "c15", "Glass Card"],   // Mason 2026-12-08: the direction going forward (TV), always first
-  ["c1-magnify-conveyor.html?v=20261210b", "c1", "Magnify Conveyor"],
-  ["c5-depth-queue.html?v=20261210b", "c5", "Depth Queue"],
-  ["c7-game-dash.html?v=20261210b", "c7", "Game Dash"],
-  ["c8-editorial-split.html?v=20261210b", "c8", "Editorial Split"],
-  ["c9-spine-shelf.html?v=20261210b", "c9", "Spine Shelf"],
-  ["c12-signal-hue.html?v=20261210b", "c12", "Signal Hue"],
-  ["c13-slit-reel.html?v=20261210b", "c13", "Curtains"],
-  ["c14-strip-wave.html?v=20261210b", "c14", "Strip Wave"],
+  ["c15-glass-card.html?v=20261210c", "c15", "Glass Card"],   // Mason 2026-12-08: the direction going forward (TV), always first
+  ["c1-magnify-conveyor.html?v=20261210c", "c1", "Magnify Conveyor"],
+  ["c5-depth-queue.html?v=20261210c", "c5", "Depth Queue"],
+  ["c7-game-dash.html?v=20261210c", "c7", "Game Dash"],
+  ["c8-editorial-split.html?v=20261210c", "c8", "Editorial Split"],
+  ["c9-spine-shelf.html?v=20261210c", "c9", "Spine Shelf"],
+  ["c12-signal-hue.html?v=20261210c", "c12", "Signal Hue"],
+  ["c13-slit-reel.html?v=20261210c", "c13", "Curtains"],
+  ["c14-strip-wave.html?v=20261210c", "c14", "Strip Wave"],
 ];
 const OPTS = [
-  ["01-cinematic-crossfade.html?v=20261210b", "01", "Cinematic Crossfade"],
-  ["02-peek-carousel.html?v=20261210b", "02", "Peek Carousel"],
-  ["03-thumbnail-selector.html?v=20261210b", "03", "Thumbnail Selector"],
-  ["04-diagonal-wipe.html?v=20261210b", "04", "Diagonal Wipe"],
-  ["05-parallax-depth.html?v=20261210b", "05", "Parallax Depth"],
-  ["06-live-takeover.html?v=20261210b", "06", "Live Takeover"],
-  ["07-content-tabs.html?v=20261210b", "07", "Content-Type Tabs"],
+  ["01-cinematic-crossfade.html?v=20261210c", "01", "Cinematic Crossfade"],
+  ["02-peek-carousel.html?v=20261210c", "02", "Peek Carousel"],
+  ["03-thumbnail-selector.html?v=20261210c", "03", "Thumbnail Selector"],
+  ["04-diagonal-wipe.html?v=20261210c", "04", "Diagonal Wipe"],
+  ["05-parallax-depth.html?v=20261210c", "05", "Parallax Depth"],
+  ["06-live-takeover.html?v=20261210c", "06", "Live Takeover"],
+  ["07-content-tabs.html?v=20261210c", "07", "Content-Type Tabs"],
 ];
 const APP = [
-  ["a7-flex-row.html?v=20261210b", "a7", "Glass Card"],   // Mason 2026-12-08: the direction going forward, always first
-  ["a1-magnify-swipe.html?v=20261210b", "a1", "Magnify Swipe"],
-  ["a2-depth-stack.html?v=20261210b", "a2", "Depth Stack"],
-  ["a4-curtains.html?v=20261210b", "a4", "Curtains"],
-  ["a5-card-stack.html?v=20261210b", "a5", "Card Stack"],
-  ["a6-scroll-wheel.html?v=20261210b", "a6", "Scroll Wheel"],
+  ["a7-flex-row.html?v=20261210c", "a7", "Glass Card"],   // Mason 2026-12-08: the direction going forward, always first
+  ["a1-magnify-swipe.html?v=20261210c", "a1", "Magnify Swipe"],
+  ["a2-depth-stack.html?v=20261210c", "a2", "Depth Stack"],
+  ["a4-curtains.html?v=20261210c", "a4", "Curtains"],
+  ["a5-card-stack.html?v=20261210c", "a5", "Card Stack"],
+  ["a6-scroll-wheel.html?v=20261210c", "a6", "Scroll Wheel"],
 ];
 /* Web (Mason 2026-12-09): responsive web prototypes from his web.template.hub (breakpoints 360 / 600 / 960 / 1280 / 1920) */
 const WEB = [
-  ["w1-glass-card.html?v=20261210b", "w1", "Glass Card"],
+  ["w1-glass-card.html?v=20261210c", "w1", "Glass Card"],
 ];
 const card = ([f, th, t]) => `
   <a class="opt" href="${f}">
-    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261209h5" alt="" loading="lazy"></div>
+    <div class="thumb"><img src="assets/ui/thumbs/${th}.jpg?v=20261210c" alt="" loading="lazy"></div>
     <h2>${t}</h2>
   </a>`;
 /* Mason 2026-12-08: Glass Card is the only main concept (LR and App); everything else lives in Archive */
 document.getElementById("concepts").innerHTML = CONCEPTS.slice(0, 1).map(card).join("");
-document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261210b", "lockups", "Hero Lockups"]);
+document.getElementById("lockups").innerHTML = card(["lockups.html?v=20261210c", "lockups", "Hero Lockups"]);
 document.getElementById("grid").innerHTML = [...CONCEPTS.slice(1), ...OPTS].map(card).join("");
 document.getElementById("app").innerHTML = APP.slice(0, 1).map(card).join("");
 document.getElementById("app-archive").innerHTML = APP.slice(1).map(card).join("");
