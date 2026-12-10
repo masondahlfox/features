@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261210k">
+<link rel="stylesheet" href="shared/base.css?v=20261210l">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 148..948); the next card peeks at the right edge, the previous at the left
@@ -35,7 +35,7 @@
   .stage.at-rail::after { display: none; }
   .bgx video.bgv { filter: blur(48px) saturate(1.15) brightness(.5); }   /* trailer backdrop dimmed like the app */
   .wrap { position: absolute; inset: 0; z-index: 2; }
-  .gbgs { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .7s ease; }
+  .gbgs { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: transform .55s var(--ease-std), opacity .7s ease; }   /* same scroll transform + timing as .wrap: card art and backdrop art move as one */
   .is-trailer .gbgs { opacity: 0; }
   .gbg { position: absolute; left: 120px; top: 148px; width: 1680px; height: 800px; transition: transform .8s var(--ease-std), opacity .8s var(--ease-std); will-change: transform, opacity; }
   .gbg.snap, .gc.snap { transition: none !important; }
@@ -105,10 +105,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261210k"></script>
-<script src="shared/lockups-data.js?v=20261210k"></script>
-<script src="shared/art.js?v=20261210k"></script>
-<script src="shared/stage.js?v=20261210k"></script>
+<script src="shared/data.js?v=20261210l"></script>
+<script src="shared/lockups-data.js?v=20261210l"></script>
+<script src="shared/art.js?v=20261210l"></script>
+<script src="shared/stage.js?v=20261210l"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
