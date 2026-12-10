@@ -78,7 +78,8 @@
       if (v.se) out.push(`<div class="ep">${v.se} · ${e(v.ep)}</div>`);
       if (tagline && item.tagline) out.push(`<div class="tagline">${e(item.tagline)}</div>`);
       if (v.insight) out.push(`<div class="insight"><i><video src="assets/ui/ai-insight.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video></i><span>${e(v.insight)}</span></div>`);
-      /* descriptions hidden on every lockup (Mason 2026-12-07) */
+      /* descriptions hidden on every lockup (Mason 2026-12-07), except signed-out web lockups (Mason 2026-12-10): pages set window.HERO_SHOW_DESC */
+      if (window.HERO_SHOW_DESC && v.desc) out.push(`<div class="desc">${e(v.desc)}</div>`);
       if (v.chips) out.push(`<div class="desc">${v.chips.join(" · ")}</div>`);
       if (v.prog) out.push(`<div class="lk-prog lk-prog--${v.prog[0]}"><span class="lk-prog__bar"><i style="--p:${v.prog[1]}%"></i></span>${v.prog[2]}</div>`);
       if (i == null) return out.join("");
