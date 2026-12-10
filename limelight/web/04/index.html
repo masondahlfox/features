@@ -260,7 +260,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
-<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261210u">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261210v">
 <style>
   /* 04 Ticket (Limelight web option, Mason 2026-12-10): a compact frosted strip that sits between rails like an event ticket.
      Left: the trailer window (16:9, full strip height). Middle: the lockup at a smaller scale. Right, past a perforation: the countdown. */
@@ -300,10 +300,10 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 <section class="ll ll--ticket" id="ll" aria-label="Limelight"></section>
 <div class="rails rails2" id="rails2"></div>
 
-<script src="limelight/shared/data.js?v=20261210u"></script>
-<script src="limelight/shared/lockups-data.js?v=20261210u"></script>
-<script src="limelight/shared/stage.js?v=20261210u"></script>
-<script src="limelight/shared/app.js?v=20261210u"></script>
+<script src="limelight/shared/data.js?v=20261210v"></script>
+<script src="limelight/shared/lockups-data.js?v=20261210v"></script>
+<script src="limelight/shared/stage.js?v=20261210v"></script>
+<script src="limelight/shared/app.js?v=20261210v"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -637,7 +637,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   build();
 })();
 </script>
-<script src="limelight/shared/promo-web.js?v=20261210u"></script>
+<script src="limelight/shared/promo-web.js?v=20261210v"></script>
 <script>
 LL.init({ cls: "ll--ticket", build(G, d, u) {
   const k = G.s / .72, th = Math.round(360 * k), mw = Math.round(Math.min(th * 16 / 9, G.cw * .36)), cdw = Math.round(G.cw * .25);
