@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>C15 · Glass Card — Fox One Multi-Hero</title>
-<link rel="stylesheet" href="shared/base.css?v=20261210g">
+<link rel="stylesheet" href="shared/base.css?v=20261210h">
 <style>
   /* C15 Glass Card (Mason 2026-12-08): the TV version of the app's Glass Card (A7), from his LR.template.home.filled.
      One rounded glass card per title under the nav (120..1800 x 148..948); the next card peeks at the right edge, the previous at the left
@@ -19,7 +19,9 @@
   /* Down = the page scrolls (Mason 2026-12-10): nav, hero and rail slide up together by one transform; the rail never rises over the hero.
      376px puts the whole first row of tiles on screen with its heading. Up slides it all back. */
   .page-nav, .wrap, .gbgs, .page-rail { transition: transform .55s var(--ease-std), opacity .5s var(--ease-std); }
-  .stage.at-rail .wrap, .stage.at-rail .gbgs { transform: translateY(-376px); }
+  /* scrolled (Mason 2026-12-10): the hero keeps the same 70px gap above the rail as at rest, and the "Live Lineup" title gets its own
+     48px above the tiles (the rail moves 48px less than the hero): card bottom 524, title 594, tiles 642..1020 */
+  .stage.at-rail .wrap, .stage.at-rail .gbgs { transform: translateY(-424px); }
   /* Nav (Mason 2026-12-10): stays put on scroll. At rest it has NO backing (no gradient, shadow or blur), so the art above the card
      shows fully; once Down scrolls the page, a dark blurred backing fades in behind it, and fades out again back on the hero. */
   .page-nav { background: none; }
@@ -103,10 +105,10 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261210g"></script>
-<script src="shared/lockups-data.js?v=20261210g"></script>
-<script src="shared/art.js?v=20261210g"></script>
-<script src="shared/stage.js?v=20261210g"></script>
+<script src="shared/data.js?v=20261210h"></script>
+<script src="shared/lockups-data.js?v=20261210h"></script>
+<script src="shared/art.js?v=20261210h"></script>
+<script src="shared/stage.js?v=20261210h"></script>
 <script>
 const K = HeroKit.init({ title: "C15 · Glass Card", notes: "TV version of the app's Glass Card: one glass card per title, art overflowing the card into the page." });
 const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document.getElementById("gbgs");
