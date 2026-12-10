@@ -336,6 +336,7 @@
     trailerSrc(i) { const d = (window.HERO_DATA || [])[i]; return `assets/titles/${d ? d.id : "accused"}/video.mp4`; },   // every title has its own trailer
     trailerArm(i) {
       this.trailerStop();
+      if (((window.HERO_DATA || [])[i] || {}).noTrailer) return;   // title without a trailer: stays on its static art
       if (this.trailerSkip && this.trailerSkip(i)) return;   // e.g. fallback content with no trailer
       const tok = this._tr = { i, anims: [], vid: null };
       tok.t = setTimeout(() => this._trailerStart(tok), this.TRAILER_AT);

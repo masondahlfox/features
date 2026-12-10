@@ -272,10 +272,10 @@
 <div class="rails" id="rails"></div>
 <section class="promo" id="promo" aria-label="Promo"></section>
 
-<script src="shared/data.js?v=20261210l"></script>
-<script src="shared/lockups-data.js?v=20261210l"></script>
+<script src="shared/data.js?v=20261210t"></script>
+<script src="shared/lockups-data.js?v=20261210t"></script>
 <script src="shared/stage.js?v=20261210ds"></script>
-<script src="shared/app.js?v=20261210l"></script>
+<script src="shared/app.js?v=20261210t"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -445,6 +445,7 @@
      LR collapses (meta fades, logo glides down to 32px above the buttons, buttons never move); mobile keeps the full lockup. ---------- */
   function armTrailer(i) {
     stopTrailer();
+    if ((D[i] || {}).noTrailer) return;   // title without a trailer: stays on its static art (Mason 2026-12-10)
     const tok = tr = { i, anims: [], vids: [] };
     tok.t = setTimeout(() => startTrailer(tok), 4000);
   }

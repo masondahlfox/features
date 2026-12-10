@@ -20,5 +20,10 @@
     T("accused", { focusX: 0.55, accent: "#c58b5a", typeLabel: "Drama Series", logoAlt: "Accused" }),
     T("baywatch", { focusX: 0.6, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch" }),
     T("murder-small-town", { focusX: 0.55, accent: "#6f9fb8", typeLabel: "Drama Series", logoAlt: "Murder in a Small Town" }),
+    /* Mason 2026-12-10: two new titles. One backdrop art (key-16x9.jpg) for every platform and breakpoint, no key-lr / portrait variants.
+       No trailer yet (noTrailer): the hero stays on the static key art and the lockup never collapses. */
+    T("memory-of-a-killer", { focusX: 0.48, accent: "#9a7b5c", typeLabel: "Drama Series", logoAlt: "Memory of a Killer", noTrailer: true }),
+    T("big-ten-championship", { focusX: 0.5, accent: "#c8102e", typeLabel: "Live Sports", logoAlt: "UCLA vs Indiana", noTrailer: true }),
+    T("jesse-watters", { focusX: 0.46, accent: "#1f4fa8", typeLabel: "News", logoAlt: "Jesse Watters Primetime", noTrailer: true }),
   ];
 })();

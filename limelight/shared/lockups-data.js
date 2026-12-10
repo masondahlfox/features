@@ -101,6 +101,23 @@
   TYPES.forEach(([k, name]) => Object.entries(L[k]).forEach(([st, v]) => {
     if (v.title) (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: name, stateName: st });
   }));
+  /* Mason 2026-12-10: Memory of a Killer (series) and the Big Ten Championship, UCLA vs Indiana (game). Jesse Watters Primetime (daily, Fox News) added the same day. Their states feed the carousel
+     pools only; the Hero Lockups board keeps its own set. */
+  const MK = { title: "memory-of-a-killer", net: "FOX", rating: "TV-14", desc: "A hitman with early-onset Alzheimer's races to cover his tracks as his memory slips and the FBI closes in." };
+  const BT = { title: "big-ten-championship", net: "FOX", tag: "Big Ten on FOX", insight: "Indiana's unbeaten run meets a UCLA defense that hasn't allowed a second-half touchdown in five weeks" };
+  const JW = { title: "jesse-watters", net: "FOX NEWS", rating: "TV-PG", desc: "Jesse Watters breaks down the day's biggest stories with sharp commentary and newsmaker interviews." };
+  const EXTRA = [
+    ["Daily Episode", "Live", { ...JW, badge: ["live", "Live"], meta: ["Weeknights 8pm", JW.rating], ctas: [P("Watch Live"), MY, IN] }],
+    ["Daily Episode", "Upcoming", { ...JW, badge: ["dark", "Upcoming"], meta: ["Tonight 8pm", JW.rating], ctas: [P("Watch Preview"), MY, IN] }],
+    ["Daily Episode", "VOD, latest", { ...JW, badge: ["light", "New Episode"], meta: [ago(1), JW.rating], ctas: [P("Watch Now"), MY, IN] }],
+    ["Series", "VOD, watch latest", { ...MK, badge: ["light", "New Episode"], meta: [MK.rating], ctas: [P("Watch Latest"), MY, IN] }],
+    ["Series", "New to series", { ...MK, meta: [MK.rating], se: "S1 E1", ep: "Pilot", ctas: [P("Watch S1 E1"), MY, IN] }],
+    ["Series", "Continue watching", { ...MK, meta: [MK.rating], desc: null, se: "S1 E3", ep: "Old Habits", prog: ["left", 40, "26m left"], ctas: [P("Resume"), RS, IN] }],
+    ["Game", "Upcoming", { ...BT, badge: ["dark", "Upcoming"], meta: ["Sat 8pm"], ctas: [P("Watch Preview"), MY, IN] }],
+    ["Game", "Live", { ...BT, badge: ["live", "Live"], meta: ["3rd · 9:12"], ctas: [P("Watch Live"), MY, IN] }],
+    ["Game", "Replay", { ...BT, badge: ["dark", "Replay"], meta: ["Full Game"], insight: null, desc: "Big Ten Championship · Lucas Oil Stadium", ctas: [P("Watch Replay"), MY, IN] }],
+  ];
+  EXTRA.forEach(([type, st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: type, stateName: st }));
   const forced = new URLSearchParams(location.search).get("lockup");   // e.g. ?lockup=Game/Live for a fixed review
   (window.HERO_DATA || []).forEach((item) => {
     const pool = pools[item.id]; if (!pool) return;
