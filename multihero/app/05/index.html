@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multihero · App 05</title>
+<style>html, body { margin: 0; height: 100%; overflow: hidden; background: #000; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
+</head>
+<body>
+<iframe id="f" allow="autoplay; fullscreen" title="Multihero · App 05"></iframe>
+<script>
+/* Clean URL wrapper (Mason 2026-12-10): /multihero/app/05/ shows ../../../a5-card-stack.html full-screen. Query (?lockup=...) and hash pass through; v= keeps the page fresh. */
+var f = document.getElementById("f"), q = new URLSearchParams(location.search);
+q.set("v", Date.now());
+f.src = "../../../a5-card-stack.html?" + q + location.hash;
+f.onload = function () { f.contentWindow.focus(); };
+window.addEventListener("click", function () { f.contentWindow.focus(); });
+</script>
+</body>
+</html>
