@@ -45,7 +45,7 @@
   const APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
   /* First opaque row of each mobile logo PNG, as a fraction of the canvas height (measured from the files). The sponsor sits
      exactly 16px above the visible artwork, inside the PNG's negative space (Mason 2026-12-08). Re-measure when a logo changes. */
-  const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0042, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575, "memory-of-a-killer": .5125, "big-ten-championship": .1167, "jesse-watters": .1375 };
+  const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0042, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575, "memory-of-a-killer": .5125, "big-ten-championship": .1167, "jesse-watters": .1375, "fox-news-at-night": .6125 };
   /* Lockup: title logo (never text) · meta row (badge + net + meta) · lockup lines · CTAs (primary icon+text, others icon-only) */
   /* FALLBACK titles (Mason 2026-12-08): content that only has a poster (portrait) or a 16:9 with the logo baked in. The card becomes a
      blurred, tinted wash of the poster with the poster itself as a small rounded card near the top; the lockup drops the sponsor and

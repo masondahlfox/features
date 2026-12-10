@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fox One · Hero Lockups</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="shared/base.css?v=20261210t">
+<link rel="stylesheet" href="shared/base.css?v=20261210u">
 <style>
   /* Page shell (base.css locks html/body for the TV stage; this page scrolls) */
   html, body { height: auto; overflow: auto; background: #070708; }
@@ -143,12 +143,12 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261210t"></script>
+<script src="shared/lockups-data.js?v=20261210u"></script>
 <script>
 /* App (Mobile) mode reuses the app's own assets: portrait key art + the single-line app logo where they exist (shared/app.js) */
 const PORTRAIT = { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
 /* App mode: first opaque row of each mobile logo PNG / canvas height; the sponsor sits 16px above the artwork (same as shared/app.js) */
-const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0042, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575, "memory-of-a-killer": .5125, "big-ten-championship": .1167, "jesse-watters": .1375 };
+const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "best-medicine": .0042, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575, "memory-of-a-killer": .5125, "big-ten-championship": .1167, "jesse-watters": .1375, "fox-news-at-night": .6125 };
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, appArt: PORTRAIT[id], appLogo: APP_LOGO[id], id });
 let APP = false;
 const JB = T("jets-bears"), BM = T("best-medicine"), AC = T("accused"), BW = T("baywatch"), DC = T("doc"), MS = T("murder-small-town");

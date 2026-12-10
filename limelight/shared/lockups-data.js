@@ -106,7 +106,11 @@
   const MK = { title: "memory-of-a-killer", net: "FOX", rating: "TV-14", desc: "A hitman with early-onset Alzheimer's races to cover his tracks as his memory slips and the FBI closes in." };
   const BT = { title: "big-ten-championship", net: "FOX", tag: "Big Ten on FOX", insight: "Indiana's unbeaten run meets a UCLA defense that hasn't allowed a second-half touchdown in five weeks" };
   const JW = { title: "jesse-watters", net: "FOX NEWS", rating: "TV-PG", desc: "Jesse Watters breaks down the day's biggest stories with sharp commentary and newsmaker interviews." };
+  const FN = { title: "fox-news-at-night", net: "FOX NEWS", rating: "TV-PG", desc: "The day's late-breaking news, live from the West Coast, with reporting from across the country." };
   const EXTRA = [
+    ["Daily Episode", "Live", { ...FN, badge: ["live", "Live"], meta: ["Weeknights 12am", FN.rating], ctas: [P("Watch Live"), MY, IN] }],
+    ["Daily Episode", "Upcoming", { ...FN, badge: ["dark", "Upcoming"], meta: ["Tonight 12am", FN.rating], ctas: [P("Watch Preview"), MY, IN] }],
+    ["Daily Episode", "VOD, latest", { ...FN, badge: ["light", "New Episode"], meta: [ago(1), FN.rating], ctas: [P("Watch Now"), MY, IN] }],
     ["Daily Episode", "Live", { ...JW, badge: ["live", "Live"], meta: ["Weeknights 8pm", JW.rating], ctas: [P("Watch Live"), MY, IN] }],
     ["Daily Episode", "Upcoming", { ...JW, badge: ["dark", "Upcoming"], meta: ["Tonight 8pm", JW.rating], ctas: [P("Watch Preview"), MY, IN] }],
     ["Daily Episode", "VOD, latest", { ...JW, badge: ["light", "New Episode"], meta: [ago(1), JW.rating], ctas: [P("Watch Now"), MY, IN] }],

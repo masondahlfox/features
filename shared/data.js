@@ -25,5 +25,6 @@
     T("memory-of-a-killer", { focusX: 0.48, accent: "#9a7b5c", typeLabel: "Drama Series", logoAlt: "Memory of a Killer", noTrailer: true }),
     T("big-ten-championship", { focusX: 0.5, accent: "#c8102e", typeLabel: "Live Sports", logoAlt: "UCLA vs Indiana", noTrailer: true }),
     T("jesse-watters", { focusX: 0.46, accent: "#1f4fa8", typeLabel: "News", logoAlt: "Jesse Watters Primetime", noTrailer: true }),
+    T("fox-news-at-night", { focusX: 0.52, accent: "#2a5fd0", typeLabel: "News", logoAlt: "Fox News @ Night", noTrailer: true }),
   ];
 })();
