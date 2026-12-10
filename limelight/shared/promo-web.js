@@ -1,5 +1,6 @@
 /* Limelight web promo options (02-05): shared page + unit plumbing.
-   The page = FOX One web nav, a couple of rails, the Limelight unit, more rails. Each option page supplies only its unit:
+   The page = Limelight web/01 (Multihero web Glass Card hero + rails) with its promo replaced by the Limelight unit (#ll), then Trending.
+   Each option page supplies only its unit:
      LL.init({ build(G, d, el) { el.innerHTML = ...; return { media, lockup } } })
    - lockups come from the Multihero lockup system: HeroKit.metaBlock (>=960, scaled by --s) / AppKit.lockup (<=959)
    - the title is always Jets vs Bears as an upcoming game (Game / Upcoming, "Sun 1pm"); ?promo=<id> pins another title
@@ -48,55 +49,15 @@
   LL.lockup = (d, { sponsor = false } = {}) => LL.G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: !sponsor, unfocused: true })}</div>` : AK.lockup(d, "");
   LL.audBtn = () => `<button class="aud" type="button" title="Sound">${AUD_OFF}</button>`;
 
-  /* ---------- Rails (web.template.hub) ---------- */
-  const N = D.length, order = (ks) => ks.map((k) => D[k % N]);
-  const ARR = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-  const tile = (d, { live, prog, badge, white } = {}) => `<a class="tile" href="#"><div class="a"><img src="assets/titles/${d.id}/key-16x9.jpg" alt="" loading="lazy">
-      ${live ? '<span class="badge">Live</span>' : badge ? `<span class="badge blk">${badge}</span>` : ""}
-      ${prog != null ? `<span class="pr${white ? " w" : ""}" style="--p:${prog}%"><i></i></span>` : ""}</div><div class="l">${AK.titleText(d)}</div></a>`;
-  const rail = (title, items, cls = "") => `<div class="rail">${title ? `<h2 class="${cls}">${title}</h2>` : ""}<div class="rowwrap"><button class="rarr l" type="button" hidden>${ARR}</button><div class="row">${items}</div><button class="rarr${title ? "" : " hub-arr"}" type="button">${ARR}</button></div></div>`;
-  const P = [45, 70, 30, 55, 20, 60, 35, 50, 25, 65, 40, 15];
-  const RAILS = {
-    live: () => rail("Live Lineup", order([0, 3, 4, 1, 5, 2, 0, 3, 4, 1]).map((d, n) => tile(d, { live: true, prog: P[n] })).join(""), "live"),
-    hubs: () => rail("", ["News", "NFL", "Fast Laughs", "All Things Gordon", "Sports", "Reality", "Movies", "Kids", "Comedy", "Docs"].map((h) => `<div class="hub">${h}</div>`).join("")),
-    cont: () => rail("Continue Watching", order([2, 3, 5, 1, 4, 2, 3, 5, 1]).map((d, n) => tile(d, { prog: P[n + 2], white: true })).join("")),
-    trend: () => rail("Trending", order([4, 1, 2, 5, 3, 0, 4, 1, 2]).map((d) => tile(d)).join("")),
-  };
-  function wireRails() {
-    document.querySelectorAll(".rowwrap").forEach((w) => {
-      const row = w.querySelector(".row"), [l, r] = w.querySelectorAll(".rarr");
-      const upd = () => { l.hidden = row.scrollLeft < 4; r.hidden = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4; };
-      row.addEventListener("scroll", upd, { passive: true }); upd();
-      const page = (dir) => row.scrollBy({ left: dir * (row.clientWidth - 2 * LL.G.M + LL.G.tg), behavior: "smooth" });
-      r.addEventListener("click", () => page(1)); l.addEventListener("click", () => page(-1));
-    });
-  }
-
-  /* ---------- Page ---------- */
-  const NAV = `<header class="nav" id="nav">
-    <img class="nav__logo" src="assets/ui/fox-one-logo.png" alt="FOX One">
-    <button class="nav__dd" type="button">Home<svg viewBox="0 0 10 6"><path d="M0 0h10L5 6z"/></svg></button>
-    <nav class="nav__links"><a class="on" href="#">Home</a><a href="#">Live</a><a href="#">Hubs</a><a href="#">My Stuff</a></nav>
-    <div class="nav__icons">
-      <button type="button" title="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.8 15.8 5.2 5.2"/></svg></button>
-      <button type="button" title="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21.5c.6-4.6 4.1-7.5 8.5-7.5s7.9 2.9 8.5 7.5"/></svg></button>
-    </div></header>`;
-
   let opts = null, unit = null, tr = null, seen = false, audioOn = false;
   function build() {
     stop(true);
-    const G = LL.G = geo(), d = item();
-    body.classList.toggle("lr", G.lr); body.classList.toggle("m", !G.lr);
-    const v = { "--W": G.W + "px", "--M": G.M + "px", "--navH": G.navH + "px", "--s": G.s, "--tw": G.tw + "px", "--hw": G.hw + "px", "--gap": G.tg + "px", "--rowGap": G.rowGap + "px", "--cw": G.cw + "px",
-      "--uf": Math.round(G.rowGap + 46 + G.tw * 9 / 32) + "px" };   // backdrop fade: from the unit edge to the middle of the next rail's tiles
-    Object.entries(v).forEach(([k, x]) => root.style.setProperty(k, x));
-    const above = opts.above || ["live", "hubs"], below = opts.below || ["cont", "trend"];
-    $("#page").innerHTML = `<div class="rails">${above.map((k) => RAILS[k]()).join("")}</div>
-      <section class="ll ${opts.cls || ""}" id="ll" aria-label="Limelight"><div class="ubg"><img src="assets/titles/${d.id}/bg-blur.jpg" alt=""></div><div class="u" id="u"></div></section>
-      <div class="rails">${below.map((k) => RAILS[k]()).join("")}</div>`;
-    unit = Object.assign({ el: $("#ll"), d }, opts.build(G, d, $("#u")) || {});
-    tick(); wireRails();
-    io.disconnect(); io.observe(unit.el);
+    const G = LL.G = geo(), d = item(), el = $("#ll");
+    root.style.setProperty("--uf", Math.round(G.rowGap + 46 + G.tw * 9 / 32) + "px");   // backdrop fade: from the unit edge to the middle of the next rail's tiles
+    el.innerHTML = `<div class="ubg"><img src="assets/titles/${d.id}/bg-blur.jpg" alt=""></div><div class="u" id="u"></div>`;
+    unit = Object.assign({ el, d }, opts.build(G, d, $("#u")) || {});
+    tick();
+    io.disconnect(); io.observe(el);
   }
 
   /* ---------- Trailer ---------- */
@@ -146,15 +107,14 @@
   }
   const io = new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; if (seen) { if (!tr) arm(); } else stop(); }), { threshold: .5 });
   document.addEventListener("click", (e) => {
-    const a = e.target.closest(".aud"); if (!a) return;
+    const a = e.target.closest("#ll .aud"); if (!a) return;
     audioOn = !audioOn; a.innerHTML = audioOn ? AUD_ON : AUD_OFF;
     const v = unit && unit.media.querySelector("video.trl"); if (v) { v.muted = !audioOn; v.play().catch(() => {}); }
   });
 
+  /* mounts into the page's #ll section (web/01 page: Multihero web hero, rails, then this unit) */
   LL.init = function (o) {
     opts = o;
-    body.insertAdjacentHTML("afterbegin", `<div class="bgx" aria-hidden="true"><img src="assets/titles/${item().id}/bg-blur.jpg" alt=""></div>${NAV}<main id="page"></main>`);
-    addEventListener("scroll", () => $("#nav").classList.toggle("solid", scrollY > 40), { passive: true });
     let lastW = root.clientWidth, lastH = innerHeight, rz = 0;
     addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
       const W = root.clientWidth, H = innerHeight; if (W === lastW && Math.abs(H - lastH) < 120) return; lastW = W; lastH = H; build(); }, 160); });
