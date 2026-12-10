@@ -82,7 +82,7 @@
     reflect: true, audioOn: false,
     AUDIO_ON: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     AUDIO_OFF: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9.5 5 5"/><path d="m21 9.5-5 5"/></svg>',
-    PORTRAIT: { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" },   // Mason's mobile static art (2026-12-08); top-aligned
+    PORTRAIT: { "memory-of-a-killer": "assets/titles/memory-of-a-killer/key-portrait.jpg", "big-ten-championship": "assets/titles/big-ten-championship/key-portrait.jpg", "fox-news-at-night": "assets/titles/fox-news-at-night/key-portrait.jpg", "jesse-watters": "assets/titles/jesse-watters/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" },   // Mason's mobile static art (2026-12-08); top-aligned
     art: (d) => (FALLBACK[d.id] && FALLBACK[d.id].poster) || K.PORTRAIT[d.id] || `assets/titles/${d.id}/key-16x9.jpg`,
     pos: (d) => K.PORTRAIT[d.id] ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 50%`,
     trailerSrc: (i) => `assets/titles/${D[i].id}/video.mp4`,   // every title has its own trailer

@@ -260,7 +260,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
-<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261210z">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261211a">
 <style>
   /* 05 Countdown (Limelight web option, Mason 2026-12-10): the clock is the headline. A huge countdown and the lockup share the left;
      a tall portrait frame on the right holds the key art, then the trailer (cropped to the frame). */
@@ -303,15 +303,15 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 <section class="ll ll--clock" id="ll" aria-label="Limelight"></section>
 <div class="rails rails2" id="rails2"></div>
 
-<script src="limelight/shared/data.js?v=20261210z"></script>
-<script src="limelight/shared/lockups-data.js?v=20261210z"></script>
-<script src="limelight/shared/stage.js?v=20261210z"></script>
-<script src="limelight/shared/app.js?v=20261210z"></script>
+<script src="limelight/shared/data.js?v=20261211a"></script>
+<script src="limelight/shared/lockups-data.js?v=20261211a"></script>
+<script src="limelight/shared/stage.js?v=20261211a"></script>
+<script src="limelight/shared/app.js?v=20261211a"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
   Object.keys(AK.FALLBACK).forEach((k) => delete AK.FALLBACK[k]);   // web shows every title with its own art + logo
-  const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
+  const PORTRAIT = { "memory-of-a-killer": "assets/titles/memory-of-a-killer/key-portrait.jpg", "big-ten-championship": "assets/titles/big-ten-championship/key-portrait.jpg", "fox-news-at-night": "assets/titles/fox-news-at-night/key-portrait.jpg", "jesse-watters": "assets/titles/jesse-watters/key-portrait.jpg", doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
   const AUD_ON = AK.AUDIO_ON, AUD_OFF = AK.AUDIO_OFF;
   const $ = (s) => document.querySelector(s), body = document.body, root = document.documentElement;
   const hero = $("#hero"), wrap = $("#wrap"), gbgs = $("#gbgs"), bgx = $("#bgx");
@@ -338,7 +338,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   }
 
   /* Mason 2026-12-09: LR (left-aligned lockup) uses right-weighted key art; mobile keeps key-16x9 / portrait. */
-  const KEY_LR = new Set(["jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
+  const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
   const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
   const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
   const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
@@ -640,7 +640,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   build();
 })();
 </script>
-<script src="limelight/shared/promo-web.js?v=20261210z"></script>
+<script src="limelight/shared/promo-web.js?v=20261211a"></script>
 <script>
 LL.init({ cls: "ll--clock", build(G, d, u) {
   const k = G.s / .72, uh = Math.round(720 * k), pw = Math.round(Math.min(uh * .8, G.cw * .38)), cg = Math.round(80 * k);

@@ -272,16 +272,16 @@
 <div class="rails" id="rails"></div>
 <section class="promo" id="promo" aria-label="Promo"></section>
 
-<script src="shared/data.js?v=20261210z"></script>
-<script src="shared/lockups-data.js?v=20261210z"></script>
+<script src="shared/data.js?v=20261211a"></script>
+<script src="shared/lockups-data.js?v=20261211a"></script>
 <script src="shared/stage.js?v=20261210ds"></script>
-<script src="shared/app.js?v=20261210z"></script>
+<script src="shared/app.js?v=20261211a"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
   window.HERO_SHOW_DESC = true;   // Mason 2026-12-10: web is the signed-out experience; its lockups show the description where the state has one (hero + promo, every breakpoint)
   Object.keys(AK.FALLBACK).forEach((k) => delete AK.FALLBACK[k]);   // web shows every title with its own art + logo
-  const PORTRAIT = { doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
+  const PORTRAIT = { "memory-of-a-killer": "assets/titles/memory-of-a-killer/key-portrait.jpg", "big-ten-championship": "assets/titles/big-ten-championship/key-portrait.jpg", "fox-news-at-night": "assets/titles/fox-news-at-night/key-portrait.jpg", "jesse-watters": "assets/titles/jesse-watters/key-portrait.jpg", doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
   const AUD_ON = AK.AUDIO_ON, AUD_OFF = AK.AUDIO_OFF;
   const $ = (s) => document.querySelector(s), body = document.body, root = document.documentElement;
   const hero = $("#hero"), wrap = $("#wrap"), gbgs = $("#gbgs"), bgx = $("#bgx");
@@ -308,7 +308,7 @@
   }
 
   /* Mason 2026-12-09: LR (left-aligned lockup) uses right-weighted key art; mobile keeps key-16x9 / portrait. */
-  const KEY_LR = new Set(["jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
+  const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
   const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
   const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
   const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
