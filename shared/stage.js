@@ -269,7 +269,17 @@
       resetCta() { st.cta = 0; schedule(); },
       setCta(n) { st.cta = n; schedule(); },
       key(e) {
-        const k = e.key, z = st.zone;
+        const r = this._key(e), z0 = e._z0;
+        /* Mason 2026-12-10 (LR): focus on the rail below = attention is there, so the hero drops back to its static art (trailer stops,
+           blurred trailer backdrop and lockup collapse undone). Back up on the hero, the usual 4s still -> trailer runs again. */
+        if (r && z0 !== st.zone) {
+          if (st.zone === "rail") kit.trailerStop();
+          else if (z0 === "rail" && kit.rot) kit.trailerArm(kit.rot.index);
+        }
+        return r;
+      },
+      _key(e) {
+        const k = e.key, z = st.zone; e._z0 = z;
         if (!/^(Arrow(Up|Down|Left|Right)|Enter)$/.test(k)) return false;
         hold();
         if (z === "nav") {
