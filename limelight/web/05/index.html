@@ -260,7 +260,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
-<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261211a">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261211m">
 <style>
   /* 05 Countdown (Limelight web option, Mason 2026-12-10): the clock is the headline. A huge countdown and the lockup share the left;
      a tall portrait frame on the right holds the key art, then the trailer (cropped to the frame). */
@@ -641,14 +641,14 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   build();
 })();
 </script>
-<script src="limelight/shared/promo-web.js?v=20261211a"></script>
+<script src="limelight/shared/promo-web.js?v=20261211m"></script>
 <script>
 LL.init({ cls: "ll--clock", build(G, d, u) {
   const k = G.s / .72, uh = Math.round(720 * k), pw = Math.round(Math.min(uh * .8, G.cw * .38)), cg = Math.round(80 * k);
-  const vars = { "--uh": uh + "px", "--pw": pw + "px", "--cg": cg + "px", "--k": k.toFixed(3), "--cdN": (G.lr ? Math.min(172 * k, (G.cw - pw - cg) / 5.9).toFixed(1) : 44) + "px" };
+  const vars = { "--uh": uh + "px", "--pw": pw + "px", "--cg": cg + "px", "--k": k.toFixed(3), "--cdN": ((G.lr ? Math.min(172 * k, (G.cw - pw - cg) / 5.9) : 44) * (LL.SPORT ? 1 : .7)).toFixed(1) + "px" };
   Object.entries(vars).forEach(([n, v]) => u.style.setProperty(n, v));
   const still = LL.AK.PORTRAIT[d.id] || `assets/titles/${d.id}/poster.jpg`;
-  u.innerHTML = `<div class="clock-side flow"><div class="clock-cd"><span class="cd__k">Kickoff in</span>${LL.countdown()}</div>${LL.lockup(d, { sponsor: true })}</div>
+  u.innerHTML = `<div class="clock-side flow"><div class="clock-cd">${LL.kicker()}${LL.countdown()}</div>${LL.lockup(d, { sponsor: true })}</div>
     <div class="clock-media"><div class="media"><img class="still" src="${still}" alt=""></div><div class="rim"></div>${LL.audBtn()}</div>`;
   return { media: u.querySelector(".media") };
 } });

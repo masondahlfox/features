@@ -219,6 +219,12 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   body.m .promo .cd__u b { font-size: 24px; }
   body.m .promo .cd__u i { margin-top: 5px; font-size: 10px; }
   body.m .promo .cd__c { font-size: 16px; line-height: 24px; }
+  /* subtle countdown for entertainment premieres (Lucas, Mason 2026-12-11) */
+  .promo .cd--sub .cd__u b { font-weight: 300; font-size: calc(40px * var(--s)); }
+  .promo .cd--sub .cd__c { font-weight: 300; font-size: calc(26px * var(--s)); line-height: calc(40px * var(--s)); color: rgba(255,255,255,.35); }
+  .promo .cd--sub .cd__u i { font-weight: 600; font-size: calc(14px * var(--s)); color: rgba(255,255,255,.55); }
+  .promo .cd--sub .cd__u { min-width: calc(52px * var(--s)); }
+  body.m .promo .cd--sub .cd__u b { font-size: 20px; } body.m .promo .cd--sub .cd__c { font-size: 14px; line-height: 20px; }
   .promo .gbg { transition: opacity .7s ease; }
   .promo.is-trailer .gbg { opacity: 0; }
   /* its own trailer backdrop: the blurred trailer behind the card, masked like the art backdrop (the page backdrop belongs to the top hero) */
@@ -351,16 +357,21 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   }
 
   /* ---------- Promo unit: always Jets vs Bears (Mason 2026-12-09) ---------- */
-  const PROMO = (() => { const q = new URLSearchParams(location.search).get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.max(0, D.findIndex((d) => d.id === "jets-bears")); })();   // Mason 2026-12-09: always Jets vs Bears (?promo=<id> overrides)
+  const PROMO = (() => { const q = new URLSearchParams(location.search).get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.max(0, D.findIndex((d) => d.id === "murder-small-town")); })();   // Mason 2026-12-11: Murder In A Small Town, Upcoming (was Jets vs Bears; ?promo=<id> overrides)
   /* Promo only (Mason 2026-12-09): the lockup always advertises an upcoming game (Game / Upcoming state, never Live or random), with a
      live countdown to kickoff at the top right of the card. Kickoff = the next Sunday 1pm (local) at least a day away. */
-  const KICKOFF = (() => { const t = new Date(); t.setHours(13, 0, 0, 0); t.setDate(t.getDate() + ((7 - t.getDay()) % 7)); while (t - Date.now() < 864e5) t.setDate(t.getDate() + 7); return t; })();
+  /* Mason 2026-12-11 (Lucas's notes): entertainment premiere = next Tuesday 8pm; the Jets game keeps Sunday 1pm */
+  const PSPORT = D[PROMO].id === "jets-bears", AIR = PSPORT ? [0, 13, "Sun 1pm"] : [2, 20, "Tue 8pm"];
+  const KICKOFF = (() => { const t = new Date(); t.setHours(AIR[1], 0, 0, 0); t.setDate(t.getDate() + ((AIR[0] + 7 - t.getDay()) % 7)); while (t - Date.now() < 864e5) t.setDate(t.getDate() + 7); return t; })();
+  /* Lucas's notes (Mason 2026-12-11): Upcoming only; primary = Add to My Stuff (also sets the reminder), secondary = info */
+  const PCTA = [{ label: "Add to My Stuff", icon: "plus" }, { icon: "info", label: "info" }];
   function promoItem() {
-    const base = D[PROMO], st = (window.HERO_LOCKUPS && HERO_LOCKUPS.states.game) || {}, up = st["Upcoming"];
-    if (!up || base.id !== "jets-bears") return base;   // ?promo=<other id> keeps that title's own lockup
-    const v = { ...up, meta: ["Sun 1pm"] };
-    return { ...base, lockup: v, type: "show", status: { badge: v.badge[1], kind: "new" }, meta: [v.net, ...v.meta], tagline: v.tag || "",
-      ctas: v.ctas.map((c, i) => i === 0 ? { label: c.label, icon: c.icon } : { icon: c.icon, label: c.icon }) };
+    const base = D[PROMO], all = (window.HERO_LOCKUPS && HERO_LOCKUPS.states) || {};
+    if (PSPORT) { const v = { ...((all.game || {})["Upcoming"] || {}), meta: [AIR[2]], ctas: PCTA };
+      return { ...base, lockup: v, type: "show", status: { badge: "Upcoming", kind: "new" }, meta: ["FOX", ...v.meta], tagline: v.tag || "", ctas: PCTA }; }
+    let desc = ""; Object.values(all).forEach((g) => Object.values(g).forEach((st) => { if (st.title === base.id && st.desc && !desc) desc = st.desc; }));
+    const v = { title: base.id, net: "FOX", badge: ["dark", "Upcoming"], meta: [AIR[2], "TV-14"], desc, ctas: PCTA };
+    return { ...base, lockup: v, type: "show", status: { badge: "Upcoming", kind: "new" }, meta: ["FOX", ...v.meta], tagline: "", ctas: PCTA };
   }
   function tickCountdown() {
     const u = [...document.querySelectorAll("#promo .cd__u b")]; if (!u.length) return;
@@ -385,7 +396,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
     el.innerHTML = `<div class="pbg"></div><div class="gbg"><div class="gbx">${ext}</div></div>
       <div class="gc cur"><div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
       ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div>
-      <div class="cd" aria-label="Countdown to kickoff">${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>
+      <div class="cd${PSPORT ? "" : " cd--sub"}" aria-label="Countdown">${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>
       <button class="aud" type="button" title="Sound">${AUD_OFF}</button><div class="fog"></div><div class="rim"></div></div>`;
     tickCountdown();
     const c = el.querySelector(".gc"), a = c.querySelector(".aud");
@@ -399,7 +410,13 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   function armPromo() { stopPromo(); const c = $("#promo .gc"); if (!c) return; const tok = ptr = { i: PROMO, c, promo: true, anims: [], vids: [] }; tok.t = setTimeout(() => startTrailer(tok), 4000); }
   function stopPromo(now) { const t = ptr; if (!t) return; ptr = null; endTrailer(t, now); }
   new IntersectionObserver((es) => es.forEach((e) => { promoSeen = e.isIntersecting; if (promoSeen) { if (!ptr) armPromo(); } else stopPromo(); }), { threshold: .5 }).observe($("#promo"));
-  $("#promo").addEventListener("click", (e) => { const a = e.target.closest(".aud"); if (a) toggleAudio(a); });
+  let padded = false;
+  $("#promo").addEventListener("click", (e) => {
+    const a = e.target.closest(".aud"); if (a) { toggleAudio(a); return; }
+    const p = e.target.closest(".btn--primary");   // Add to My Stuff also sets the premiere reminder (Lucas)
+    if (p) { padded = !padded; p.innerHTML = padded ? `${HK.ICONS.check}Added · Reminder On` : `${HK.ICONS.plus}Add to My Stuff`; return; }
+    if (!e.target.closest(".btn") && $("#promo").classList.contains("is-trailer")) toggleAudio($("#promo .aud"));   // web: starts muted, a tap unmutes (Lucas)
+  });
 
   /* slot k: 0 = the card; 1 = next card peeking at the right; -1 = previous card peeking at the left (after the first move) */
   const rel = (j, i) => j - i;   // no looping (Mason 2026-12-09): the row stops at the first and last title

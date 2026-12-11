@@ -3,8 +3,7 @@
    Each option page supplies only its unit:
      LL.init({ build(G, d, el) { el.innerHTML = ...; return { media, lockup } } })
    - lockups come from the Multihero lockup system: HeroKit.metaBlock (>=960, scaled by --s) / AppKit.lockup (<=959)
-   - the title is always Jets vs Bears as an upcoming game (Game / Upcoming, "Sun 1pm"); ?promo=<id> pins another title
-   - countdown to kickoff (next Sunday 1pm local, at least a day away), ticking every second
+   - the title: Murder In A Small Town, Upcoming (see Lucas's notes below); countdown to the premiere, ticking every second
    - trailer: still art for 4s once the unit is at least half on screen, then the title's own trailer fades in over the still,
      the unit's backdrop becomes the blurred trailer; >=960 the lockup collapses (meta fades, logo glides down to 32px above the
      buttons, buttons never move; hovering the lockup brings the meta back). Stops when scrolled away. */
@@ -14,14 +13,32 @@
   const $ = (s, r = document) => r.querySelector(s), body = document.body, root = document.documentElement;
   const AUD_ON = AK.AUDIO_ON, AUD_OFF = AK.AUDIO_OFF;
 
-  const PROMO = (() => { const q = new URLSearchParams(location.search).get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.max(0, D.findIndex((d) => d.id === "jets-bears")); })();
-  const KICKOFF = (() => { const t = new Date(); t.setHours(13, 0, 0, 0); t.setDate(t.getDate() + ((7 - t.getDay()) % 7)); while (t - Date.now() < 864e5) t.setDate(t.getDate() + 7); return t; })();
+  /* Lucas's notes (Mason 2026-12-11): Limelight v1 = entertainment VOD / premieres; states only Upcoming and Available.
+     Default title Murder In A Small Town (show), Upcoming. ?promo=<id> pins another title (jets-bears = the sports look-ahead),
+     ?state=available shows the Available state. CTAs: Upcoming = Add to My Stuff (also sets the reminder) + info;
+     Available = Watch Now + Add to My Stuff + info. Countdown only for Upcoming; subtle for entertainment, bolder for sports. */
+  const QP = new URLSearchParams(location.search);
+  const PROMO = (() => { const q = QP.get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.max(0, D.findIndex((d) => d.id === "murder-small-town")); })();
+  const STATE = QP.get("state") === "available" ? "available" : "upcoming";
+  const SPORT = D[PROMO].id === "jets-bears";
+  const AIR = SPORT ? { day: 0, h: 13, label: "Sun 1pm" } : { day: 2, h: 20, label: "Tue 8pm" };   // premiere: next Tuesday 8pm, at least a day away
+  const KICKOFF = (() => { const t = new Date(); t.setHours(AIR.h, 0, 0, 0); t.setDate(t.getDate() + ((AIR.day + 7 - t.getDay()) % 7)); while (t - Date.now() < 864e5) t.setDate(t.getDate() + 7); return t; })();
+  const CTA = STATE === "upcoming" ? [{ label: "Add to My Stuff", icon: "plus" }, { icon: "info", label: "info" }]
+    : [{ label: "Watch Now", icon: "play" }, { icon: "plus", label: "plus" }, { icon: "info", label: "info" }];
   function item() {
-    const base = D[PROMO], st = (window.HERO_LOCKUPS && HERO_LOCKUPS.states.game) || {}, up = st["Upcoming"];
-    if (!up || base.id !== "jets-bears") return base;
-    const v = { ...up, meta: ["Sun 1pm"] };
-    return { ...base, lockup: v, type: "show", status: { badge: v.badge[1], kind: "new" }, meta: [v.net, ...v.meta], tagline: v.tag || "",
-      ctas: v.ctas.map((c, i) => i === 0 ? { label: c.label, icon: c.icon } : { icon: c.icon, label: c.icon }) };
+    const base = D[PROMO], all = (window.HERO_LOCKUPS && HERO_LOCKUPS.states) || {};
+    if (SPORT) {
+      const up = (all.game || {})["Upcoming"] || {}, v = { ...up, meta: [AIR.label], ctas: CTA };
+      if (STATE === "available") { v.badge = ["dark", "Replay"]; v.meta = ["Full Game"]; }
+      return { ...base, lockup: v, type: "show", status: { badge: v.badge[1], kind: "new" }, meta: [v.net || "FOX", ...v.meta], tagline: v.tag || "", ctas: CTA };
+    }
+    /* the title's own text (description, rating) from any of its lockup states */
+    let desc = "", rating = "TV-14";
+    Object.values(all).forEach((g) => Object.values(g).forEach((st) => { if (st.title === base.id) { if (st.desc && !desc) desc = st.desc; } }));
+    const v = { title: base.id, net: "FOX", desc, ctas: CTA };
+    if (STATE === "upcoming") { v.badge = ["dark", "Upcoming"]; v.meta = [AIR.label, rating]; }
+    else v.meta = [rating];
+    return { ...base, lockup: v, type: "show", status: v.badge ? { badge: v.badge[1], kind: "new" } : null, meta: [v.net, ...v.meta], tagline: "", ctas: CTA };
   }
 
   /* web.template.hub geometry (same as web/01) */
@@ -35,9 +52,10 @@
     return { W, H, lr, M, navH, s, tw, tg, hw, cw: W - 2 * M, rowGap: lr ? 64 : 48 };
   }
 
-  const LL = { D, item, KICKOFF, HK, AK, G: null };
+  const LL = { D, item, KICKOFF, HK, AK, G: null, STATE, SPORT, upcoming: STATE === "upcoming", cdk: SPORT ? 1 : .62 };
 
-  LL.countdown = (cls = "", kicker = "") => `<div class="cd ${cls}" aria-label="Countdown to kickoff">${kicker ? `<span class="cd__k">${kicker}</span>` : ""}${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>`;
+  LL.kicker = () => LL.upcoming ? `<span class="cd__k">${SPORT ? "Kickoff in" : "Premieres in"}</span>` : "";
+  LL.countdown = (cls = "", kicker = "") => !LL.upcoming ? "" : `<div class="cd ${cls}" aria-label="Countdown to kickoff">${kicker ? `<span class="cd__k">${kicker}</span>` : ""}${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>`;
   function tick() {
     let sec = Math.max(0, Math.floor((KICKOFF - Date.now()) / 1000));
     const v = [Math.floor(sec / 86400), Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60];
@@ -54,6 +72,7 @@
     stop(true);
     const G = LL.G = geo(), d = item(), el = $("#ll");
     root.style.setProperty("--uf", Math.round(G.rowGap + 46 + G.tw * 9 / 32) + "px");   // backdrop fade: from the unit edge to the middle of the next rail's tiles
+    el.classList.toggle("ll--subtle", !SPORT); el.classList.toggle("ll--avail", !LL.upcoming);
     el.innerHTML = `<div class="ubg"><img src="assets/titles/${d.id}/bg-blur.jpg" alt=""></div><div class="u" id="u"></div>`;
     unit = Object.assign({ el, d }, opts.build(G, d, $("#u")) || {});
     tick();
@@ -106,9 +125,18 @@
     setTimeout(() => t.vids.forEach((v) => { v.pause(); v.remove(); }), now ? 0 : 1000);
   }
   const io = new IntersectionObserver((es) => es.forEach((e) => { seen = e.isIntersecting; if (seen) { if (!tr) arm(); } else stop(); }), { threshold: .5 });
+  /* Lucas: Add to My Stuff (Upcoming primary) also subscribes to the premiere reminder; tapping it shows it was added */
+  const CHECK = '<svg class="st" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+  let added = false;
   document.addEventListener("click", (e) => {
-    const a = e.target.closest("#ll .aud"); if (!a) return;
-    audioOn = !audioOn; a.innerHTML = audioOn ? AUD_ON : AUD_OFF;
+    if (!e.target.closest("#ll")) return;
+    const p = e.target.closest("#ll .btn--primary");
+    if (p && LL.upcoming) { added = !added; p.innerHTML = added ? `${CHECK}Added · Reminder On` : `${HK.ICONS.plus}Add to My Stuff`; return; }
+    if (e.target.closest(".btn")) return;
+    /* the trailer starts muted on web; the mute button or a tap anywhere on the playing unit toggles the sound (Lucas) */
+    const a = $("#ll .aud");
+    if (!e.target.closest("#ll .aud") && !(unit && unit.el.classList.contains("is-trailer"))) return;
+    audioOn = !audioOn; if (a) a.innerHTML = audioOn ? AUD_ON : AUD_OFF;
     const v = unit && unit.media.querySelector("video.trl"); if (v) { v.muted = !audioOn; v.play().catch(() => {}); }
   });
 

@@ -260,7 +260,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
-<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261211a">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261211m">
 <style>
   /* 03 Split Screen (Limelight web option, Mason 2026-12-10): no card. A floating 16:9 screen on the left plays the trailer; the right
      side is the title's own space: the countdown as frosted tiles, then the lockup. The page backdrop is the title's blurred art. */
@@ -274,7 +274,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   .split-side .mw { margin-top: calc(56px * var(--s) / .72); }
   .split-side .meta-block .sponsor img { height: calc(30px * var(--s)); width: auto; }
   /* countdown as frosted tiles (no colons) */
-  .cd--tiles { --cdN: calc(46px * var(--s) / .72); --cdL: calc(14px * var(--s) / .72); --cdG: calc(12px * var(--s) / .72); }
+  .cd--tiles { --cdN: calc(46px * var(--s) / .72 * max(.75, var(--cdk, 1))); --cdL: calc(14px * var(--s) / .72); --cdG: calc(12px * var(--s) / .72); }
   .cd--tiles .cd__c { display: none; }
   .cd--tiles .cd__u { width: calc(var(--cdN) * 2.05); padding: calc(var(--cdN) * .36) 0 calc(var(--cdN) * .3); border-radius: calc(12px * var(--s) / .72);
     background: rgba(255,255,255,.1); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
@@ -282,8 +282,8 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   body.m .ll--split .u { grid-template-columns: 1fr; row-gap: 24px; }
   body.m .split-media { width: 100%; border-radius: 12px; }
   body.m .split-side { align-items: center; }
-  body.m .split-side .cd__k { margin-bottom: 10px; }
-  body.m .cd--tiles { --cdN: 24px; --cdL: 10px; --cdG: 8px; }
+  body.m .split-side .cd__k { margin-bottom: 10px; font-size: 11px; }
+  body.m .cd--tiles { --cdN: calc(24px * max(.85, var(--cdk, 1))); --cdL: 10px; --cdG: 8px; }
   body.m .cd--tiles .cd__u { width: 64px; border-radius: 10px; }
   body.m .split-side .lk { margin-top: 28px; }
 </style>
@@ -642,14 +642,14 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   build();
 })();
 </script>
-<script src="limelight/shared/promo-web.js?v=20261211a"></script>
+<script src="limelight/shared/promo-web.js?v=20261211m"></script>
 <script>
 LL.init({ cls: "ll--split", build(G, d, u) {
   const k = G.s / .72;
   u.style.setProperty("--mw", (G.lr ? Math.round(G.cw * .58) : G.cw) + "px");
   u.style.setProperty("--cg", Math.round(72 * k) + "px");
   u.innerHTML = `<div class="split-media"><div class="media"><img class="still" src="assets/titles/${d.id}/key-16x9.jpg" alt=""></div><div class="rim"></div>${LL.audBtn()}</div>
-    <div class="split-side flow"><span class="cd__k">Kickoff in</span>${LL.countdown("cd--tiles")}${LL.lockup(d, { sponsor: true })}</div>`;
+    <div class="split-side flow">${LL.kicker()}${LL.countdown("cd--tiles")}${LL.lockup(d, { sponsor: true })}</div>`;
   return { media: u.querySelector(".media") };
 } });
 </script>
