@@ -371,7 +371,7 @@ function pick(id) {
     const k = Math.min(W / iw, H / ih), dw = iw * k, dh = ih * k;
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    art.ready = true;
+    art.ready = true; if (typeof upSig !== "undefined") upSig++;
     $("meta-l").textContent = `${iw} × ${ih}`;
     $("note").textContent = (iw === W && ih === H) ? "" : Math.abs(iw / ih - W / H) < .002 ? `Scaled to 4096 × 2160` : `Not 4096 × 2160 ratio, fitted into the frame (black bars)`;
     drawPreviews();
@@ -480,33 +480,60 @@ function loadPlats() {
 
 let art2 = {}, artBusy = false, artAgain = false;
 const blobOf = (cv) => new Promise((res) => cv.toBlob((b) => res(URL.createObjectURL(b)), "image/jpeg", .86));
-function cut(r, w, h, blur) {
+function cut(src, r, w, h, blur) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   const x = c.getContext("2d");
   if (blur) {   // draw tiny, then scale up = cheap soft blur (works in every browser)
     const t = document.createElement("canvas"); t.width = 48; t.height = 27;
-    t.getContext("2d").drawImage(art, r.x, r.y, r.w, r.h, 0, 0, 48, 27);
+    t.getContext("2d").drawImage(src, r.x, r.y, r.w, r.h, 0, 0, 48, 27);
     x.imageSmoothingQuality = "high"; x.drawImage(t, 0, 0, w, h);
-  } else x.drawImage(art, r.x, r.y, r.w, r.h, 0, 0, w, h);
+  } else x.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, w, h);
   return c;
 }
+/* Every built-in title is re-cut from its own 4096x2160 master with its own boxes (shared values or its override),
+   so all slides and peeks in every preview follow the boxes, not only the selected one. */
+const MASTERS = {};
+function master(id) {
+  if (!MASTERS[id]) {
+    const im = new Image(); MASTERS[id] = im;
+    im.onload = () => { im.ready = true; queueArt(); };
+    im.src = `../../assets/titles/${id}/src-4096.jpg`;
+  }
+  return MASTERS[id].ready ? MASTERS[id] : null;
+}
+const CACHE = {};   // title id -> { sig, urls }
+async function cutsFor(id, src, srcSig, valsId, with169) {
+  const rv = vals(valsId, "red"), gv = vals(valsId, "green"), sig = srcSig + JSON.stringify([rv, gv]);
+  if (CACHE[id] && CACHE[id].sig === sig) return CACHE[id].urls;
+  const red = rect(rv), green = rect(gv), ro = outSize(OVERLAYS[0], red), go = outSize(OVERLAYS[1], green);
+  const base = `assets/titles/${id}/`, urls = {
+    [base + "key-lr.jpg"]: await blobOf(cut(src, red, ro.w, ro.h)),
+    [base + "key-portrait.jpg"]: await blobOf(cut(src, green, go.w, go.h)),
+    [base + "bg-blur.jpg"]: await blobOf(cut(src, red, 480, 270, true)),
+  };
+  if (with169) urls[base + "key-16x9.jpg"] = await blobOf(cut(src, { x: (W - H * 16 / 9) / 2, y: 0, w: H * 16 / 9, h: H }, 1920, 1080));
+  const old = CACHE[id]; CACHE[id] = { sig, urls };
+  if (old) setTimeout(() => Object.values(old.urls).forEach((u) => URL.revokeObjectURL(u)), 2000);
+  return urls;
+}
+let upSig = 0;
 async function pushArt() {
-  if (!art.ready || !shownId) return;
+  if (!shownId) return;
   if (artBusy) { artAgain = true; return; }
   artBusy = true;
-  const red = rect(vals(cur, "red")), green = rect(vals(cur, "green"));
-  const ro = outSize(OVERLAYS[0], red), go = outSize(OVERLAYS[1], green);
-  const base = `assets/titles/${shownId}/`;
-  const next = {
-    [base + "key-lr.jpg"]: await blobOf(cut(red, ro.w, ro.h)),
-    [base + "key-portrait.jpg"]: await blobOf(cut(green, go.w, go.h)),
-    [base + "key-16x9.jpg"]: await blobOf(cut({ x: (W - H * 16 / 9) / 2, y: 0, w: H * 16 / 9, h: H }, 1920, 1080)),
-    [base + "bg-blur.jpg"]: await blobOf(cut(red, 480, 270, true)),
-  };
-  const old = art2; art2 = next;
-  frames.forEach(({ fr }) => swapAll(fr));
-  setTimeout(() => Object.values(old).forEach((u) => URL.revokeObjectURL(u)), 2000);
-  artBusy = false;
+  try {
+    const t = TITLES.find((t) => t.id === cur), next = {};
+    for (const b of TITLES.filter((t) => !t.file)) {
+      if (t.file && b.id === STAND_IN) {   // an upload is selected: it stands in for the first title
+        if (art.ready) Object.assign(next, await cutsFor(b.id, art, "up:" + cur + ":" + upSig, cur, true));
+        continue;
+      }
+      const m = master(b.id);
+      if (m) Object.assign(next, await cutsFor(b.id, m, "m", b.id, false));
+    }
+    art2 = next;
+    frames.forEach(({ fr }) => swapAll(fr));
+  } finally { artBusy = false; }
   if (artAgain) { artAgain = false; pushArt(); }
 }
 function swapEl(el) {
