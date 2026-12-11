@@ -276,10 +276,16 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
     --cdL: max(10px, calc(var(--cdN) * .3)); --cdG: calc(var(--cdN) * .2); }
   .ticket-cd .when { font: 600 calc(18px * var(--k))/1 var(--f-ui); color: rgba(255,255,255,.7); margin-top: calc(4px * var(--k)); }
   /* Mason 2026-12-11: countdown above the lockup; countdown pinned near the top edge, lockup near the bottom edge (less padding) */
-  body.lr .ticket.stack { grid-template-rows: auto 1fr; height: auto; min-height: var(--th); }
-  body.lr .ticket.stack .media { grid-row: 1 / span 2; height: auto; }
+  body.lr .ticket.stack { grid-template-rows: auto 1fr; }
+  body.lr .ticket.stack .media { grid-row: 1 / span 2; height: var(--th); }   /* Mason 2026-12-11: video locked to 16:9 (strip height x 16/9) */
   body.lr .ticket.stack .ticket-cd { position: static; grid-column: 2; grid-row: 1; align-items: flex-start; padding: var(--tq) var(--tp) 0; }
   body.lr .ticket.stack .ticket-lk { grid-column: 2; grid-row: 2; align-self: end; padding: calc(22px * var(--k)) var(--tp) var(--tq); }
+  /* too narrow for a 16:9 window beside the full-size lockup (below ~1440): the window goes full width on top, countdown + lockup below */
+  body.lr .ticket.col { grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto; }
+  body.lr .ticket.col .media { grid-row: 1; height: auto; aspect-ratio: 16 / 9; }
+  body.lr .ticket.col .ticket-cd { position: static; grid-row: 2; grid-column: 1; align-items: flex-start; padding: var(--tq) var(--tp) 0; }
+  body.lr .ticket.col .ticket-lk { grid-row: 3; grid-column: 1; padding: calc(22px * var(--k)) var(--tp) var(--tq); }
+  body.lr .ticket.col .aud { left: auto; right: 16px; top: 16px; bottom: auto; }
   body.m .ticket { grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto; border-radius: 16px; }
   body.m .ticket .media { height: auto; aspect-ratio: 16 / 9; }
   body.m .ticket .aud { left: auto; right: 14px; top: 14px; bottom: auto; }
@@ -645,14 +651,16 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 <script src="limelight/shared/promo-web.js?v=20261211t"></script>
 <script>
 LL.init({ cls: "ll--ticket", build(G, d, u) {
-  /* Mason 2026-12-11: no divider; countdown above the lockup; the video window is wider (up to 1.15x its 16:9 width, Mason: 1.3 was too wide) and gives back only what the lockup + the
-     corner countdown need, so the countdown never overlaps the lockup */
-  const k = G.s / .72, th = Math.round(420 * k), ts = G.s, cdN = (G.lr ? 50 * k : 28) * Math.max(.8, LL.cdk) * .68, tq = Math.round(30 * k), tp = Math.round(48 * k);
-  const stack = G.lr && LL.upcoming, need = tp + 620 * ts + 40 * k + (LL.upcoming && !stack ? cdN * 6.9 : 0) + tq;
-  const mw = Math.round(Math.max(G.cw * .3, Math.min(th * 16 / 9 * 1.15, G.cw - need)));
+  /* Mason 2026-12-11: no divider; countdown above the lockup (pinned near the top, lockup near the bottom); the video window is locked
+     to 16:9 at the strip's full height; the strip is taller (470 at 1920). Where the 16:9 window + full-size lockup don't fit side by
+     side, the window goes full width on top (.col). */
+  const k = G.s / .72, th = Math.round(470 * k), ts = G.s, cdN = (G.lr ? 50 * k : 28) * Math.max(.8, LL.cdk) * .68, tq = Math.round(30 * k), tp = Math.round(48 * k);
+  const wide = Math.round(th * 16 / 9), side = G.lr && G.cw - wide >= 2 * tp + 620 * ts;
+  const stack = side && LL.upcoming, col = G.lr && !side;
+  const mw = side ? wide : G.cw;
   const vars = { "--th": th + "px", "--mw": mw + "px", "--cdN": cdN.toFixed(1) + "px", "--ts": ts.toFixed(3), "--tp": tp + "px", "--tq": tq + "px", "--k": k.toFixed(3) };
   Object.entries(vars).forEach(([n, v]) => u.style.setProperty(n, v));
-  u.innerHTML = `<div class="ticket${stack ? " stack" : ""}"><div class="media"><img class="still" src="assets/titles/${d.id}/key-16x9.jpg" alt=""></div>
+  u.innerHTML = `<div class="ticket${stack ? " stack" : ""}${col ? " col" : ""}"><div class="media"><img class="still" src="assets/titles/${d.id}/key-16x9.jpg" alt=""></div>
     <div class="ticket-lk flow">${LL.lockup(d, { sponsor: true })}</div>
     <div class="ticket-cd">${LL.kicker()}${LL.countdown()}</div>${LL.audBtn()}</div>`;
   return { media: u.querySelector(".media") };
