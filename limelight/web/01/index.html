@@ -219,12 +219,6 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   body.m .promo .cd__u b { font-size: 24px; }
   body.m .promo .cd__u i { margin-top: 5px; font-size: 10px; }
   body.m .promo .cd__c { font-size: 16px; line-height: 24px; }
-  /* subtle countdown for entertainment premieres (Lucas, Mason 2026-12-11) */
-  .promo .cd--sub .cd__u b { font-weight: 300; font-size: calc(40px * var(--s)); }
-  .promo .cd--sub .cd__c { font-weight: 300; font-size: calc(26px * var(--s)); line-height: calc(40px * var(--s)); color: rgba(255,255,255,.35); }
-  .promo .cd--sub .cd__u i { font-weight: 600; font-size: calc(14px * var(--s)); color: rgba(255,255,255,.55); }
-  .promo .cd--sub .cd__u { min-width: calc(52px * var(--s)); }
-  body.m .promo .cd--sub .cd__u b { font-size: 20px; } body.m .promo .cd--sub .cd__c { font-size: 14px; line-height: 20px; }
   .promo .gbg { transition: opacity .7s ease; }
   .promo.is-trailer .gbg { opacity: 0; }
   /* its own trailer backdrop: the blurred trailer behind the card, masked like the art backdrop (the page backdrop belongs to the top hero) */
@@ -396,7 +390,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
     el.innerHTML = `<div class="pbg"></div><div class="gbg"><div class="gbx">${ext}</div></div>
       <div class="gc cur"><div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
       ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div>
-      <div class="cd${PSPORT ? "" : " cd--sub"}" aria-label="Countdown">${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>
+      <div class="cd" aria-label="Countdown">${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>
       <button class="aud" type="button" title="Sound">${AUD_OFF}</button><div class="fog"></div><div class="rim"></div></div>`;
     tickCountdown();
     const c = el.querySelector(".gc"), a = c.querySelector(".aud");

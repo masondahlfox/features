@@ -27,9 +27,3 @@
   .cd__k { font: 700 var(--cdL, 19px)/1 var(--f-ui); text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.7); }
   /* host for a lockup that flows in its layout (not bottom-anchored in a card) */
   .flow .mw, .flow .lk { position: relative; left: auto; right: auto; bottom: auto; }
-  /* subtle countdown for entertainment premieres (Lucas, Mason 2026-12-11): lighter numbers, quieter labels; sports keeps the bold clock */
-  .ll--subtle { --cdk: .62; }
-  .ll--subtle .cd__u b { font-weight: 300 !important; letter-spacing: 0 !important; }
-  .ll--subtle .cd__u i { font-weight: 600; color: rgba(255,255,255,.55) !important; }
-  .ll--subtle .cd__c { font-weight: 300 !important; color: rgba(255,255,255,.35) !important; }
-  .ll--subtle .cd__k { color: rgba(255,255,255,.6); }
