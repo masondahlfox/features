@@ -16,7 +16,7 @@
   /* Lucas's notes (Mason 2026-12-11): Limelight v1 = entertainment VOD / premieres; states only Upcoming and Available.
      Default title Murder In A Small Town (show), Upcoming. ?promo=<id> pins another title (jets-bears = the sports look-ahead),
      ?state=available shows the Available state. CTAs: Upcoming = Add to My Stuff (also sets the reminder) + info;
-     Available = Watch Now + Add to My Stuff + info. Countdown only for Upcoming, same style as before (Mason 2026-12-11). */
+     Available = Watch Now + Add to My Stuff + info. Countdown only for Upcoming; subtle for entertainment, bolder for sports. */
   const QP = new URLSearchParams(location.search);
   const PROMO = (() => { const q = QP.get("promo"), k = D.findIndex((d) => d.id === q); return k >= 0 ? k : Math.max(0, D.findIndex((d) => d.id === "murder-small-town")); })();
   const STATE = QP.get("state") === "available" ? "available" : "upcoming";
@@ -52,7 +52,7 @@
     return { W, H, lr, M, navH, s, tw, tg, hw, cw: W - 2 * M, rowGap: lr ? 64 : 48 };
   }
 
-  const LL = { D, item, KICKOFF, HK, AK, G: null, STATE, SPORT, upcoming: STATE === "upcoming", cdk: 1 };
+  const LL = { D, item, KICKOFF, HK, AK, G: null, STATE, SPORT, upcoming: STATE === "upcoming", cdk: SPORT ? 1 : .62 };
 
   LL.kicker = () => LL.upcoming ? `<span class="cd__k">${SPORT ? "Kickoff in" : "Premieres in"}</span>` : "";
   LL.countdown = (cls = "", kicker = "") => !LL.upcoming ? "" : `<div class="cd ${cls}" aria-label="Countdown to kickoff">${kicker ? `<span class="cd__k">${kicker}</span>` : ""}${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>`;
