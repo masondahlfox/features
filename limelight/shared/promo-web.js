@@ -54,7 +54,7 @@
 
   const LL = { D, item, KICKOFF, HK, AK, G: null, STATE, SPORT, upcoming: STATE === "upcoming", cdk: SPORT ? 1 : .62 };
 
-  LL.kicker = () => LL.upcoming ? `<span class="cd__k">${SPORT ? "Kickoff in" : "Premieres in"}</span>` : "";
+  LL.kicker = () => LL.upcoming && SPORT ? `<span class="cd__k">Kickoff in</span>` : "";   // Mason 2026-12-11: no "Premieres in" label on entertainment
   LL.countdown = (cls = "", kicker = "") => !LL.upcoming ? "" : `<div class="cd ${cls}" aria-label="Countdown to kickoff">${kicker ? `<span class="cd__k">${kicker}</span>` : ""}${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>`;
   function tick() {
     let sec = Math.max(0, Math.floor((KICKOFF - Date.now()) / 1000));
