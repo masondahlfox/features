@@ -269,7 +269,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
     background: rgba(255,255,255,.07); -webkit-backdrop-filter: blur(30px) saturate(1.3); backdrop-filter: blur(30px) saturate(1.3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 30px 80px rgba(0,0,0,.35); }
   .ticket .media { height: 100%; }
   .ticket .aud { left: calc(var(--mw) - 56px); bottom: 16px; }
-  .ticket-lk { --s: var(--ts); align-self: center; padding: 0 var(--tp); }
+  .ticket-lk { align-self: center; padding: 0 var(--tp); }   /* Mason 2026-12-11: lockup at the exact Multihero web size (never scaled down) */
   .ticket-lk .meta-block .sponsor img { height: calc(30px * var(--s)); width: auto; }
   /* Mason 2026-12-11: no divider; the countdown sits in the strip's top-right corner, the video window takes the freed width */
   .ticket-cd { position: absolute; z-index: 3; top: var(--tq); right: var(--tq); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(16px * var(--k));
@@ -647,7 +647,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 LL.init({ cls: "ll--ticket", build(G, d, u) {
   /* Mason 2026-12-11: no divider; countdown above the lockup; the video window is wider (up to 1.15x its 16:9 width, Mason: 1.3 was too wide) and gives back only what the lockup + the
      corner countdown need, so the countdown never overlaps the lockup */
-  const k = G.s / .72, th = Math.round(420 * k), ts = G.s * .8, cdN = (G.lr ? 50 * k : 28) * Math.max(.8, LL.cdk) * .68, tq = Math.round(30 * k), tp = Math.round(48 * k);
+  const k = G.s / .72, th = Math.round(420 * k), ts = G.s, cdN = (G.lr ? 50 * k : 28) * Math.max(.8, LL.cdk) * .68, tq = Math.round(30 * k), tp = Math.round(48 * k);
   const stack = G.lr && LL.upcoming, need = tp + 620 * ts + 40 * k + (LL.upcoming && !stack ? cdN * 6.9 : 0) + tq;
   const mw = Math.round(Math.max(G.cw * .3, Math.min(th * 16 / 9 * 1.15, G.cw - need)));
   const vars = { "--th": th + "px", "--mw": mw + "px", "--cdN": cdN.toFixed(1) + "px", "--ts": ts.toFixed(3), "--tp": tp + "px", "--tq": tq + "px", "--k": k.toFixed(3) };
