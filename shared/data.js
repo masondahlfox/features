@@ -28,3 +28,8 @@
     T("murder-small-town", { focusX: 0.55, accent: "#6f9fb8", typeLabel: "Drama Series", logoAlt: "Murder in a Small Town" }),
   ];
 })();
+/* ?start=<id> (Safezones previews, Mason 2026-12-11): open on that title by rotating the list; order is otherwise unchanged. */
+(() => {
+  const s = new URLSearchParams(location.search).get("start"), D = window.HERO_DATA || [], i = D.findIndex((d) => d.id === s);
+  if (i > 0) window.HERO_DATA = [...D.slice(i), ...D.slice(0, i)];
+})();

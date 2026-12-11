@@ -105,6 +105,16 @@
   .modal .row2 { justify-content: flex-end; }
   .toast { position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 20px); opacity: 0; background: #fff; color: #000; padding: 10px 16px; border-radius: 10px; font-weight: 600; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 20; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Live platform previews (Mason 2026-12-11): the real LR / App / Web Glass Card prototypes, fed the current crops in real time */
+  .plat-head { display: flex; align-items: baseline; gap: 16px; margin-top: 44px; }
+  .plat-head .hint { margin-left: auto; }
+  .plat-row { display: flex; gap: 24px; margin-top: 14px; align-items: flex-start; }
+  .plat-stack { display: flex; flex-direction: column; gap: 28px; margin-top: 14px; }
+  .pf { display: flex; flex-direction: column; gap: 8px; }
+  .pf .lab { font-size: 13px; color: var(--ink-2); font-weight: 600; } .pf .lab span { color: var(--ink-3); font-weight: 500; }
+  .pf .win { position: relative; overflow: hidden; border-radius: 10px; background: #000; box-shadow: 0 0 0 1px var(--line); }
+  .pf iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; }
 </style>
 </head>
 <body>
@@ -144,6 +154,11 @@
 
   <h2 class="sec">Resulting crops</h2>
   <div class="previews" id="previews"></div>
+
+  <div class="plat-head"><h2 class="sec" style="margin:0">Live on each platform</h2><span class="hint" id="plat-hint"></span></div>
+  <div class="plat-row" id="plat-row"></div>
+  <h2 class="sec">Web breakpoints</h2>
+  <div class="plat-stack" id="plat-web"></div>
 </div>
 
 <div class="modal" id="modal" hidden>
@@ -360,6 +375,7 @@ function pick(id) {
     $("meta-l").textContent = `${iw} × ${ih}`;
     $("note").textContent = (iw === W && ih === H) ? "" : Math.abs(iw / ih - W / H) < .002 ? `Scaled to 4096 × 2160` : `Not 4096 × 2160 ratio, fitted into the frame (black bars)`;
     drawPreviews();
+    loadPlats();
   };
   img.src = t.file || `../../assets/titles/${id}/src-4096.jpg`;
   if (scope === "one" && !state.titles[cur]) state.titles[cur] = {};
@@ -405,6 +421,7 @@ function outSize(o, r) {
 }
 
 function drawPreviews() {
+  if (typeof queueArt === "function") queueArt();
   const host = $("previews");
   if (!host.children.length) host.innerHTML = OVERLAYS.map(o => `<div class="pv" data-k="${o.key}"><canvas></canvas><div class="cap"></div></div>`).join("");
   OVERLAYS.forEach(o => {
@@ -418,7 +435,102 @@ function drawPreviews() {
     pv.querySelector(".cap").innerHTML = `<b>${o.name}</b> → ${o.file} (${out.w} × ${out.h}) · ${o.platforms.map(p => p.split(" (")[0].split(",")[0]).join(", ")}`;
   });
 }
-window.addEventListener("resize", () => render());
+
+/* ---------- live platform previews ----------
+   Each preview is the real prototype page (same origin). Its key art for the shown title is swapped, in the page itself,
+   for crops cut here from the current boxes: key-lr.jpg <- red, key-portrait.jpg <- green, key-16x9.jpg <- full frame
+   (16:9 centre), bg-blur.jpg <- soft red crop. Nothing is saved; reload shows the committed art again. */
+const PLATS = [
+  { grp: "row", name: "LR", sub: "Glass Card · 1920 × 1080", file: "c15-glass-card.html", w: 1920, h: 1080 },
+  { grp: "row", name: "App", sub: "Glass Card · 390 × 844", file: "a7-flex-row.html", w: 390, h: 844 },
+  { grp: "web", name: "Web 1920+", sub: "1920 × 1080 · red", file: "w1-glass-card.html", w: 1920, h: 1080 },
+  { grp: "web", name: "Web 1280", sub: "1280 × 800 · red", file: "w1-glass-card.html", w: 1280, h: 800 },
+  { grp: "web", name: "Web 960", sub: "960 × 720 · red (tablet landscape)", file: "w1-glass-card.html", w: 960, h: 720 },
+  { grp: "web", name: "Web 600", sub: "600 × 960 · center hero", file: "w1-glass-card.html", w: 600, h: 960 },
+  { grp: "web", name: "Web 360", sub: "360 × 780 · center hero", file: "w1-glass-card.html", w: 360, h: 780 },
+];
+const STAND_IN = TITLES[0].id;   // uploads are shown in place of the first title's art
+const frames = [];
+PLATS.forEach((p) => {
+  const el = document.createElement("div"); el.className = "pf";
+  el.innerHTML = `<div class="lab">${p.name} <span>${p.sub}</span></div><div class="win"><iframe width="${p.w}" height="${p.h}" title="${p.name}" loading="lazy" scrolling="no"></iframe></div>`;
+  $(p.grp === "row" ? "plat-row" : "plat-web").appendChild(el);
+  const fr = el.querySelector("iframe");
+  fr.addEventListener("load", () => hook(fr));
+  frames.push({ p, el, fr, win: el.querySelector(".win") });
+});
+function layoutPlats() {
+  const cw = $("plat-row").clientWidth, gap = 24;
+  const H = (cw - gap) / (1920 / 1080 + 390 / 844), sw = cw / 1920;
+  frames.forEach(({ p, fr, win }) => {
+    const k = p.grp === "row" ? H / p.h : sw;
+    win.style.width = p.w * k + "px"; win.style.height = p.h * k + "px";
+    fr.style.transform = `scale(${k})`;
+  });
+}
+let shownId = null;
+function loadPlats() {
+  const t = TITLES.find((t) => t.id === cur), id = t.file ? STAND_IN : cur;
+  $("plat-hint").textContent = t.file ? `Your upload is shown in place of ${TITLES[0].name}'s art (its logo and lockup stay).` : "Edits show up here as you drag.";
+  if (id === shownId) { pushArt(); return; }
+  shownId = id;
+  frames.forEach(({ p, fr }) => { fr.src = `../../${p.file}?start=${id}&safezones=1`; });
+  pushArt();
+}
+
+let art2 = {}, artBusy = false, artAgain = false;
+const blobOf = (cv) => new Promise((res) => cv.toBlob((b) => res(URL.createObjectURL(b)), "image/jpeg", .86));
+function cut(r, w, h, blur) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  if (blur) {   // draw tiny, then scale up = cheap soft blur (works in every browser)
+    const t = document.createElement("canvas"); t.width = 48; t.height = 27;
+    t.getContext("2d").drawImage(art, r.x, r.y, r.w, r.h, 0, 0, 48, 27);
+    x.imageSmoothingQuality = "high"; x.drawImage(t, 0, 0, w, h);
+  } else x.drawImage(art, r.x, r.y, r.w, r.h, 0, 0, w, h);
+  return c;
+}
+async function pushArt() {
+  if (!art.ready || !shownId) return;
+  if (artBusy) { artAgain = true; return; }
+  artBusy = true;
+  const red = rect(vals(cur, "red")), green = rect(vals(cur, "green"));
+  const ro = outSize(OVERLAYS[0], red), go = outSize(OVERLAYS[1], green);
+  const base = `assets/titles/${shownId}/`;
+  const next = {
+    [base + "key-lr.jpg"]: await blobOf(cut(red, ro.w, ro.h)),
+    [base + "key-portrait.jpg"]: await blobOf(cut(green, go.w, go.h)),
+    [base + "key-16x9.jpg"]: await blobOf(cut({ x: (W - H * 16 / 9) / 2, y: 0, w: H * 16 / 9, h: H }, 1920, 1080)),
+    [base + "bg-blur.jpg"]: await blobOf(cut(red, 480, 270, true)),
+  };
+  const old = art2; art2 = next;
+  frames.forEach(({ fr }) => swapAll(fr));
+  setTimeout(() => Object.values(old).forEach((u) => URL.revokeObjectURL(u)), 2000);
+  artBusy = false;
+  if (artAgain) { artAgain = false; pushArt(); }
+}
+function swapEl(el) {
+  const a = el.tagName === "VIDEO" ? "poster" : "src", v = el.getAttribute(a) || "";
+  if (!v.startsWith("blob:")) el.dataset.szo = v;   // the page set it: remember the original
+  const o = el.dataset.szo; if (!o || o.indexOf("assets/titles/") < 0) return;
+  const k = Object.keys(art2).find((k) => o.split("?")[0].endsWith(k));
+  const want = k ? art2[k] : o;
+  if (v !== want) el.setAttribute(a, want);
+}
+function swapAll(fr) { try { fr.contentDocument.querySelectorAll("img, video").forEach(swapEl); } catch (e) {} }
+function hook(fr) {
+  try {
+    const d = fr.contentDocument; if (!d || !d.body) return;
+    swapAll(fr);
+    new fr.contentWindow.MutationObserver((ms) => ms.forEach((m) => {
+      if (m.type === "attributes") { if (m.target.matches && m.target.matches("img, video")) swapEl(m.target); }
+      else m.addedNodes.forEach((n) => { if (n.nodeType !== 1) return; if (n.matches("img, video")) swapEl(n); n.querySelectorAll && n.querySelectorAll("img, video").forEach(swapEl); });
+    })).observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src", "poster"] });
+  } catch (e) {}
+}
+let pushT = 0;
+const queueArt = () => { cancelAnimationFrame(pushT); pushT = requestAnimationFrame(pushArt); };
+window.addEventListener("resize", () => { render(); layoutPlats(); });
 
 /* ---------- export / import ---------- */
 function exportText() {
@@ -469,6 +581,7 @@ $("m-ok").onclick = async () => {
 };
 
 select("red");
+layoutPlats();
 pick(cur);
 </script>
 </body>
