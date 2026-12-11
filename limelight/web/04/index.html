@@ -275,11 +275,11 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   .ticket-cd { position: absolute; z-index: 3; top: var(--tq); right: var(--tq); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(16px * var(--k));
     --cdL: calc(var(--cdN) * .3); --cdG: calc(var(--cdN) * .2); }
   .ticket-cd .when { font: 600 calc(18px * var(--k))/1 var(--f-ui); color: rgba(255,255,255,.7); margin-top: calc(4px * var(--k)); }
-  /* narrow desktop (960-1199): no room for the corner, so the countdown sits above the lockup and the strip grows to fit */
-  body.lr .ticket.stack { grid-template-rows: auto 1fr; height: auto; min-height: var(--th); }
-  body.lr .ticket.stack .media { grid-row: 1 / span 2; height: auto; }
-  body.lr .ticket.stack .ticket-cd { position: static; grid-column: 2; grid-row: 1; align-items: flex-start; padding: var(--tq) var(--tp) 0; }
-  body.lr .ticket.stack .ticket-lk { grid-column: 2; grid-row: 2; padding: 18px var(--tp) var(--tq); }
+  /* Mason 2026-12-11: the countdown sits directly above the lockup (smaller), the pair centred vertically; the strip grows if it needs to */
+  body.lr .ticket.stack { grid-template-rows: 1fr auto auto 1fr; height: auto; min-height: var(--th); }
+  body.lr .ticket.stack .media { grid-row: 1 / span 4; height: auto; }
+  body.lr .ticket.stack .ticket-cd { position: static; grid-column: 2; grid-row: 2; align-items: flex-start; padding: var(--tq) var(--tp) 0; }
+  body.lr .ticket.stack .ticket-lk { grid-column: 2; grid-row: 3; padding: calc(22px * var(--k)) var(--tp) var(--tq); }
   body.m .ticket { grid-template-columns: 1fr; grid-template-rows: auto auto auto; height: auto; border-radius: 16px; }
   body.m .ticket .media { height: auto; aspect-ratio: 16 / 9; }
   body.m .ticket .aud { left: auto; right: 14px; top: 14px; bottom: auto; }
@@ -645,10 +645,10 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 <script src="limelight/shared/promo-web.js?v=20261211q"></script>
 <script>
 LL.init({ cls: "ll--ticket", build(G, d, u) {
-  /* Mason 2026-12-11: no divider; the video window is wider (up to 1.3x its 16:9 width) and gives back only what the lockup + the
+  /* Mason 2026-12-11: no divider; countdown above the lockup; the video window is wider (up to 1.3x its 16:9 width) and gives back only what the lockup + the
      corner countdown need, so the countdown never overlaps the lockup */
-  const k = G.s / .72, th = Math.round(360 * k), ts = G.s * .8, cdN = (G.lr ? 50 * k : 28) * Math.max(.8, LL.cdk), tq = Math.round(32 * k), tp = Math.round(48 * k);
-  const stack = G.lr && G.W < 1200 && LL.upcoming, need = tp + 620 * ts + 40 * k + (LL.upcoming && !stack ? cdN * 6.9 : 0) + tq;
+  const k = G.s / .72, th = Math.round(420 * k), ts = G.s * .8, cdN = (G.lr ? 50 * k : 28) * Math.max(.8, LL.cdk) * .8, tq = Math.round(32 * k), tp = Math.round(48 * k);
+  const stack = G.lr && LL.upcoming, need = tp + 620 * ts + 40 * k + (LL.upcoming && !stack ? cdN * 6.9 : 0) + tq;
   const mw = Math.round(Math.max(G.cw * .3, Math.min(th * 16 / 9 * 1.3, G.cw - need)));
   const vars = { "--th": th + "px", "--mw": mw + "px", "--cdN": cdN.toFixed(1) + "px", "--ts": ts.toFixed(3), "--tp": tp + "px", "--tq": tq + "px", "--k": k.toFixed(3) };
   Object.entries(vars).forEach(([n, v]) => u.style.setProperty(n, v));
