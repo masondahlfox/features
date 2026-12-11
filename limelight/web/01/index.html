@@ -507,7 +507,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
       (tok.refl || main).classList.add("on"); bg.classList.add("on"); (tok.promo ? $("#promo") : body).classList.add("is-trailer");
       const a = c.querySelector(".aud"); a.classList.add("on"); a.innerHTML = audioOn ? AUD_ON : AUD_OFF;
       if (audioOn) { main.muted = false; main.play().catch(() => { main.muted = true; }); }
-      if (G.lr) collapse(tok, c);
+      if (G.lr && !tok.promo) collapse(tok, c);   // Mason 2026-12-11: the Limelight promo keeps its full lockup while the trailer plays
     }, { once: true });
     main.play().catch(() => {});
   }

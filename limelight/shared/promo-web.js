@@ -97,7 +97,7 @@
       unit.el.classList.add("is-trailer");
       const a = $(".aud", unit.el); if (a) { a.classList.add("on"); a.innerHTML = audioOn ? AUD_ON : AUD_OFF; }
       if (audioOn) { main.muted = false; main.play().catch(() => { main.muted = true; }); }
-      if (LL.G.lr && unit.collapse !== false) collapse(tok);
+      /* Mason 2026-12-11: the Limelight lockup never fades or collapses when the trailer starts; it stays complete at all times */
       unit.onTrailer && unit.onTrailer(true);
     }, { once: true });
     main.play().catch(() => {});
