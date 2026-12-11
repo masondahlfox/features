@@ -64,7 +64,9 @@
   setInterval(tick, 1000);
   LL.sponsor = (cls = "") => `<img class="spon ${cls}" src="assets/ui/american.png" alt="Presented by American">`;
   /* lockup from the Multihero lockup system: >=960 the TV lockup (HeroKit.metaBlock) scaled by --s, <=959 the app lockup (AppKit.lockup) */
-  LL.lockup = (d, { sponsor = false } = {}) => LL.G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: !sponsor, unfocused: true })}</div>` : AK.lockup(d, "");
+  /* Mason 2026-12-11: no sponsor in the Limelight lockup (the sponsor belongs to the Multihero only) */
+  const noSpon = (h) => h.replace(/<div class="sponsor">[\s\S]*?<\/div>\s*/, "");
+  LL.lockup = (d) => LL.G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: true, unfocused: true })}</div>` : noSpon(AK.lockup(d, ""));
   LL.audBtn = () => `<button class="aud" type="button" title="Sound">${AUD_OFF}</button>`;
 
   let opts = null, unit = null, tr = null, seen = false, audioOn = false;

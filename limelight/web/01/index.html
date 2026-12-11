@@ -395,13 +395,13 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
     const ext = G.lr ? `<div class="t u">${imgs(d)}</div>${layers(d)}` : `<div class="t0 u">${imgs(d)}</div><div class="t0">${imgs(d)}</div><div class="t0 d">${imgs(d)}</div>`;
     el.innerHTML = `<div class="pbg"></div><div class="gbg"><div class="gbx">${ext}</div></div>
       <div class="gc cur"><div class="ab">${layers(d)}</div><div class="art"></div><div class="scrim"></div>
-      ${G.lr ? `<img class="spon" src="assets/ui/american.png" alt="Presented by American">` : ""}<div class="host"></div>
+      <div class="host"></div>
       <div class="cd${PSPORT ? "" : " cd--sub"}" aria-label="Countdown">${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>
       <button class="aud" type="button" title="Sound">${AUD_OFF}</button><div class="fog"></div><div class="rim"></div></div>`;
     tickCountdown();
     const c = el.querySelector(".gc"), a = c.querySelector(".aud");
     if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = Math.round(G.ch / 2 + 16) + "px"; }
-    el.querySelector(".host").innerHTML = G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: true, unfocused: true })}</div>` : AK.lockup(d, "");
+    el.querySelector(".host").innerHTML = G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: true, unfocused: true })}</div>` : AK.lockup(d, "").replace(/<div class="sponsor">[\s\S]*?<\/div>\s*/, "");   // Mason 2026-12-11: no sponsor on Limelight
     if (promoSeen) armPromo();
   }
   /* the promo works just like the top hero (Mason 2026-12-09): 4s still, then its trailer (LR collapse + hover meta, mobile mirrored blur, mute button).

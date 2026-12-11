@@ -260,7 +260,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 </style>
-<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261211q">
+<link rel="stylesheet" href="limelight/shared/promo-web.css?v=20261211s">
 <style>
   /* 04 Ticket (Limelight web option, Mason 2026-12-10): a compact frosted strip that sits between rails like an event ticket.
      Left: the trailer window (16:9, full strip height). Middle: the lockup at a smaller scale. Right, past a perforation: the countdown. */
@@ -642,14 +642,14 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
   build();
 })();
 </script>
-<script src="limelight/shared/promo-web.js?v=20261211q"></script>
+<script src="limelight/shared/promo-web.js?v=20261211s"></script>
 <script>
 LL.init({ cls: "ll--ticket", build(G, d, u) {
-  /* Mason 2026-12-11: no divider; countdown above the lockup; the video window is wider (up to 1.3x its 16:9 width) and gives back only what the lockup + the
+  /* Mason 2026-12-11: no divider; countdown above the lockup; the video window is wider (up to 1.15x its 16:9 width, Mason: 1.3 was too wide) and gives back only what the lockup + the
      corner countdown need, so the countdown never overlaps the lockup */
   const k = G.s / .72, th = Math.round(420 * k), ts = G.s * .8, cdN = (G.lr ? 50 * k : 28) * Math.max(.8, LL.cdk) * .8, tq = Math.round(32 * k), tp = Math.round(48 * k);
   const stack = G.lr && LL.upcoming, need = tp + 620 * ts + 40 * k + (LL.upcoming && !stack ? cdN * 6.9 : 0) + tq;
-  const mw = Math.round(Math.max(G.cw * .3, Math.min(th * 16 / 9 * 1.3, G.cw - need)));
+  const mw = Math.round(Math.max(G.cw * .3, Math.min(th * 16 / 9 * 1.15, G.cw - need)));
   const vars = { "--th": th + "px", "--mw": mw + "px", "--cdN": cdN.toFixed(1) + "px", "--ts": ts.toFixed(3), "--tp": tp + "px", "--tq": tq + "px", "--k": k.toFixed(3) };
   Object.entries(vars).forEach(([n, v]) => u.style.setProperty(n, v));
   u.innerHTML = `<div class="ticket${stack ? " stack" : ""}"><div class="media"><img class="still" src="assets/titles/${d.id}/key-16x9.jpg" alt=""></div>
