@@ -123,7 +123,7 @@
     <div>
       <a class="back" href="../">‹ Multihero</a>
       <h1>Safezones</h1>
-      <div class="sub">4096 × 2160 key-art master. Drag inside the selected box to move it, drag the white handles to resize, or type exact margins. Click a box’s edge, label or panel to select it. Arrow keys nudge the selected box (Shift = 10px). Upload or drop any image to test it (stays in this browser tab, nothing is saved).</div>
+      <div class="sub">Key-art masters: 4096 × 2160, plus a 6000 × 4000 (3:2) test master with its own boxes. Drag inside the selected box to move it, drag the white handles to resize, or type exact margins. Click a box’s edge, label or panel to select it. Arrow keys nudge the selected box (Shift = 10px). Upload or drop any image to test it (stays in this browser tab, nothing is saved).</div>
     </div>
     <div class="actions">
       <button class="btn" id="paste">Load settings</button>
@@ -175,44 +175,56 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const W = 4096, H = 2160;
+/* Master sizes (Mason 2026-12-14: the production designer is testing a 6000x4000 (3:2) master as an alternative to 4096x2160).
+   Each size has its own pair of boxes; "Edit all titles together" edits every title of the current title's size. */
+const SIZES = {
+  "4096x2160": { w: 4096, h: 2160, def: { red: { left: 150, top: 112, right: 869, bottom: 353.36 }, green: { left: 1205, top: 0, right: 1206, bottom: 0 } } },
+  /* starting point = the 4096 template scaled by width (same box ratios); green full height, centred. Tune here. */
+  "6000x4000": { w: 6000, h: 4000, def: { red: { left: 220, top: 164, right: 1273, bottom: 1353.48 }, green: { left: 1440, top: 0, right: 1440, bottom: 0 } } },
+};
+let W = 4096, H = 2160;
 const TITLES = [
-  { id: "memory-of-a-killer",   name: "Memory of a Killer" },
-  { id: "big-ten-championship", name: "UCLA vs Indiana" },
-  { id: "jesse-watters",        name: "Jesse Watters" },
-  { id: "fox-news-at-night",    name: "Fox News @ Night" },
+  { id: "memory-of-a-killer",   name: "Memory of a Killer", size: "4096x2160" },
+  { id: "big-ten-championship", name: "UCLA vs Indiana", size: "4096x2160" },
+  { id: "ucla-indiana-3x2",     name: "UCLA vs Indiana (6000×4000)", short: "UCLA vs Indiana · 3:2", size: "6000x4000", src: "src-6000x4000.jpg" },
+  { id: "jesse-watters",        name: "Jesse Watters", size: "4096x2160" },
+  { id: "fox-news-at-night",    name: "Fox News @ Night", size: "4096x2160" },
 ];
+const tOf = (id) => TITLES.find((t) => t.id === id);
+const sizeOf = (id) => (tOf(id) && tOf(id).size) || "4096x2160";
+const srcOf = (t) => `../../assets/titles/${t.id}/${t.src || "src-4096.jpg"}`;
 /* Current production values (Mason's template, 2026-12-10). Margins in source px from each edge of the 4096x2160 master. */
 const OVERLAYS = [
   { key: "red", name: "Red", color: "var(--red)",
     platforms: ["LR (TV)", "Web desktop, ≥960 (left-aligned lockup)", "Tablet landscape"],
-    file: "key-lr.jpg", outH: 1080,
-    def: { left: 150, top: 112, right: 869, bottom: 353.36 } },
+    file: "key-lr.jpg", outH: 1080 },
   { key: "green", name: "Green", color: "var(--green)",
     platforms: ["App (iPhone portrait)", "Web mobile / center hero, ≤959"],
-    file: "key-portrait.jpg", outW: 1170,
-    def: { left: 1205, top: 0, right: 1206, bottom: 0 } },
+    file: "key-portrait.jpg", outW: 1170 },
 ];
 const SIDES = ["left", "top", "right", "bottom"];
 const LS = "safezones.v1";
 
 /* ---------- state ---------- */
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const defaults = () => Object.fromEntries(OVERLAYS.map(o => [o.key, clone(o.def)]));
+const defaults = () => Object.fromEntries(Object.entries(SIZES).map(([k, z]) => [k, clone(z.def)]));
 let state = load() || { all: defaults(), titles: {}, hidden: {}, lock: {} };
+if (state.all.red) state.all = { ...defaults(), "4096x2160": { red: state.all.red, green: state.all.green } };   // pre-size-groups state
+Object.keys(SIZES).forEach((k) => { if (!state.all[k]) state.all[k] = clone(SIZES[k].def); });
 Object.keys(state.titles).forEach(k => { if (k.startsWith("upload-")) delete state.titles[k]; });   // uploads do not survive a reload
 let cur = TITLES[0].id, sel = "red", scope = "all";
 
 function load() { try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; } }
 function save() { localStorage.setItem(LS, JSON.stringify(state)); }
-const vals = (tid, k) => (state.titles[tid] && state.titles[tid][k]) || state.all[k];
+const vals = (tid, k) => (state.titles[tid] && state.titles[tid][k]) || state.all[sizeOf(tid)][k];
 const r2 = (n) => Math.round(n * 100) / 100;
-const rect = (m) => ({ x: m.left, y: m.top, w: W - m.left - m.right, h: H - m.top - m.bottom });
+const rectIn = (m, w, h) => ({ x: m.left, y: m.top, w: w - m.left - m.right, h: h - m.top - m.bottom });
+const rect = (m) => rectIn(m, W, H);
 const fromRect = (r) => ({ left: r2(r.x), top: r2(r.y), right: r2(W - r.x - r.w), bottom: r2(H - r.y - r.h) });
 
 function setVals(k, m) {
   if (scope === "all") {
-    state.all[k] = m;
+    state.all[sizeOf(cur)][k] = m;
     // titles that override only this box keep their override; nothing else to do
   } else {
     state.titles[cur] = state.titles[cur] || {};
@@ -293,7 +305,7 @@ OVERLAYS.forEach(o => {
   }));
   c.querySelector("[data-vis]").addEventListener("change", (e) => { state.hidden[o.key] = !e.target.checked; save(); render(); });
   c.querySelector("[data-lock]").addEventListener("change", (e) => { state.lock[o.key] = e.target.checked; save(); });
-  c.querySelector("[data-reset]").addEventListener("click", () => { setVals(o.key, clone(o.def)); render(); });
+  c.querySelector("[data-reset]").addEventListener("click", () => { setVals(o.key, clone(SIZES[sizeOf(cur)].def[o.key])); render(); });
   c.querySelector("[data-center]").addEventListener("click", () => {
     const r = rect(vals(cur, o.key)); r.x = (W - r.w) / 2; setVals(o.key, fromRect(r)); render();
   });
@@ -306,12 +318,13 @@ document.querySelectorAll("input[name=scope]").forEach(r => r.addEventListener("
 }));
 
 /* ---------- interaction ---------- */
-function clamp(m) {
-  const r = rect(m);
-  r.w = Math.max(40, Math.min(W, r.w)); r.h = Math.max(40, Math.min(H, r.h));
-  r.x = Math.max(0, Math.min(W - r.w, r.x)); r.y = Math.max(0, Math.min(H - r.h, r.y));
-  return fromRect(r);
+function clampIn(m, w, h) {
+  const r = rectIn(m, w, h);
+  r.w = Math.max(40, Math.min(w, r.w)); r.h = Math.max(40, Math.min(h, r.h));
+  r.x = Math.max(0, Math.min(w - r.w, r.x)); r.y = Math.max(0, Math.min(h - r.h, r.y));
+  return { left: r2(r.x), top: r2(r.y), right: r2(w - r.x - r.w), bottom: r2(h - r.y - r.h) };
 }
+const clamp = (m) => clampIn(m, W, H);
 function select(k) { sel = k; Object.entries(els).forEach(([key, e]) => { e.box.classList.toggle("sel", key === k); e.card.classList.toggle("sel", key === k); }); stage.appendChild(els[k].box); }
 
 let drag = null;
@@ -362,22 +375,33 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- render ---------- */
+function setFrame(key) {
+  const z = SIZES[key]; W = z.w; H = z.h;
+  if (art.width !== W || art.height !== H) { art.width = W; art.height = H; art.ready = false; }
+  stage.style.aspectRatio = `${W} / ${H}`; dim.setAttribute("viewBox", `0 0 ${W} ${H}`);
+}
 function pick(id) {
   cur = id;
   const t = TITLES.find(t => t.id === id), img = new Image();
+  if (!t.file) setFrame(t.size);
   img.onload = () => {
     if (cur !== id) return;
-    const ctx = art.getContext("2d"), iw = img.naturalWidth, ih = img.naturalHeight;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (t.file) {   // an upload takes the master size whose shape is closest to it
+      t.size = Object.keys(SIZES).sort((a, b) => Math.abs(Math.log(SIZES[a].w / SIZES[a].h / (iw / ih))) - Math.abs(Math.log(SIZES[b].w / SIZES[b].h / (iw / ih))))[0];
+      setFrame(t.size);
+    }
+    const ctx = art.getContext("2d");
     const k = Math.min(W / iw, H / ih), dw = iw * k, dh = ih * k;
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
     art.ready = true; if (typeof upSig !== "undefined") upSig++;
     $("meta-l").textContent = `${iw} × ${ih}`;
-    $("note").textContent = (iw === W && ih === H) ? "" : Math.abs(iw / ih - W / H) < .002 ? `Scaled to 4096 × 2160` : `Not 4096 × 2160 ratio, fitted into the frame (black bars)`;
-    drawPreviews();
+    $("note").textContent = (iw === W && ih === H) ? "" : Math.abs(iw / ih - W / H) < .002 ? `Scaled to ${W} × ${H}` : `Not ${W} × ${H} ratio, fitted into that frame (black bars)`;
+    render();
     loadPlats();
   };
-  img.src = t.file || `../../assets/titles/${id}/src-4096.jpg`;
+  img.src = t.file || srcOf(t);
   if (scope === "one" && !state.titles[cur]) state.titles[cur] = {};
   render();
 }
@@ -389,7 +413,7 @@ function render(skipInput) {
   });
   const t = TITLES.find(t => t.id === cur);
   $("scope-hint").textContent = scope === "all"
-    ? (hasOverride(cur) ? `${t.name} has its own override, so it shows that instead. Switch to "this title only" to edit it, or clear it.` : "Changes apply to every title.")
+    ? (hasOverride(cur) ? `${t.name} has its own override, so it shows that instead. Switch to "this title only" to edit it, or clear it.` : `Changes apply to every ${W} × ${H} title.`)
     : `Changes apply to ${t.name} only. Titles with an override get an orange dot.`;
   let clr = $("clear-ovr");
   if (!clr) { clr = document.createElement("button"); clr.id = "clear-ovr"; clr.className = "mini"; clr.textContent = "Clear this title's override"; clr.style.alignSelf = "flex-start";
@@ -490,14 +514,14 @@ function cut(src, r, w, h, blur) {
   } else x.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, w, h);
   return c;
 }
-/* Every built-in title is re-cut from its own 4096x2160 master with its own boxes (shared values or its override),
+/* Every built-in title is re-cut from its own master (4096x2160 or 6000x4000) with its own boxes (shared values or its override),
    so all slides and peeks in every preview follow the boxes, not only the selected one. */
 const MASTERS = {};
 function master(id) {
   if (!MASTERS[id]) {
     const im = new Image(); MASTERS[id] = im;
     im.onload = () => { im.ready = true; queueArt(); };
-    im.src = `../../assets/titles/${id}/src-4096.jpg`;
+    im.src = srcOf(tOf(id));
   }
   return MASTERS[id].ready ? MASTERS[id] : null;
 }
@@ -505,13 +529,13 @@ const CACHE = {};   // title id -> { sig, urls }
 async function cutsFor(id, src, srcSig, valsId, with169) {
   const rv = vals(valsId, "red"), gv = vals(valsId, "green"), sig = srcSig + JSON.stringify([rv, gv]);
   if (CACHE[id] && CACHE[id].sig === sig) return CACHE[id].urls;
-  const red = rect(rv), green = rect(gv), ro = outSize(OVERLAYS[0], red), go = outSize(OVERLAYS[1], green);
+  const z = SIZES[sizeOf(valsId)], red = rectIn(rv, z.w, z.h), green = rectIn(gv, z.w, z.h), ro = outSize(OVERLAYS[0], red), go = outSize(OVERLAYS[1], green);
   const base = `assets/titles/${id}/`, urls = {
     [base + "key-lr.jpg"]: await blobOf(cut(src, red, ro.w, ro.h)),
     [base + "key-portrait.jpg"]: await blobOf(cut(src, green, go.w, go.h)),
     [base + "bg-blur.jpg"]: await blobOf(cut(src, red, 480, 270, true)),
   };
-  if (with169) urls[base + "key-16x9.jpg"] = await blobOf(cut(src, { x: (W - H * 16 / 9) / 2, y: 0, w: H * 16 / 9, h: H }, 1920, 1080));
+  if (with169) urls[base + "key-16x9.jpg"] = await blobOf(cut(src, (z.w / z.h > 16 / 9 ? { x: (z.w - z.h * 16 / 9) / 2, y: 0, w: z.h * 16 / 9, h: z.h } : { x: 0, y: (z.h - z.w * 9 / 16) / 2, w: z.w, h: z.w * 9 / 16 }), 1920, 1080));
   const old = CACHE[id]; CACHE[id] = { sig, urls };
   if (old) setTimeout(() => Object.values(old.urls).forEach((u) => URL.revokeObjectURL(u)), 2000);
   return urls;
@@ -562,8 +586,8 @@ window.addEventListener("resize", () => { render(); layoutPlats(); });
 /* ---------- export / import ---------- */
 function exportText() {
   const fmt = (m) => `{ "left": ${r2(m.left)}, "top": ${r2(m.top)}, "right": ${r2(m.right)}, "bottom": ${r2(m.bottom)} }`;
-  const lines = ["{", `  "safezones": "4096x2160 margins in source px",`];
-  OVERLAYS.forEach(o => lines.push(`  "${o.key}": ${fmt(state.all[o.key])},`));
+  const lines = ["{", `  "safezones": "margins in source px, per master size",`];
+  Object.keys(SIZES).forEach(k => lines.push(`  "${k}": { ${OVERLAYS.map(o => `"${o.key}": ${fmt(state.all[k][o.key])}`).join(",\n" + " ".repeat(k.length + 8))} },`));
   const ov = TITLES.filter(t => hasOverride(t.id));
   lines.push(`  "titles": {` + (ov.length ? "" : "}"));
   ov.forEach((t, i) => {
@@ -597,11 +621,12 @@ $("m-ok").onclick = async () => {
   if (mode === "copy") { if (await copyText($("m-text").value)) toast("Settings copied"); return; }
   try {
     const j = JSON.parse($("m-text").value), ok = (m) => m && SIDES.every(s => typeof m[s] === "number");
-    OVERLAYS.forEach(o => { if (ok(j[o.key])) state.all[o.key] = clamp(j[o.key]); });
+    const groups = j.red || j.green ? { "4096x2160": j } : j;   // old blocks had red/green at the top (4096x2160)
+    Object.entries(SIZES).forEach(([k, z]) => { const g = groups[k]; if (g) OVERLAYS.forEach(o => { if (ok(g[o.key])) state.all[k][o.key] = clampIn(g[o.key], z.w, z.h); }); });
     state.titles = {};
     Object.entries(j.titles || {}).forEach(([id, v]) => {
       if (!TITLES.some(t => t.id === id)) return;
-      state.titles[id] = {}; OVERLAYS.forEach(o => { if (ok(v[o.key])) state.titles[id][o.key] = clamp(v[o.key]); });
+      const z = SIZES[sizeOf(id)]; state.titles[id] = {}; OVERLAYS.forEach(o => { if (ok(v[o.key])) state.titles[id][o.key] = clampIn(v[o.key], z.w, z.h); });
     });
     save(); $("modal").hidden = true; render(); toast("Settings loaded");
   } catch (e) { toast("That isn't a valid settings block"); }

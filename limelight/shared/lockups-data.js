@@ -122,6 +122,8 @@
     ["Game", "Replay", { ...BT, badge: ["dark", "Replay"], meta: ["Full Game"], insight: null, desc: "Big Ten Championship · Lucas Oil Stadium", ctas: [P("Watch Replay"), MY, IN] }],
   ];
   EXTRA.forEach(([type, st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: type, stateName: st }));
+  /* Mason 2026-12-14: UCLA vs Indiana on the 6000x4000 (3:2) test art uses the same game states */
+  pools["ucla-indiana-3x2"] = (pools["big-ten-championship"] || []).map((v) => ({ ...v, title: "ucla-indiana-3x2" }));
   const forced = new URLSearchParams(location.search).get("lockup");   // e.g. ?lockup=Game/Live for a fixed review
   (window.HERO_DATA || []).forEach((item) => {
     const pool = pools[item.id]; if (!pool) return;

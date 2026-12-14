@@ -17,6 +17,8 @@
        No trailer yet (noTrailer): the hero stays on the static key art and the lockup never collapses. */
     T("memory-of-a-killer", { focusX: 0.48, accent: "#9a7b5c", typeLabel: "Drama Series", logoAlt: "Memory of a Killer", noTrailer: true }),
     T("big-ten-championship", { focusX: 0.5, accent: "#c8102e", typeLabel: "Live Sports", logoAlt: "UCLA vs Indiana", noTrailer: true }),
+    /* Mason 2026-12-14: same game, 6000x4000 (3:2) test master, crops from its own Safezones boxes */
+    T("ucla-indiana-3x2", { focusX: 0.5, accent: "#c8102e", typeLabel: "Live Sports", logoAlt: "UCLA vs Indiana", noTrailer: true }),
     T("jesse-watters", { focusX: 0.46, accent: "#1f4fa8", typeLabel: "News", logoAlt: "Jesse Watters Primetime", noTrailer: true }),
     T("fox-news-at-night", { focusX: 0.52, accent: "#2a5fd0", typeLabel: "News", logoAlt: "Fox News @ Night", noTrailer: true }),
     T("jets-bears", { focusX: 0.55, accent: "#1f9e5a", type: "live", typeLabel: "Live Sports", logoAlt: "Jets vs Bears", status: { badge: "Live" },
