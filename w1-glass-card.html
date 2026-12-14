@@ -129,6 +129,7 @@
   .meta-block > .logo + * { margin-top: calc(30px * var(--s)); }
   .meta-block .logo { transform-origin: left bottom; }
   .meta-block .logo--type { font-size: calc(96px * var(--s)); max-width: calc(900px * var(--s)); }   /* a lockup state without title art shows its text title (Options panel) */
+  .meta-block .logo--txt { font: 700 calc(64px * var(--s))/1.08 Inter, sans-serif; letter-spacing: -.02em; color: #fff; max-width: calc(720px * var(--s)); text-wrap: balance; text-shadow: 0 4px 24px rgba(0,0,0,.35); }   /* Options panel Fallback: plain text title */
   .meta-block .logo img { width: auto; height: auto; max-height: calc(170px * var(--s)); max-width: calc(560px * var(--s)); filter: drop-shadow(0 6px 30px rgba(0,0,0,.35)); }
   .meta-block .meta { display: flex; align-items: center; flex-wrap: wrap; gap: calc(8px * var(--s)) calc(30px * var(--s)); font: 600 calc(22px * var(--s))/1 var(--f-ui); letter-spacing: .01em; color: #fff; white-space: nowrap; }
   .meta-block .meta .net { font-weight: 900; font-size: calc(23px * var(--s)); letter-spacing: -.04em; }
@@ -274,10 +275,10 @@
 <section class="promo" id="promo" aria-label="Promo"></section>
 
 <script src="shared/data.js?v=20261211sz"></script>
-<script src="shared/lockups-data.js?v=20261214o"></script>
-<script src="shared/options.js?v=20261214o"></script>
-<script src="shared/stage.js?v=20261210ds"></script>
-<script src="shared/app.js?v=20261214o"></script>
+<script src="shared/lockups-data.js?v=20261214f"></script>
+<script src="shared/options.js?v=20261214f"></script>
+<script src="shared/stage.js?v=20261214f"></script>
+<script src="shared/app.js?v=20261214f"></script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;

@@ -62,7 +62,7 @@
      has fallback assets shows its fallback presentation. Read from the URL (?device=tablet&fb=1), else the last choice. */
   const store = { get(k) { try { return localStorage.getItem("hero." + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("hero." + k, v); } catch (e) {} } };
   const qp = new URLSearchParams(location.search);
-  const SET = { device: qp.get("device") || store.get("device") || "mobile", fb: (qp.get("fb") ?? store.get("fb") ?? "0") === "1" };
+  const SET = { device: qp.get("device") || store.get("device") || "mobile", fb: qp.get("fb") === "1" };   // Mason 2026-12-14: poster-wash fallback is URL-only now (?fb=1); the Options panel Fallback switch (synced, all platforms) shows a plain text title instead
   if (SET.device !== "tablet") SET.device = "mobile";
   const FALLBACK = Object.assign({}, SET.fb ? FB_ASSETS : {});   // its own object: _build refills it from FB_ASSETS
   function lockup(item, cls = "") {
@@ -71,7 +71,7 @@
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
   const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">
-      ${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}<img class="l" src="${d.logo}" alt=""></div>`;
+      ${d.type === "live" ? '<span class="badge badge--live">Live</span>' : ""}${d.logo ? `<img class="l" src="${d.logo}" alt="">` : ""}</div>`;
 
   const K = {
     data: D, N, ui, ICONS, lockup, esc, index: 0, ctrl: null, FALLBACK, FB_ASSETS, SET,
@@ -167,7 +167,7 @@
       const seg = (key, opts, cur) => `<div class="set-row"><span>${key === "device" ? "Device" : "Fallback"}</span><div class="set-seg${opts.findIndex((o) => o[0] === cur) ? " r" : ""}" data-k="${key}"><i></i>${opts.map(([v, l]) => `<button data-v="${v}"${v === cur ? ' class="on"' : ""}>${l}</button>`).join("")}</div></div>`;
       document.body.insertAdjacentHTML("beforeend", `<aside class="settings"><h4>Settings</h4>
         ${hasTablet ? seg("device", [["mobile", "Mobile"], ["tablet", "Tablet"]], SET.device) : ""}
-        ${seg("fb", [["0", "No"], ["1", "Yes"]], SET.fb ? "1" : "0")}</aside>`);
+</aside>`);
       document.querySelector(".settings").addEventListener("click", (e) => {
         const b = e.target.closest("button"); if (!b || b.classList.contains("on")) return;
         const k = b.parentElement.dataset.k, v = b.dataset.v, g = b.parentElement;

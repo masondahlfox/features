@@ -64,7 +64,7 @@
     title(item, cls = "") {
       return item.logo
         ? `<div class="logo ${cls}"><img src="${item.logo}" alt="${item.logoAlt || ""}" draggable="false"></div>`
-        : `<div class="logo logo--type ${cls}">${item.logoText}</div>`;
+        : `<div class="logo ${item.logoPlain ? "logo--txt" : "logo--type"} ${cls}">${item.logoText}</div>`;   // logoPlain: Options panel Fallback, plain Inter title
     },
     social(item) {
       if (!item.social) return "";
