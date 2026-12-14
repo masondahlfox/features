@@ -106,7 +106,8 @@
 </div></div>
 
 <script src="shared/data.js?v=20261211sz"></script>
-<script src="shared/lockups-data.js?v=20261211a"></script>
+<script src="shared/lockups-data.js?v=20261214o"></script>
+<script src="shared/options.js?v=20261214o"></script>
 <script src="shared/art.js?v=20261211a"></script>
 <script src="shared/stage.js?v=20261211a"></script>
 <script>
@@ -194,6 +195,11 @@ K.trailerCfg = {
 };
 show(0);
 K.refreshHud();
+/* Options panel (Mason 2026-12-14): Single Hero / Lockup Variant / character count / Language */
+HeroOptions.init({
+  root: () => document.querySelector(".gc.cur .mw:not(.out):not(.leaving) .meta-block"),
+  refresh() { K.trailerStop(); show(at, at); K.focus.setCta(0); K.trailerArm(at); },
+});
 </script>
 </body>
 </html>

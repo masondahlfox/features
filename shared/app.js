@@ -67,7 +67,7 @@
   const FALLBACK = Object.assign({}, SET.fb ? FB_ASSETS : {});   // its own object: _build refills it from FB_ASSETS
   function lockup(item, cls = "") {
     return `<div class="lk ${FALLBACK[item.id] ? "lk--fb " : ""}${cls}" data-id="${item.id}" style="--ltop:${((LOGO_TOP[item.id] || 0) * 67).toFixed(1)}px"><div class="sponsor"><img src="assets/ui/american.png" alt="Presented by American" draggable="false"></div>
-      ${FALLBACK[item.id] ? `<div class="lk-title">${esc(K.titleText(item))}</div>` : `<div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>`}
+      ${FALLBACK[item.id] || !item.logo ? `<div class="lk-title">${esc(item.logo ? K.titleText(item) : item.logoText || K.titleText(item))}</div>` : `<div class="lk-logo${APP_LOGO[item.id] ? " lk-logo--wide" : ""}"><img src="${APP_LOGO[item.id] || `assets/titles/${item.id}/logo-mobile.png?v=4`}" alt="${esc(item.logoAlt || "")}" draggable="false"></div>`}
       ${ui.metaRow(item)}${ui.extra(item)}${ctas(item)}</div>`;
   }
   const tile = (d) => `<div class="tile"><img class="a" src="assets/titles/${d.id}/key-16x9.jpg" alt="" draggable="false">

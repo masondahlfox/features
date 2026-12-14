@@ -123,9 +123,7 @@
   ];
   EXTRA.forEach(([type, st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: type, stateName: st }));
   const forced = new URLSearchParams(location.search).get("lockup");   // e.g. ?lockup=Game/Live for a fixed review
-  (window.HERO_DATA || []).forEach((item) => {
-    const pool = pools[item.id]; if (!pool) return;
-    const v = (forced && pool.find((p) => `${p.typeName}/${p.stateName}` === forced)) || pool[Math.floor(Math.random() * pool.length)];
+  const fill = (item, v) => {
     const live = v.badge && v.badge[0] === "live";
     item.lockup = v;
     item.type = live ? "live" : "show";
@@ -135,5 +133,20 @@
     item.ctas = v.ctas.map((c, i) => i === 0 ? { label: c.label, icon: c.icon } : { icon: c.icon, label: c.icon });
     item.live = item.live || { startedMinAgo: 60, durationMin: 180 };
     item.social = null; item.score = null;
+    /* a state without title art (Override / Breaking news, Any / Fallback) shows its text as the title (Options panel, Mason 2026-12-14) */
+    if (v.title === null) { item.logo = null; item.logoText = v.text || item.logoAlt; } else { item.logo = item._logo0; item.logoText = null; }
+  };
+  (window.HERO_DATA || []).forEach((item) => {
+    const pool = pools[item.id]; if (!pool) return;
+    item._logo0 = item.logo;
+    item._pick = (forced && pool.find((p) => `${p.typeName}/${p.stateName}` === forced)) || pool[Math.floor(Math.random() * pool.length)];
+    fill(item, item._pick);
   });
+  /* Options panel (shared/options.js, Mason 2026-12-14): "Type/State" puts that board state on EVERY title (each keeps its own art and logo);
+     null = back to each title's random pick. */
+  window.HERO_LOCKUPS.apply = (key) => {
+    const [tn, ...rest] = String(key || "").split("/"), st = rest.join("/"), t = TYPES.find((x) => x[1] === tn), v = t && L[t[0]][st];
+    (window.HERO_DATA || []).forEach((item) => { if (!item._pick) return;
+      fill(item, v ? { ...v, title: v.title === null ? null : item.id, typeName: tn, stateName: st } : item._pick); });
+  };
 })();
