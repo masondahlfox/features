@@ -20,7 +20,7 @@
     T("hannity", { focusX: 0.5, accent: "#2a4fb0", typeLabel: "News", logoAlt: "Hannity", noTrailer: true }),
     /* Mason 2026-12-15: Baywatch on its new 7010x4324 master (own Safezones size group). Own id/folder so no old Baywatch art
        (cached key-lr.jpg, old trailer) can show; no trailer (static art), like the other 3:2 titles. */
-    T("baywatch-2026", { focusX: 0.5, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch", noTrailer: true }),
+    T("baywatch-3x2", { focusX: 0.5, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch", noTrailer: true }),
   ];
 })();
 /* ?start=<id> (Safezones previews, Mason 2026-12-11): open on that title by rotating the list; order is otherwise unchanged. */
@@ -32,4 +32,4 @@
 })();
 
 /* ART_EXT (Mason 2026-12-15): master art (downscaled to ext.jpg) + safe-zone crops in its px, so the card shows exactly the crop and the art carries on past the card edge. */
-window.ART_EXT = {"ucla-indiana-3x2": {"src": "assets/titles/ucla-indiana-3x2/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "will-cain": {"src": "assets/titles/will-cain/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "hannity": {"src": "assets/titles/hannity/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "baywatch-2026": {"src": "assets/titles/baywatch-2026/ext.jpg", "W": 3200, "H": 1974, "red": {"x": 166.98, "y": 42.44, "w": 2224.05, "h": 1225.04}, "green": {"x": 789.48, "y": 0.0, "w": 1621.04, "h": 1973.87}}};
+window.ART_EXT = {"ucla-indiana-3x2": {"src": "assets/titles/ucla-indiana-3x2/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "will-cain": {"src": "assets/titles/will-cain/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "hannity": {"src": "assets/titles/hannity/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "baywatch-3x2": {"src": "assets/titles/baywatch-3x2/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}};

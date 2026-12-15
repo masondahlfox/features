@@ -105,8 +105,8 @@
   <div class="wrap" id="wrap"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261215t"></script>
-<script src="shared/lockups-data.js?v=20261215c"></script>
+<script src="shared/data.js?v=20261215u"></script>
+<script src="shared/lockups-data.js?v=20261215d"></script>
 <script src="shared/options.js?v=20261214f"></script>
 <script src="shared/art.js?v=20261211a"></script>
 <script src="shared/stage.js?v=20261214f"></script>
@@ -116,7 +116,7 @@ const N = K.data.length, wrap = document.getElementById("wrap"), gbgs = document
 /* FALLBACK (Mason 2026-12-08): content with only a 16:9 (logo baked in). The card and backdrop become a blurred, tinted wash of that image,
    the image itself sits as a rounded 16:9 tile on the right, and the lockup drops the sponsor and title logo. It still fades to the video preview. */
 const FALLBACK = { "best-medicine": "assets/titles/best-medicine/wide.jpg" };
-const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "ucla-indiana-3x2", "will-cain", "hannity", "baywatch-2026", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]); /* Mason 2026-12-09: right-weighted LR art */
+const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "ucla-indiana-3x2", "will-cain", "hannity", "baywatch-3x2", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]); /* Mason 2026-12-09: right-weighted LR art */
 const SRC = (d) => FALLBACK[d.id] || (KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : `assets/titles/${d.id}/key-16x9.jpg`);
 const layers = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${SRC(d)}" alt="" draggable="false">`).join("");
 
