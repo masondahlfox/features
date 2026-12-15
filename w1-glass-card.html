@@ -257,6 +257,21 @@
   body.m .rarr { display: none !important; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+
+  /* ---------- Tablet (?tablet=1, Mason 2026-12-15): the app's floating bottom tab bar replaces the web top-nav links ---------- */
+  html.tablet .nav__links, html.tablet .nav__dd, html.tablet .nav__icons { display: none; }
+  html.tablet .nav { justify-content: center; }
+  .tb-tabbar, .tb-search, .tb-homebar { display: none; }
+  html.tablet .tb-tabbar { position: fixed; z-index: 101; left: calc(50% - 175.5px); bottom: 16px; width: 279px; height: 61px; border-radius: 31px; display: flex; align-items: center; padding: 0 4px;
+    background: rgba(58,58,62,.72); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.35); }
+  .tb-tab { flex: 1; height: 53px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 500 10.5px/1 var(--f-ui); color: rgba(255,255,255,.78); }
+  .tb-tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tb-tab.on { flex: 1.15; background: rgba(255,255,255,.14); color: #fff; }
+  .tb-tab.on svg { fill: currentColor; stroke: none; }
+  html.tablet .tb-search { position: fixed; z-index: 101; left: calc(50% + 114.5px); bottom: 16px; width: 61px; height: 61px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(58,58,62,.72); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.35); }
+  .tb-search svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+  html.tablet .tb-homebar { display: block; position: fixed; z-index: 102; left: 50%; bottom: 6px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgba(255,255,255,.85); pointer-events: none; }
 </style>
 </head>
 <body class="lr">
@@ -270,6 +285,18 @@
     <button type="button" title="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21.5c.6-4.6 4.1-7.5 8.5-7.5s7.9 2.9 8.5 7.5"/></svg></button>
   </div>
 </header>
+<script>
+/* Tablet (?tablet=1): same bottom primary nav as the App (Home / Live / Shorts / My Stuff + search); FOX One logo stays centred at the top */
+if (new URLSearchParams(location.search).get("tablet") === "1") {
+  document.documentElement.classList.add("tablet");
+  document.write(`<nav class="tb-tabbar">
+    <div class="tb-tab on"><svg viewBox="0 0 24 24"><path d="M4 10.4 12 4l8 6.4V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19z"/><path d="M11 14.2h2v4h-2z" fill="#3a3a3e"/></svg>Home</div>
+    <div class="tb-tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></svg>Live</div>
+    <div class="tb-tab"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="15" rx="2"/><path d="M10.6 7.6v5l4-2.5z"/><path d="M10 21v.2M14 21v.2"/></svg>Shorts</div>
+    <div class="tb-tab"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11.5" rx="2"/><path d="M6 6.2h12M8 3.5h8M8.8 14.6l2.3 2.3 4.4-4.6"/></svg>My Stuff</div>
+  </nav><div class="tb-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m15.8 15.8 4.4 4.4"/></svg></div><div class="tb-homebar"></div>`);
+}
+</script>
 <section class="hero" id="hero"><div class="gbgs" id="gbgs"></div><div id="wrap"></div></section>
 <div class="rails" id="rails"></div>
 <section class="promo" id="promo" aria-label="Promo"></section>
