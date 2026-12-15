@@ -498,7 +498,7 @@ function loadPlats() {
   $("plat-hint").textContent = t.file ? `Your upload is shown in place of ${TITLES[0].name}'s art (its logo and lockup stay).` : "Edits show up here as you drag.";
   if (id === shownId) { pushArt(); return; }
   shownId = id;
-  frames.forEach(({ p, fr }) => { fr.src = `../../${p.file}?start=${id}&safezones=1`; });
+  frames.forEach(({ p, fr }) => { fr.src = `../../${p.file}?start=${id}&safezones=1&static=1`; });   // static art only, no trailers (Mason 2026-12-15)
   pushArt();
 }
 

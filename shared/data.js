@@ -27,4 +27,6 @@
 (() => {
   const s = new URLSearchParams(location.search).get("start"), D = window.HERO_DATA || [], i = D.findIndex((d) => d.id === s);
   if (i > 0) window.HERO_DATA = [...D.slice(i), ...D.slice(0, i)];
+  /* ?static=1 (Safezones previews, Mason 2026-12-15): static key art only, no trailer on any title */
+  if (new URLSearchParams(location.search).get("static") === "1") (window.HERO_DATA || []).forEach((d) => { d.noTrailer = true; });
 })();
