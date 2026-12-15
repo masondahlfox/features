@@ -156,7 +156,10 @@
   <div class="previews" id="previews"></div>
 
   <div class="plat-head"><h2 class="sec" style="margin:0">Live on each platform</h2><span class="hint" id="plat-hint"></span></div>
-  <div class="plat-row" id="plat-row"></div>
+  <div class="plat-stack" id="plat-lr"></div>
+  <div class="plat-stack" id="plat-app"></div>
+  <h2 class="sec">Tablet</h2>
+  <div class="plat-row" id="plat-tab"></div>
   <h2 class="sec">Web breakpoints</h2>
   <div class="plat-stack" id="plat-web"></div>
 </div>
@@ -465,8 +468,11 @@ function drawPreviews() {
    for crops cut here from the current boxes: key-lr.jpg <- red, key-portrait.jpg <- green, key-16x9.jpg <- full frame
    (16:9 centre), bg-blur.jpg <- soft red crop. Nothing is saved; reload shows the committed art again. */
 const PLATS = [
-  { grp: "row", name: "LR", sub: "Glass Card · 1920 × 1080", file: "c15-glass-card.html", w: 1920, h: 1080 },
-  { grp: "row", name: "App", sub: "Glass Card · 390 × 844", file: "a7-flex-row.html", w: 390, h: 844 },
+  /* Mason 2026-12-15: LR full width, App below it, then tablet portrait + landscape side by side, then the web breakpoints */
+  { grp: "lr", name: "LR", sub: "Glass Card · 1920 × 1080 · red", file: "c15-glass-card.html", w: 1920, h: 1080 },
+  { grp: "app", name: "App", sub: "Glass Card · 390 × 844 · green", file: "a7-flex-row.html", w: 390, h: 844 },
+  { grp: "tab", name: "Tablet portrait", sub: "Web Glass Card · 834 × 1194 · center hero (card is too wide for the green crop, shows the 16:9 art)", file: "w1-glass-card.html", w: 834, h: 1194 },
+  { grp: "tab", name: "Tablet landscape", sub: "Web Glass Card · 1194 × 834 · red", file: "w1-glass-card.html", w: 1194, h: 834 },
   { grp: "web", name: "Web 1920+", sub: "1920 × 1080 · red", file: "w1-glass-card.html", w: 1920, h: 1080 },
   { grp: "web", name: "Web 1280", sub: "1280 × 800 · red", file: "w1-glass-card.html", w: 1280, h: 800 },
   { grp: "web", name: "Web 960", sub: "960 × 720 · red (tablet landscape)", file: "w1-glass-card.html", w: 960, h: 720 },
@@ -478,16 +484,16 @@ const frames = [];
 PLATS.forEach((p) => {
   const el = document.createElement("div"); el.className = "pf";
   el.innerHTML = `<div class="lab">${p.name} <span>${p.sub}</span></div><div class="win"><iframe width="${p.w}" height="${p.h}" title="${p.name}" loading="lazy" scrolling="no"></iframe></div>`;
-  $(p.grp === "row" ? "plat-row" : "plat-web").appendChild(el);
+  $("plat-" + p.grp).appendChild(el);
   const fr = el.querySelector("iframe");
   fr.addEventListener("load", () => hook(fr));
   frames.push({ p, el, fr, win: el.querySelector(".win") });
 });
 function layoutPlats() {
-  const cw = $("plat-row").clientWidth, gap = 24;
-  const H = (cw - gap) / (1920 / 1080 + 390 / 844), sw = cw / 1920;
+  const cw = $("plat-lr").clientWidth, gap = 24, sw = cw / 1920;
+  const lrH = 1080 * sw, tk = (cw - gap) / (834 + 1194);
   frames.forEach(({ p, fr, win }) => {
-    const k = p.grp === "row" ? H / p.h : sw;
+    const k = p.grp === "app" ? lrH / p.h : p.grp === "tab" ? tk : sw;   // App as tall as the LR preview; tablets share one scale
     win.style.width = p.w * k + "px"; win.style.height = p.h * k + "px";
     fr.style.transform = `scale(${k})`;
   });
