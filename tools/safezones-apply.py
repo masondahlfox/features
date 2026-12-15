@@ -10,6 +10,8 @@ TITLES = {  # id -> (size group, master file)
     "memory-of-a-killer": ("4096x2160", "src-4096.jpg"),
     "big-ten-championship": ("4096x2160", "src-4096.jpg"),
     "ucla-indiana-3x2": ("6000x4000", "src-6000x4000.jpg"),
+    "will-cain": ("6000x4000", "src-6000x4000.jpg"),
+    "hannity": ("6000x4000", "src-6000x4000.jpg"),
     "jesse-watters": ("4096x2160", "src-4096.jpg"),
     "fox-news-at-night": ("4096x2160", "src-4096.jpg"),
 }

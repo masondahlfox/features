@@ -13,21 +13,11 @@
     type: "show", meta: ["FOX"], ctas: [{ label: "Watch Now", icon: "play" }, { icon: "plus", label: "My Stuff" }, { icon: "info", label: "Info" }], dwell: 8000,
   }, o);
   window.HERO_DATA = [
-    /* Mason 2026-12-10: new titles, listed FIRST (Mason 2026-12-10 order: Memory of a Killer, UCLA vs Indiana, Jesse Watters, Fox News @ Night, then the older titles). One backdrop art (key-16x9.jpg) for every platform and breakpoint, no key-lr / portrait variants.
-       No trailer yet (noTrailer): the hero stays on the static key art and the lockup never collapses. */
-    T("memory-of-a-killer", { focusX: 0.48, accent: "#9a7b5c", typeLabel: "Drama Series", logoAlt: "Memory of a Killer", noTrailer: true }),
-    T("big-ten-championship", { focusX: 0.5, accent: "#c8102e", typeLabel: "Live Sports", logoAlt: "UCLA vs Indiana", noTrailer: true }),
-    /* Mason 2026-12-14: same game, 6000x4000 (3:2) test master, crops from its own Safezones boxes */
+    /* Mason 2026-12-15: only the titles on the 3:2 (6000x4000) masters, the size going forward. Every other title was removed
+       from the hero (their assets stay in assets/titles/ and in git history). Crops come from the Safezones 6000x4000 boxes. */
     T("ucla-indiana-3x2", { focusX: 0.5, accent: "#c8102e", typeLabel: "Live Sports", logoAlt: "UCLA vs Indiana", noTrailer: true }),
-    T("jesse-watters", { focusX: 0.46, accent: "#1f4fa8", typeLabel: "News", logoAlt: "Jesse Watters Primetime", noTrailer: true }),
-    T("fox-news-at-night", { focusX: 0.52, accent: "#2a5fd0", typeLabel: "News", logoAlt: "Fox News @ Night", noTrailer: true }),
-    T("jets-bears", { focusX: 0.55, accent: "#1f9e5a", type: "live", typeLabel: "Live Sports", logoAlt: "Jets vs Bears", status: { badge: "Live" },
-      live: { startedMinAgo: 98, durationMin: 210 }, meta: ["FOX", "NFL"], tagline: "NFL on FOX", dwell: 12000 }),
-    T("best-medicine", { focusX: 0.62, accent: "#f2a46b", typeLabel: "Comedy Series", logoAlt: "Best Medicine" }),
-    T("doc", { focusX: 0.55, accent: "#d9b27c", typeLabel: "Drama Series", logoAlt: "Doc" }),
-    T("accused", { focusX: 0.55, accent: "#c58b5a", typeLabel: "Drama Series", logoAlt: "Accused" }),
-    T("baywatch", { focusX: 0.6, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch" }),
-    T("murder-small-town", { focusX: 0.55, accent: "#6f9fb8", typeLabel: "Drama Series", logoAlt: "Murder in a Small Town" }),
+    T("will-cain", { focusX: 0.5, accent: "#1f3f8a", typeLabel: "News", logoAlt: "The Will Cain Show", noTrailer: true }),
+    T("hannity", { focusX: 0.5, accent: "#2a4fb0", typeLabel: "News", logoAlt: "Hannity", noTrailer: true }),
   ];
 })();
 /* ?start=<id> (Safezones previews, Mason 2026-12-11): open on that title by rotating the list; order is otherwise unchanged. */

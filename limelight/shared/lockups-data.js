@@ -122,6 +122,18 @@
     ["Game", "Replay", { ...BT, badge: ["dark", "Replay"], meta: ["Full Game"], insight: null, desc: "Big Ten Championship · Lucas Oil Stadium", ctas: [P("Watch Replay"), MY, IN] }],
   ];
   EXTRA.forEach(([type, st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: type, stateName: st }));
+  /* Mason 2026-12-15: The Will Cain Show (Fox News, weekdays) on its 3:2 master. Mock schedule/description. */
+  const WC = { title: "will-cain", net: "FOX NEWS", rating: "TV-PG", desc: "Will Cain takes on the day's biggest stories with candid conversation and the newsmakers behind them." };
+  [["Live", { ...WC, badge: ["live", "Live"], meta: ["Weekdays 4pm", WC.rating], ctas: [P("Watch Live"), MY, IN] }],
+   ["Upcoming", { ...WC, badge: ["dark", "Upcoming"], meta: ["Today 4pm", WC.rating], ctas: [P("Watch Preview"), MY, IN] }],
+   ["VOD, latest", { ...WC, badge: ["light", "New Episode"], meta: [ago(1), WC.rating], ctas: [P("Watch Now"), MY, IN] }]]
+    .forEach(([st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: "Daily Episode", stateName: st }));
+  /* Mason 2026-12-15: Hannity (Fox News, weeknights) on its 3:2 master. Mock schedule/description. */
+  const HN = { title: "hannity", net: "FOX NEWS", rating: "TV-PG", desc: "Sean Hannity breaks down the day's top political stories with guests from across Washington." };
+  [["Live", { ...HN, badge: ["live", "Live"], meta: ["Weeknights 9pm", HN.rating], ctas: [P("Watch Live"), MY, IN] }],
+   ["Upcoming", { ...HN, badge: ["dark", "Upcoming"], meta: ["Tonight 9pm", HN.rating], ctas: [P("Watch Preview"), MY, IN] }],
+   ["VOD, latest", { ...HN, badge: ["light", "New Episode"], meta: [ago(1), HN.rating], ctas: [P("Watch Now"), MY, IN] }]]
+    .forEach(([st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: "Daily Episode", stateName: st }));
   /* Mason 2026-12-14: UCLA vs Indiana on the 6000x4000 (3:2) test art uses the same game states */
   pools["ucla-indiana-3x2"] = (pools["big-ten-championship"] || []).map((v) => ({ ...v, title: "ucla-indiana-3x2" }));
   const forced = new URLSearchParams(location.search).get("lockup");   // e.g. ?lockup=Game/Live for a fixed review

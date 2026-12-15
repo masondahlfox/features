@@ -77,8 +77,8 @@
   <div id="pkHost"></div>
 </div></div>
 
-<script src="shared/data.js?v=20261214u"></script>
-<script src="shared/lockups-data.js?v=20261214u"></script>
+<script src="shared/data.js?v=20261215h"></script>
+<script src="shared/lockups-data.js?v=20261215h"></script>
 <script src="shared/art.js?v=20261211a"></script>
 <script src="shared/stage.js?v=20261211a"></script>
 <script src="shared/hero-focus.js?v=20261211a"></script>
@@ -110,7 +110,7 @@ const FRAMES = {
 const rnd = (s) => { const x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /* Typeset titles (Inter), as in the reference */
-const LINES = { "jets-bears": ["Jets vs", "Bears"], "best-medicine": ["Best", "Medicine"], "doc": ["Doc"], "accused": ["Accused"], "baywatch": ["Baywatch"], "murder-small-town": ["Murder in a", "Small Town"], "memory-of-a-killer": ["Memory of", "a Killer"], "big-ten-championship": ["UCLA vs", "Indiana"], "ucla-indiana-3x2": ["UCLA vs", "Indiana"], "jesse-watters": ["Jesse Watters", "Primetime"], "fox-news-at-night": ["Fox News", "@ Night"] };
+const LINES = { "jets-bears": ["Jets vs", "Bears"], "best-medicine": ["Best", "Medicine"], "doc": ["Doc"], "accused": ["Accused"], "baywatch": ["Baywatch"], "murder-small-town": ["Murder in a", "Small Town"], "memory-of-a-killer": ["Memory of", "a Killer"], "big-ten-championship": ["UCLA vs", "Indiana"], "ucla-indiana-3x2": ["UCLA vs", "Indiana"], "will-cain": ["The Will", "Cain Show"], "hannity": ["Hannity"], "jesse-watters": ["Jesse Watters", "Primetime"], "fox-news-at-night": ["Fox News", "@ Night"] };
 const lines = (d) => LINES[d.id] || [d.logoAlt || d.id];
 const chars = (t, base = 0) => [...t].map((c, k) => c === " " ? `<span class="sp"></span>` : `<span class="ch" style="--j:${base + k}">${c}</span>`).join("");
 
