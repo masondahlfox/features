@@ -30,3 +30,6 @@
   /* ?static=1 (Safezones previews, Mason 2026-12-15): static key art only, no trailer on any title */
   if (new URLSearchParams(location.search).get("static") === "1") (window.HERO_DATA || []).forEach((d) => { d.noTrailer = true; });
 })();
+
+/* ART_EXT (Mason 2026-12-15): master art (downscaled to ext.jpg) + safe-zone crops in its px, so the card shows exactly the crop and the art carries on past the card edge. */
+window.ART_EXT = {"ucla-indiana-3x2": {"src": "assets/titles/ucla-indiana-3x2/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "will-cain": {"src": "assets/titles/will-cain/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "hannity": {"src": "assets/titles/hannity/ext.jpg", "W": 3200, "H": 2133, "red": {"x": 51.2, "y": 45.87, "w": 2403.73, "h": 1324.01}, "green": {"x": 724.0, "y": 0.0, "w": 1752.0, "h": 2133.33}}, "baywatch-2026": {"src": "assets/titles/baywatch-2026/ext.jpg", "W": 3200, "H": 1974, "red": {"x": 166.98, "y": 42.44, "w": 2224.05, "h": 1225.04}, "green": {"x": 789.48, "y": 0.0, "w": 1621.04, "h": 1973.87}}};

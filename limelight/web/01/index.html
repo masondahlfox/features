@@ -75,6 +75,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
      backdrop runs on under the card and into the rails with full detail on the right; blur only comes in from the left. */
   body.lr .gbx, body.lr .gc .ab { height: var(--abH); }
   .ab .t, .gbx .t { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--W) * 9 / 16); }
+  .t.m, .t.u, .t0.u, .t0.d { display: none !important; }   /* Mason 2026-12-15: no mirrored copies of static art (mirroring is for trailer video only) */
   .ab .t.m, .gbx .t.m { top: calc(var(--W) * 9 / 16 - 1px); transform: scaleY(-1); }
   .gbx img, .gc .ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* progressive blur: LR = strongest at the left under the lockup; mobile = sharp top to blurred bottom */
@@ -282,10 +283,58 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 <div class="rails" id="rails"></div>
 <section class="promo" id="promo" aria-label="Promo"></section>
 
-<script src="limelight/shared/data.js?v=20261215s"></script>
+<script src="limelight/shared/data.js?v=20261215t"></script>
 <script src="limelight/shared/lockups-data.js?v=20261215c"></script>
 <script src="limelight/shared/stage.js?v=20261211ds"></script>
 <script src="limelight/shared/app.js?v=20261215c"></script>
+<script>
+/* ART FIT (Mason 2026-12-15): inside the card the art is exactly its safe-zone crop (red = left-aligned/LR layouts, green = centred/portrait),
+   cover-fitted to the card itself (no extra zoom). Outside the card the REAL master art carries on past the edge (no mirrored copies):
+   each layer draws the master (assets/titles/<id>/ext.jpg, ART_EXT in data.js) placed so the crop lands on the card. In the Safezones
+   tool the live boxes (and an upload) come from the parent page (window.parent.SZ_EXT). Masks keep their original on-screen positions. */
+(function () {
+  const ALL = new Set();
+  const extOf = (id) => { try { if (window.parent !== window && window.parent.SZ_EXT) { const e = window.parent.SZ_EXT(id); if (e) return e; } } catch (e) {} return (window.ART_EXT || {})[id]; };
+  const offTo = (el, card) => { let x = 0, y = 0; for (let e = el; e && e !== card; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+  function fit(im) {
+    const card = im.closest(".gc, .gbg"); if (!card || !im.isConnected) return;
+    const cw = card.offsetWidth, ch = card.offsetHeight; if (!cw || !ch) return;
+    if (!im._o) {   // first time: remember what the page asked for (title, crop kind, original box, mask)
+      const src = im.dataset.szo || im.getAttribute("src") || "", m = src.match(/titles\/([^/]+)\//);
+      const [bx, by] = offTo(im, card), cs = getComputedStyle(im);
+      im._o = { src, id: m && m[1], kind: /key-portrait/.test(src) ? "green" : /key-lr/.test(src) ? "red" : null, bx, by, bw: im.offsetWidth, bh: im.offsetHeight,
+        mask: cs.webkitMaskImage && cs.webkitMaskImage !== "none" ? cs.webkitMaskImage : cs.maskImage !== "none" ? cs.maskImage : "",
+        fx: (parseFloat(im.style.objectPosition) || 50) / 100 };
+    }
+    const o = im._o, [px, py] = offTo(im.parentElement, card);   // parent's position in card coords
+    const e = o.id && o.kind && extOf(o.id);
+    let L, T, w, h;
+    if (e && e[o.kind]) {
+      const c = e[o.kind], s = Math.max(cw / c.w, ch / c.h);
+      w = e.W * s; h = e.H * s; L = (cw - c.w * s) / 2 - c.x * s; T = -c.y * s;
+      if (im.getAttribute("src") !== e.src) { im.dataset.szo = "ext"; im.setAttribute("src", e.src); }
+      if (!im.naturalWidth) return;
+    } else {
+      const r = im.naturalWidth / im.naturalHeight; if (!r) return;
+      w = r > cw / ch ? ch * r : cw; h = r > cw / ch ? ch : cw / r; L = (cw - w) * o.fx; T = 0;
+    }
+    const st = { position: "absolute", inset: "auto", left: L - px + "px", top: T - py + "px", width: w + "px", height: h + "px", objectFit: "fill", objectPosition: "0 0", maxWidth: "none" };
+    if (o.mask) {   // % stops of the original box -> px of the new box, so blur/fade bands stay where they were on screen
+      const vert = !/90deg/.test(o.mask);
+      const mk = o.mask.replace(/(-?[\d.]+)%/g, (_, p) => (vert ? o.by + p / 100 * o.bh - T : o.bx + p / 100 * o.bw - L) + "px");
+      st.webkitMaskImage = mk; st.maskImage = mk; st.webkitMaskSize = st.maskSize = "100% 100%";
+    }
+    Object.assign(im.style, st);
+  }
+  window.fitCardArt = function (sel) {
+    document.querySelectorAll(sel).forEach((im) => {
+      if (!im._fitL) { im._fitL = 1; im.addEventListener("load", () => fit(im)); }
+      ALL.add(im); fit(im);
+    });
+  };
+  window.refitCardArt = function () { ALL.forEach((im) => { if (!im.isConnected) ALL.delete(im); else fit(im); }); };
+})();
+</script>
 <script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
@@ -351,6 +400,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
       return c;
     });
     moved = false;
+    fitCardArt("#hero .gc .ab img, #hero .gbx img");
     show(index, null);
     buildRails();
     buildPromo();
@@ -399,6 +449,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
       <div class="cd${PSPORT ? "" : " cd--sub"}" aria-label="Countdown">${["Days", "Hrs", "Min", "Sec"].map((l, n) => `${n ? '<span class="cd__c">:</span>' : ""}<span class="cd__u"><b>0</b><i>${l}</i></span>`).join("")}</div>
       <button class="aud" type="button" title="Sound">${AUD_OFF}</button><div class="fog"></div><div class="rim"></div></div>`;
     tickCountdown();
+    fitCardArt("#promo .gc .ab img, #promo .gbx img");
     const c = el.querySelector(".gc"), a = c.querySelector(".aud");
     if (G.lr) { a.style.right = G.pad + "px"; a.style.bottom = G.pad + "px"; } else { a.style.right = "16px"; a.style.top = Math.round(G.ch / 2 + 16) + "px"; }
     el.querySelector(".host").innerHTML = G.lr ? `<div class="mw">${HK.metaBlock(d, { noSponsor: true, unfocused: true })}</div>` : AK.lockup(d, "").replace(/<div class="sponsor">[\s\S]*?<\/div>\s*/, "");   // Mason 2026-12-11: no sponsor on Limelight

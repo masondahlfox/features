@@ -471,7 +471,7 @@ const PLATS = [
   /* Mason 2026-12-15: LR full width, App below it, then tablet portrait + landscape side by side, then the web breakpoints */
   { grp: "lr", name: "LR", sub: "Glass Card · 1920 × 1080 · red", file: "c15-glass-card.html", w: 1920, h: 1080 },
   { grp: "app", name: "App", sub: "Glass Card · 390 × 844 · green", file: "a7-flex-row.html", w: 390, h: 844 },
-  { grp: "tab", name: "Tablet portrait", sub: "Web Glass Card + app tab bar · 834 × 1194 · center hero, 16:9 art", file: "w1-glass-card.html", w: 834, h: 1194 },
+  { grp: "tab", name: "Tablet portrait", sub: "Web Glass Card + app tab bar · 834 × 1194 · center hero, green", file: "w1-glass-card.html", w: 834, h: 1194 },
   { grp: "tab", name: "Tablet landscape", sub: "Web Glass Card + app tab bar · 1194 × 834 · red", file: "w1-glass-card.html", w: 1194, h: 834 },
   { grp: "web", name: "Web 1920+", sub: "1920 × 1080 · red", file: "w1-glass-card.html", w: 1920, h: 1080 },
   { grp: "web", name: "Web 1280", sub: "1280 × 800 · red", file: "w1-glass-card.html", w: 1280, h: 800 },
@@ -546,6 +546,17 @@ async function cutsFor(id, src, srcSig, valsId, with169) {
   if (old) setTimeout(() => Object.values(old.urls).forEach((u) => URL.revokeObjectURL(u)), 2000);
   return urls;
 }
+/* Mason 2026-12-15: the previews draw the master past the card edge; they read the live boxes (and an upload) from here. */
+let upExt = null;   // { sig, url, W, H } of the current upload, downscaled
+const EXT_W = 3200;
+window.SZ_EXT = function (id) {
+  const t = TITLES.find((t) => t.id === cur), up = t && t.file && id === STAND_IN;
+  if (up && !(upExt && upExt.url)) return null;
+  const vid = up ? cur : id, z = SIZES[sizeOf(vid)], eh = Math.round(EXT_W * z.h / z.w), k = EXT_W / z.w;
+  if (!up && !tOf(id)) return null;
+  const sc = (m) => { const r = rectIn(m, z.w, z.h); return { x: r.x * k, y: r.y * k, w: r.w * k, h: r.h * k }; };
+  return { src: up ? upExt.url : `assets/titles/${id}/ext.jpg`, W: EXT_W, H: eh, red: sc(vals(vid, "red")), green: sc(vals(vid, "green")) };
+};
 let upSig = 0;
 async function pushArt() {
   if (!shownId) return;
@@ -556,13 +567,15 @@ async function pushArt() {
     for (const b of TITLES.filter((t) => !t.file)) {
       if (t.file && b.id === STAND_IN) {   // an upload is selected: it stands in for the first title
         if (art.ready) Object.assign(next, await cutsFor(b.id, art, "up:" + cur + ":" + upSig, cur, true));
+        if (art.ready && (!upExt || upExt.sig !== upSig)) { const z = SIZES[sizeOf(cur)], u = await blobOf(cut(art, { x: 0, y: 0, w: z.w, h: z.h }, EXT_W, Math.round(EXT_W * z.h / z.w)));
+          if (upExt) URL.revokeObjectURL(upExt.url); upExt = { sig: upSig, url: u }; }
         continue;
       }
       const m = master(b.id);
       if (m) Object.assign(next, await cutsFor(b.id, m, "m", b.id, false));
     }
     art2 = next;
-    frames.forEach(({ fr }) => swapAll(fr));
+    frames.forEach(({ fr }) => { swapAll(fr); try { fr.contentWindow.refitCardArt && fr.contentWindow.refitCardArt(); } catch (e) {} });
   } finally { artBusy = false; }
   if (artAgain) { artAgain = false; pushArt(); }
 }
