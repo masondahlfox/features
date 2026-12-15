@@ -471,7 +471,7 @@ const PLATS = [
   /* Mason 2026-12-15: LR full width, App below it, then tablet portrait + landscape side by side, then the web breakpoints */
   { grp: "lr", name: "LR", sub: "Glass Card · 1920 × 1080 · red", file: "c15-glass-card.html", w: 1920, h: 1080 },
   { grp: "app", name: "App", sub: "Glass Card · 390 × 844 · green", file: "a7-flex-row.html", w: 390, h: 844 },
-  { grp: "tab", name: "Tablet portrait", sub: "Web Glass Card + app tab bar · 834 × 1194 · center hero (card is too wide for the green crop, shows the 16:9 art)", file: "w1-glass-card.html", w: 834, h: 1194 },
+  { grp: "tab", name: "Tablet portrait", sub: "Web Glass Card + app tab bar · 834 × 1194 · center hero, card 30% taller, 16:9 art", file: "w1-glass-card.html", w: 834, h: 1194 },
   { grp: "tab", name: "Tablet landscape", sub: "Web Glass Card + app tab bar · 1194 × 834 · red", file: "w1-glass-card.html", w: 1194, h: 834 },
   { grp: "web", name: "Web 1920+", sub: "1920 × 1080 · red", file: "w1-glass-card.html", w: 1920, h: 1080 },
   { grp: "web", name: "Web 1280", sub: "1280 × 800 · red", file: "w1-glass-card.html", w: 1280, h: 800 },
@@ -504,7 +504,7 @@ function loadPlats() {
   $("plat-hint").textContent = t.file ? `Your upload is shown in place of ${TITLES[0].name}'s art (its logo and lockup stay).` : "Edits show up here as you drag.";
   if (id === shownId) { pushArt(); return; }
   shownId = id;
-  frames.forEach(({ p, fr }) => { fr.src = `../../${p.file}?start=${id}&safezones=1&static=1${p.grp === "tab" ? "&tablet=1" : ""}`; });   // static art only, no trailers (Mason 2026-12-15)
+  frames.forEach(({ p, fr }) => { fr.src = `../../${p.file}?start=${id}&safezones=1&static=1${p.grp === "tab" ? "&tablet=1" : ""}&v=${Date.now()}`; });   // static art only, no trailers (Mason 2026-12-15)
   pushArt();
 }
 
