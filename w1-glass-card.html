@@ -329,7 +329,7 @@ if (new URLSearchParams(location.search).get("tablet") === "1") {
     if (lr) ch = Math.min(W >= 1920 ? 761 : 725, Math.max(460, H - cy - 150));        // template: rail heading at 905 (1920+) / 869 (960-1919)
     else ch = Math.min(618, W >= 600 ? 618 : Math.round(cw * 1.63), Math.max(440, H - cy - 110));   // rail heading at 732
     ch = Math.round(ch * 1.15 * 1.1 * .95);   // Mason 2026-12-09: hero ~15% taller than the template's black area, +10%, then -5% (hero + promo)
-    if (!lr && document.documentElement.classList.contains("tablet")) ch = Math.round(ch * 1.2);   // Mason 2026-12-15: tablet portrait hero card 20% taller
+    if (!lr && document.documentElement.classList.contains("tablet")) ch = Math.round(ch * 1.3);   // Mason 2026-12-15: tablet portrait hero card 30% taller (art unchanged, still cover-fit)
     const s = W >= 1920 ? .72 : W >= 1280 ? .64 : .6;    // LR lockup scale from the TV (1920 at 10 ft) lockup
     const pad = W >= 1280 ? 56 : 44;
     const n = W >= 1920 ? 6 : W >= 1280 ? 5 : W >= 960 ? 4 : 3, tg = lr ? 28 : 16;
@@ -340,8 +340,8 @@ if (new URLSearchParams(location.search).get("tablet") === "1") {
 
   /* Mason 2026-12-09: LR (left-aligned lockup) uses right-weighted key art; mobile keeps key-16x9 / portrait. */
   const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "ucla-indiana-3x2", "will-cain", "hannity", "baywatch-2026", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
-  const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
-  const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
+  const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && !document.documentElement.classList.contains("tablet") && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
+  const artPos = (d) => !G.lr && !document.documentElement.classList.contains("tablet") && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
   const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
   const layers = (d) => G.lr ? `<div class="t">${imgs(d)}</div><div class="t m">${imgs(d)}</div>` : imgs(d);   // LR: art + its mirror below
 
