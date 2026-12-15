@@ -178,9 +178,8 @@
 /* Master sizes (Mason 2026-12-14: the production designer is testing a 6000x4000 (3:2) master as an alternative to 4096x2160).
    Each size has its own pair of boxes; "Edit all titles together" edits every title of the current title's size. */
 const SIZES = {
-  "4096x2160": { w: 4096, h: 2160, def: { red: { left: 150, top: 112, right: 869, bottom: 353.36 }, green: { left: 1205, top: 0, right: 1206, bottom: 0 } } },
-  /* starting point = the 4096 template scaled by width (same box ratios); green full height, centred. Tune here. */
-  "6000x4000": { w: 6000, h: 4000, def: { red: { left: 220, top: 164, right: 1273, bottom: 1353.48 }, green: { left: 1440, top: 0, right: 1440, bottom: 0 } } },
+  "4096x2160": { w: 4096, h: 2160, def: { red: { left: 150, top: 112, right: 869, bottom: 353.36 }, green: { left: 1328, top: 0, right: 1315, bottom: 0 } } },   // Mason 2026-12-15
+  "6000x4000": { w: 6000, h: 4000, def: { red: { left: 96, top: 86, right: 1397, bottom: 1431.48 }, green: { left: 1357.5, top: 0, right: 1357.5, bottom: 0 } } },   // Mason 2026-12-15
 };
 let W = 4096, H = 2160;
 const TITLES = [
@@ -203,7 +202,7 @@ const OVERLAYS = [
     file: "key-portrait.jpg", outW: 1170 },
 ];
 const SIDES = ["left", "top", "right", "bottom"];
-const LS = "safezones.v1";
+const LS = "safezones.v2";   // v2 (2026-12-15): new production defaults, so old browser edits do not hide them
 
 /* ---------- state ---------- */
 const clone = (o) => JSON.parse(JSON.stringify(o));
