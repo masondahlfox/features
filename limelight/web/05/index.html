@@ -75,6 +75,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
      backdrop runs on under the card and into the rails with full detail on the right; blur only comes in from the left. */
   body.lr .gbx, body.lr .gc .ab { height: var(--abH); }
   .ab .t, .gbx .t { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--W) * 9 / 16); }
+  .t.m, .t.u, .t0.u, .t0.d { display: none !important; }   /* Mason 2026-12-15: no mirrored copies of static art (mirroring is for trailer video only) */
   .ab .t.m, .gbx .t.m { top: calc(var(--W) * 9 / 16 - 1px); transform: scaleY(-1); }
   .gbx img, .gc .ab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* progressive blur: LR = strongest at the left under the lockup; mobile = sharp top to blurred bottom */
@@ -308,6 +309,67 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 <script src="limelight/shared/stage.js?v=20261211ds"></script>
 <script src="limelight/shared/app.js?v=20261215c"></script>
 <script>
+/* ART FIT (Mason 2026-12-15): inside the card the art is exactly its safe-zone crop (red = left-aligned/LR layouts, green = centred/portrait),
+   cover-fitted to the card itself (no extra zoom). Outside the card the REAL master art carries on past the edge (no mirrored copies):
+   each layer draws the master (assets/titles/<id>/ext.jpg, ART_EXT in data.js) placed so the crop lands on the card. In the Safezones
+   tool the live boxes (and an upload) come from the parent page (window.parent.SZ_EXT). Masks keep their original on-screen positions. */
+window.ART_BOTTOM = (im) => !document.body.classList.contains("lr") && im.closest("#hero") ? 0 : null;   // web mobile hero: the backdrop fades out at the card bottom
+(function () {
+  const ALL = new Set();
+  const extOf = (id) => { try { if (window.parent !== window && window.parent.SZ_EXT) { const e = window.parent.SZ_EXT(id); if (e) return e; } } catch (e) {} return (window.ART_EXT || {})[id]; };
+  const offTo = (el, card) => { let x = 0, y = 0; for (let e = el; e && e !== card; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+  function fit(im) {
+    const card = im.closest(".gc, .gbg"); if (!card || !im.isConnected) return;
+    const cw = card.offsetWidth, ch = card.offsetHeight; if (!cw || !ch) return;
+    if (!im._o) {   // first time: remember what the page asked for (title, crop kind, original box, mask)
+      const src = im.dataset.szo || im.getAttribute("src") || "", m = src.match(/titles\/([^/]+)\//);
+      const [bx, by] = offTo(im, card), cs = getComputedStyle(im);
+      im._o = { src, id: m && m[1], kind: /key-portrait/.test(src) ? "green" : /key-lr/.test(src) ? "red" : null, bx, by, bw: im.offsetWidth, bh: im.offsetHeight,
+        mask: cs.webkitMaskImage && cs.webkitMaskImage !== "none" ? cs.webkitMaskImage : cs.maskImage !== "none" ? cs.maskImage : "",
+        fx: (parseFloat(im.style.objectPosition) || 50) / 100 };
+    }
+    const o = im._o, [px, py] = offTo(im.parentElement, card);   // parent's position in card coords
+    const e = o.id && o.kind && extOf(o.id);
+    let L, T, w, h;
+    if (e && e[o.kind]) {
+      /* Mason 2026-12-15: the crop covers the card (kept as centred as possible); the master is scaled up only as far as needed to also
+         fill the VISIBLE fades around the card (top fade, bottom fade, side margins) for the infinity effect, and no further. */
+      const c = e[o.kind], wEl = im.closest(".ab, .gbx");
+      const [wx, wy] = wEl ? offTo(wEl, card) : [o.bx, o.by], ww = wEl ? wEl.offsetWidth : o.bw, wh = wEl ? wEl.offsetHeight : o.bh;
+      const fb = window.ART_BOTTOM ? window.ART_BOTTOM(im) : null, wb = fb == null ? wy + wh : ch + fb;   // visible bottom edge of the art
+      const ax = (Lc, c0, c1, M, a, b) => ({ Lc, c0, c1, M, a: Math.min(a, 0), b: Math.max(b, Lc), s: Math.max(Lc / (c1 - c0), (Math.max(b, Lc) - Math.min(a, 0)) / M) });
+      const AX = [ax(cw, c.x, c.x + c.w, e.W, wx, wx + ww), ax(ch, c.y, c.y + c.h, e.H, wy, wb)];
+      let s = Math.max(AX[0].s, AX[1].s), pos;
+      for (let k = 0; k < 400; k++, s *= 1.005) {
+        pos = AX.map((A) => { const hi = Math.min(-A.c0 * s, A.a), lo = Math.max(A.Lc - A.c1 * s, A.b - A.M * s), mid = A.Lc / 2 - (A.c0 + A.c1) / 2 * s;
+          return lo <= hi + .01 ? Math.min(hi, Math.max(lo, mid)) : null; });
+        if (pos[0] != null && pos[1] != null) break;
+      }
+      w = e.W * s; h = e.H * s; L = pos[0]; T = pos[1];
+      if (im.getAttribute("src") !== e.src) { im.dataset.szo = "ext"; im.setAttribute("src", e.src); }
+      if (!im.naturalWidth) return;
+    } else {
+      const r = im.naturalWidth / im.naturalHeight; if (!r) return;
+      w = r > cw / ch ? ch * r : cw; h = r > cw / ch ? ch : cw / r; L = (cw - w) * o.fx; T = 0;
+    }
+    const st = { position: "absolute", inset: "auto", left: L - px + "px", top: T - py + "px", width: w + "px", height: h + "px", objectFit: "fill", objectPosition: "0 0", maxWidth: "none" };
+    if (o.mask) {   // % stops of the original box -> px of the new box, so blur/fade bands stay where they were on screen
+      const vert = !/90deg/.test(o.mask);
+      const mk = o.mask.replace(/(-?[\d.]+)%/g, (_, p) => (vert ? o.by + p / 100 * o.bh - T : o.bx + p / 100 * o.bw - L) + "px");
+      st.webkitMaskImage = mk; st.maskImage = mk; st.webkitMaskSize = st.maskSize = "100% 100%";
+    }
+    Object.assign(im.style, st);
+  }
+  window.fitCardArt = function (sel) {
+    document.querySelectorAll(sel).forEach((im) => {
+      if (!im._fitL) { im._fitL = 1; im.addEventListener("load", () => fit(im)); }
+      ALL.add(im); fit(im);
+    });
+  };
+  window.refitCardArt = function () { ALL.forEach((im) => { if (!im.isConnected) ALL.delete(im); else fit(im); }); };
+})();
+</script>
+<script>
 (function () {
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
   window.HERO_SHOW_DESC = true;   // Mason 2026-12-10: web is the signed-out experience; lockups show the description where the state has one (as Multihero web)
@@ -340,8 +402,8 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 
   /* Mason 2026-12-09: LR (left-aligned lockup) uses right-weighted key art; mobile keeps key-16x9 / portrait. */
   const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "ucla-indiana-3x2", "will-cain", "hannity", "baywatch-2026", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
-  const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
-  const artPos = (d) => !G.lr && G.cw / G.ch < .8 && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
+  const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && (document.documentElement.classList.contains("tablet") || G.cw / G.ch < .8) && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
+  const artPos = (d) => !G.lr && (document.documentElement.classList.contains("tablet") || G.cw / G.ch < .8) && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
   const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");
   const layers = (d) => G.lr ? `<div class="t">${imgs(d)}</div><div class="t m">${imgs(d)}</div>` : imgs(d);   // LR: art + its mirror below
 
@@ -372,6 +434,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
       return c;
     });
     moved = false;
+    fitCardArt("#hero .gc .ab img, #hero .gbx img, #promo .gc .ab img, #promo .gbx img");
     show(index, null);
     buildRails();
   }
