@@ -134,6 +134,8 @@
    ["Upcoming", { ...HN, badge: ["dark", "Upcoming"], meta: ["Tonight 9pm", HN.rating], ctas: [P("Watch Preview"), MY, IN] }],
    ["VOD, latest", { ...HN, badge: ["light", "New Episode"], meta: [ago(1), HN.rating], ctas: [P("Watch Now"), MY, IN] }]]
     .forEach(([st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: "Daily Episode", stateName: st }));
+  /* Mason 2026-12-15: Baywatch on the new 7010x4324 master (own id) uses the Baywatch states */
+  pools["baywatch-2026"] = (pools["baywatch"] || []).map((v) => ({ ...v, title: "baywatch-2026" }));
   /* Mason 2026-12-14: UCLA vs Indiana on the 6000x4000 (3:2) test art uses the same game states */
   pools["ucla-indiana-3x2"] = (pools["big-ten-championship"] || []).map((v) => ({ ...v, title: "ucla-indiana-3x2" }));
   const forced = new URLSearchParams(location.search).get("lockup");   // e.g. ?lockup=Game/Live for a fixed review

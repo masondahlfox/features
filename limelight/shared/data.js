@@ -18,7 +18,8 @@
     T("ucla-indiana-3x2", { focusX: 0.5, accent: "#c8102e", typeLabel: "Live Sports", logoAlt: "UCLA vs Indiana", noTrailer: true }),
     T("will-cain", { focusX: 0.5, accent: "#1f3f8a", typeLabel: "News", logoAlt: "The Will Cain Show", noTrailer: true }),
     T("hannity", { focusX: 0.5, accent: "#2a4fb0", typeLabel: "News", logoAlt: "Hannity", noTrailer: true }),
-    /* Mason 2026-12-15: Baywatch on its new 7010x4324 master (own Safezones size group); keeps its own trailer */
-    T("baywatch", { focusX: 0.5, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch" }),
+    /* Mason 2026-12-15: Baywatch on its new 7010x4324 master (own Safezones size group). Own id/folder so no old Baywatch art
+       (cached key-lr.jpg, old trailer) can show; no trailer (static art), like the other 3:2 titles. */
+    T("baywatch-2026", { focusX: 0.5, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch", noTrailer: true }),
   ];
 })();
