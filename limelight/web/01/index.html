@@ -292,6 +292,7 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
    cover-fitted to the card itself (no extra zoom). Outside the card the REAL master art carries on past the edge (no mirrored copies):
    each layer draws the master (assets/titles/<id>/ext.jpg, ART_EXT in data.js) placed so the crop lands on the card. In the Safezones
    tool the live boxes (and an upload) come from the parent page (window.parent.SZ_EXT). Masks keep their original on-screen positions. */
+window.ART_BOTTOM = (im) => !document.body.classList.contains("lr") && im.closest("#hero") ? 0 : null;   // web mobile hero: the backdrop fades out at the card bottom
 (function () {
   const ALL = new Set();
   const extOf = (id) => { try { if (window.parent !== window && window.parent.SZ_EXT) { const e = window.parent.SZ_EXT(id); if (e) return e; } } catch (e) {} return (window.ART_EXT || {})[id]; };
@@ -310,8 +311,20 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
     const e = o.id && o.kind && extOf(o.id);
     let L, T, w, h;
     if (e && e[o.kind]) {
-      const c = e[o.kind], s = Math.max(cw / c.w, ch / c.h);
-      w = e.W * s; h = e.H * s; L = (cw - c.w * s) / 2 - c.x * s; T = -c.y * s;
+      /* Mason 2026-12-15: the crop covers the card (kept as centred as possible); the master is scaled up only as far as needed to also
+         fill the VISIBLE fades around the card (top fade, bottom fade, side margins) for the infinity effect, and no further. */
+      const c = e[o.kind], wEl = im.closest(".ab, .gbx");
+      const [wx, wy] = wEl ? offTo(wEl, card) : [o.bx, o.by], ww = wEl ? wEl.offsetWidth : o.bw, wh = wEl ? wEl.offsetHeight : o.bh;
+      const fb = window.ART_BOTTOM ? window.ART_BOTTOM(im) : null, wb = fb == null ? wy + wh : ch + fb;   // visible bottom edge of the art
+      const ax = (Lc, c0, c1, M, a, b) => ({ Lc, c0, c1, M, a: Math.min(a, 0), b: Math.max(b, Lc), s: Math.max(Lc / (c1 - c0), (Math.max(b, Lc) - Math.min(a, 0)) / M) });
+      const AX = [ax(cw, c.x, c.x + c.w, e.W, wx, wx + ww), ax(ch, c.y, c.y + c.h, e.H, wy, wb)];
+      let s = Math.max(AX[0].s, AX[1].s), pos;
+      for (let k = 0; k < 400; k++, s *= 1.005) {
+        pos = AX.map((A) => { const hi = Math.min(-A.c0 * s, A.a), lo = Math.max(A.Lc - A.c1 * s, A.b - A.M * s), mid = A.Lc / 2 - (A.c0 + A.c1) / 2 * s;
+          return lo <= hi + .01 ? Math.min(hi, Math.max(lo, mid)) : null; });
+        if (pos[0] != null && pos[1] != null) break;
+      }
+      w = e.W * s; h = e.H * s; L = pos[0]; T = pos[1];
       if (im.getAttribute("src") !== e.src) { im.dataset.szo = "ext"; im.setAttribute("src", e.src); }
       if (!im.naturalWidth) return;
     } else {
