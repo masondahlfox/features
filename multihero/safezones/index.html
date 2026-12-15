@@ -123,7 +123,7 @@
     <div>
       <a class="back" href="../">‹ Multihero</a>
       <h1>Safezones</h1>
-      <div class="sub">6000 × 4000 (3:2) key-art masters. Uploads in another shape use the 4096 × 2160 boxes. Drag inside the selected box to move it, drag the white handles to resize, or type exact margins. Click a box’s edge, label or panel to select it. Arrow keys nudge the selected box (Shift = 10px). Upload or drop any image to test it (stays in this browser tab, nothing is saved).</div>
+      <div class="sub">6000 × 4000 (3:2) key-art masters; Baywatch is 7010 × 4324 with its own boxes. Uploads in another shape use the 4096 × 2160 boxes. Drag inside the selected box to move it, drag the white handles to resize, or type exact margins. Click a box’s edge, label or panel to select it. Arrow keys nudge the selected box (Shift = 10px). Upload or drop any image to test it (stays in this browser tab, nothing is saved).</div>
     </div>
     <div class="actions">
       <button class="btn" id="paste">Load settings</button>
@@ -180,12 +180,15 @@
 const SIZES = {
   "4096x2160": { w: 4096, h: 2160, def: { red: { left: 150, top: 112, right: 869, bottom: 353.36 }, green: { left: 1328, top: 0, right: 1315, bottom: 0 } } },   // Mason 2026-12-15
   "6000x4000": { w: 6000, h: 4000, def: { red: { left: 96, top: 86, right: 1397, bottom: 1431.48 }, green: { left: 1357.5, top: 0, right: 1357.5, bottom: 0 } } },   // Mason 2026-12-15
+  /* Baywatch master (Mason 2026-12-15). Starting point = the 6000x4000 boxes scaled to its height, on a centred 3:2 frame. */
+  "7010x4324": { w: 7010, h: 4324, def: { red: { left: 365.78, top: 92.97, right: 1772.15, bottom: 1547.43 }, green: { left: 1729.46, top: 0, right: 1729.46, bottom: 0 } } },
 };
 let W = 4096, H = 2160;
 const TITLES = [   // Mason 2026-12-15: only the 3:2 titles stay in the prototypes
   { id: "ucla-indiana-3x2", name: "UCLA vs Indiana", size: "6000x4000", src: "src-6000x4000.jpg" },
   { id: "will-cain",        name: "The Will Cain Show", size: "6000x4000", src: "src-6000x4000.jpg" },
   { id: "hannity",          name: "Hannity", size: "6000x4000", src: "src-6000x4000.jpg" },
+  { id: "baywatch",         name: "Baywatch", size: "7010x4324", src: "src-7010x4324.jpg" },
 ];
 const tOf = (id) => TITLES.find((t) => t.id === id);
 const sizeOf = (id) => (tOf(id) && tOf(id).size) || "4096x2160";
