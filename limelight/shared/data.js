@@ -20,7 +20,7 @@
     T("hannity", { focusX: 0.5, accent: "#2a4fb0", typeLabel: "News", logoAlt: "Hannity", noTrailer: true }),
     /* Mason 2026-12-15: Baywatch on its new 7010x4324 master (own Safezones size group). Own id/folder so no old Baywatch art
        (cached key-lr.jpg, old trailer) can show; no trailer (static art), like the other 3:2 titles. */
-    T("baywatch-3x2", { focusX: 0.5, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch", noTrailer: true }),
+    T("baywatch-3x2", { focusX: 0.5, accent: "#e8392b", typeLabel: "Drama Series", logoAlt: "Baywatch" }),
   ];
 })();
 
