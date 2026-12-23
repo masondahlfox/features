@@ -311,10 +311,10 @@ document.addEventListener("click", function (e) { var a = e.target.closest && e.
 <section class="ll ll--ticket" id="ll" aria-label="Limelight"></section>
 <div class="rails rails2" id="rails2"></div>
 
-<script src="limelight/shared/data.js?v=20261216a"></script>
-<script src="limelight/shared/lockups-data.js?v=20261215d"></script>
+<script src="limelight/shared/data.js?v=20261223a"></script>
+<script src="limelight/shared/lockups-data.js?v=20261223a"></script>
 <script src="limelight/shared/stage.js?v=20261211ds"></script>
-<script src="limelight/shared/app.js?v=20261215d"></script>
+<script src="limelight/shared/app.js?v=20261223a"></script>
 <script>
 /* ART FIT (Mason 2026-12-15): inside the card the art is exactly its safe-zone crop (red = left-aligned/LR layouts, green = centred/portrait),
    cover-fitted to the card itself (no extra zoom). Outside the card the REAL master art carries on past the edge (no mirrored copies):
@@ -381,7 +381,7 @@ window.ART_BOTTOM = (im) => !document.body.classList.contains("lr") && im.closes
   const HK = window.HeroKit, AK = window.AppKit, D = window.HERO_DATA, N = D.length;
   window.HERO_SHOW_DESC = true;   // Mason 2026-12-10: web is the signed-out experience; lockups show the description where the state has one (as Multihero web)
   Object.keys(AK.FALLBACK).forEach((k) => delete AK.FALLBACK[k]);   // web shows every title with its own art + logo
-  const PORTRAIT = { "memory-of-a-killer": "assets/titles/memory-of-a-killer/key-portrait.jpg", "big-ten-championship": "assets/titles/big-ten-championship/key-portrait.jpg", "ucla-indiana-3x2": "assets/titles/ucla-indiana-3x2/key-portrait.jpg", "will-cain": "assets/titles/will-cain/key-portrait.jpg", "hannity": "assets/titles/hannity/key-portrait.jpg", "baywatch-3x2": "assets/titles/baywatch-3x2/key-portrait.jpg", "fox-news-at-night": "assets/titles/fox-news-at-night/key-portrait.jpg", "jesse-watters": "assets/titles/jesse-watters/key-portrait.jpg", doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
+  const PORTRAIT = { "memory-of-a-killer": "assets/titles/memory-of-a-killer/key-portrait.jpg", "big-ten-championship": "assets/titles/big-ten-championship/key-portrait.jpg", "ucla-indiana-3x2": "assets/titles/ucla-indiana-3x2/key-portrait.jpg", "will-cain": "assets/titles/will-cain/key-portrait.jpg", "hannity": "assets/titles/hannity/key-portrait.jpg", "baywatch-3x2": "assets/titles/baywatch-3x2/key-portrait.jpg", "daytona-500": "assets/titles/daytona-500/key-portrait.jpg", "fox-news-at-night": "assets/titles/fox-news-at-night/key-portrait.jpg", "jesse-watters": "assets/titles/jesse-watters/key-portrait.jpg", doc: "assets/titles/doc/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" };
   const AUD_ON = AK.AUDIO_ON, AUD_OFF = AK.AUDIO_OFF;
   const $ = (s) => document.querySelector(s), body = document.body, root = document.documentElement;
   const hero = $("#hero"), wrap = $("#wrap"), gbgs = $("#gbgs"), bgx = $("#bgx");
@@ -408,7 +408,7 @@ window.ART_BOTTOM = (im) => !document.body.classList.contains("lr") && im.closes
   }
 
   /* Mason 2026-12-09: LR (left-aligned lockup) uses right-weighted key art; mobile keeps key-16x9 / portrait. */
-  const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "ucla-indiana-3x2", "will-cain", "hannity", "baywatch-3x2", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
+  const KEY_LR = new Set(["memory-of-a-killer", "big-ten-championship", "ucla-indiana-3x2", "will-cain", "hannity", "baywatch-3x2", "daytona-500", "fox-news-at-night", "jesse-watters", "jets-bears", "best-medicine", "murder-small-town", "accused", "baywatch"]);
   const artSrc = (d) => G.lr && KEY_LR.has(d.id) ? `assets/titles/${d.id}/key-lr.jpg` : !G.lr && (document.documentElement.classList.contains("tablet") || G.cw / G.ch < .8) && PORTRAIT[d.id] ? PORTRAIT[d.id] : `assets/titles/${d.id}/key-16x9.jpg`;
   const artPos = (d) => !G.lr && (document.documentElement.classList.contains("tablet") || G.cw / G.ch < .8) && PORTRAIT[d.id] ? "50% 0%" : G.lr ? "50% 0%" : `${Math.round((d.focusX ?? .5) * 100)}% 0%`;
   const imgs = (d) => [0, 1, 2, 3].map((n) => `<img class="p${n}" src="${artSrc(d)}" style="object-position:${artPos(d)}" alt="" draggable="false">`).join("");

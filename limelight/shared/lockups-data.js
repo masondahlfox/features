@@ -136,6 +136,12 @@
     .forEach(([st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: "Daily Episode", stateName: st }));
   /* Mason 2026-12-15: Baywatch on the new 7010x4324 master (own id) uses the Baywatch states */
   pools["baywatch-3x2"] = (pools["baywatch"] || []).map((v) => ({ ...v, title: "baywatch-3x2" }));
+  /* Mason 2026-12-23: Daytona 500 (NASCAR on FOX). Mock race states. */
+  const DY = { title: "daytona-500", net: "FOX", tag: "NASCAR on FOX", insight: "Larson and Reddick chase the first win of the season in the Great American Race" };
+  [["Upcoming", { ...DY, badge: ["dark", "Upcoming"], meta: ["Feb 21"], ctas: [P("Watch Preview"), MY, IN] }],
+   ["Live", { ...DY, badge: ["live", "Live"], meta: ["Lap 142 of 200"], ctas: [P("Watch Live"), MY, IN] }],
+   ["Replay", { ...DY, badge: ["dark", "Replay"], meta: ["Full Race"], insight: null, desc: "Daytona International Speedway", ctas: [P("Watch Replay"), MY, IN] }]]
+    .forEach(([st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: "Game", stateName: st }));
   /* Mason 2026-12-14: UCLA vs Indiana on the 6000x4000 (3:2) test art uses the same game states */
   pools["ucla-indiana-3x2"] = (pools["big-ten-championship"] || []).map((v) => ({ ...v, title: "ucla-indiana-3x2" }));
   const forced = new URLSearchParams(location.search).get("lockup");   // e.g. ?lockup=Game/Live for a fixed review
