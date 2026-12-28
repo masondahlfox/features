@@ -3,7 +3,7 @@
   /* META ROW = ONE LINE (Mason 2026-12-28, every lockup on every platform): the row never wraps and is never truncated; whatever
      doesn't fit is hidden, last item first (the badge stays). Re-fit whenever lockups render, text changes (language) or the window resizes. */
   (() => {
-    document.head.insertAdjacentHTML("beforeend", '<style>.meta { flex-wrap: nowrap !important; max-width: 100%; min-width: 0; } .meta > .mfit-hide { display: none !important; } .badge-pair { display: inline-flex; align-items: center; gap: .45em; flex: none; } .badge.badge--white { background: #fff !important; color: #000 !important; }</style>');
+    document.head.insertAdjacentHTML("beforeend", '<style>.meta { flex-wrap: nowrap !important; max-width: 100%; min-width: 0; } .meta > .mfit-hide { display: none !important; } .badge-pair { display: inline-flex; align-items: center; gap: inherit; flex: none; } .badge.badge--white { background: #fff !important; color: #000 !important; }</style>');
     const fit = (m) => {
       const kids = [...m.children]; kids.forEach((k) => k.classList.remove("mfit-hide"));
       if (!m.clientWidth) return;
