@@ -46,6 +46,8 @@
   .lk .badge { height: 32px; padding: 0 12px; border-radius: 6px; font: 700 19px/1 var(--f-ui); letter-spacing: 0; text-transform: none; }
   .lk .badge { background: #000; color: #fff; box-shadow: none; }
   .lk .badge--live { background: var(--live); }
+  .lk .badge--white { background: #fff; color: #000; }   /* Live Breaking News second badge (Mason 2026-12-28) */
+  .badge-pair { display: inline-flex; align-items: center; gap: .45em; }
   .lk .badge--premiere { background: linear-gradient(90deg, #c9a24b, #f3d98b); color: #1b1400; }
   .lk .tagline { color: var(--insight); font-weight: 700; }
   .lk .tagline + .insight { margin-top: 10px; }
@@ -152,7 +154,7 @@
   <div id="states"></div></section>
 </div>
 
-<script src="shared/lockups-data.js?v=20261228lb"></script>
+<script src="shared/lockups-data.js?v=20261228w"></script>
 <script>
 /* App (Mobile) mode reuses the app's own assets: portrait key art + the single-line app logo where they exist (shared/app.js) */
 const PORTRAIT = { hannity: "assets/titles/hannity/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
@@ -191,13 +193,13 @@ function lockup(d, { sponsor }) {
   out.push(d.title ? `<div class="logo${lg ? " logo--wide" : ""}"${APP ? ` style="--ltop:${((LOGO_TOP[d.title.id] || 0) * 67).toFixed(1)}px"` : ""}><img src="${lg || (APP ? `assets/titles/${d.title.id}/logo-mobile.png?v=4` : d.title.logo)}" alt=""></div>`
     : d.text && d.badge && d.badge[1] === "Breaking News" ? `<div class="logo logo--type">${esc(d.text)}</div>`
     : `<div class="fallback">${esc(d.text)}</div>`);
-  const badge = d.badge ? `<span class="badge badge--${d.badge[0]}">${esc(d.badge[1])}</span>` : "";
+  const badge = d.badge ? (d.badge2 ? `<span class="badge-pair"><span class="badge badge--${d.badge[0]}">${esc(d.badge[1])}</span><span class="badge badge--${d.badge2[0]}">${esc(d.badge2[1])}</span></span>` : `<span class="badge badge--${d.badge[0]}">${esc(d.badge[1])}</span>`) : "";
   out.push(`<div class="meta">${badge}<span class="net">${window.HERO_NET_LOGO(d.net)}</span>${(d.meta || []).map(m => `<span${/\d(am|pm|m|h)\b|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$|^[A-Z][a-z]{2} \d{1,2}$/.test(m) ? ' class="when"' : ""}>${esc(m)}</span>`).join("")}</div>`);
   if (d.se) out.push(`<div class="ep">${d.se} · ${esc(d.ep)}</div>`);
   if (d.tag) out.push(`<div class="tagline">${esc(d.tag)}</div>`);
   if (d.insight) out.push(`<div class="insight"><i><video src="assets/ui/ai-insight.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video></i><span>${esc(d.insight)}</span></div>`);
   /* descriptions hidden on every lockup (Mason 2026-12-07), except Breaking News + Live Breaking News (Mason 2026-12-28) */
-  if (d.desc && d.badge && /Breaking News/.test(d.badge[1])) out.push(`<div class="desc">${esc(d.desc)}</div>`);
+  if (d.desc && ((d.badge && /Breaking News/.test(d.badge[1])) || (d.badge2 && /Breaking News/.test(d.badge2[1])))) out.push(`<div class="desc">${esc(d.desc)}</div>`);
   if (d.chips) out.push(`<div class="desc">${d.chips.join(" · ")}</div>`);
   if (d.prog) out.push(`<div class="lk-prog lk-prog--${d.prog[0]}"><span class="lk-prog__bar"><i style="--p:${d.prog[1]}%"></i></span>${d.prog[2]}</div>`);
   out.push(`<div class="ctas">${d.ctas.map(btn).join("")}</div>`);
@@ -208,13 +210,14 @@ function lockup(d, { sponsor }) {
 function fields(d) {
   const f = [];
   if (d.badge) f.push(`${d.badge[1]} badge`);
+  if (d.badge2) f.push(`${d.badge2[1]} badge (white)`);
   f.push("network logo");
   if ((d.meta || []).some(m => !/^TV-/.test(m))) f.push("time / state");
   if ((d.meta || []).some(m => /^TV-/.test(m))) f.push("rating");
   if (d.se) f.push("S/E + episode title");
   if (d.tag) f.push("tagline");
   if (d.insight) f.push("insight");
-  if (d.desc && d.badge && /Breaking News/.test(d.badge[1])) f.push("headline description");
+  if (d.desc && ((d.badge && /Breaking News/.test(d.badge[1])) || (d.badge2 && /Breaking News/.test(d.badge2[1])))) f.push("headline description");
   if (d.chips) f.push("streams");
   if (d.prog) f.push(d.prog[0] === "live" ? "live bar" : "progress");
   return f.join(" · ");

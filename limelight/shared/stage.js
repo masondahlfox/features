@@ -3,11 +3,11 @@
   /* META ROW = ONE LINE (Mason 2026-12-28, every lockup on every platform): the row never wraps and is never truncated; whatever
      doesn't fit is hidden, last item first (the badge stays). Re-fit whenever lockups render, text changes (language) or the window resizes. */
   (() => {
-    document.head.insertAdjacentHTML("beforeend", '<style>.meta { flex-wrap: nowrap !important; max-width: 100%; min-width: 0; } .meta > .mfit-hide { display: none !important; }</style>');
+    document.head.insertAdjacentHTML("beforeend", '<style>.meta { flex-wrap: nowrap !important; max-width: 100%; min-width: 0; } .meta > .mfit-hide { display: none !important; } .badge-pair { display: inline-flex; align-items: center; gap: .45em; flex: none; } .badge.badge--white { background: #fff !important; color: #000 !important; }</style>');
     const fit = (m) => {
       const kids = [...m.children]; kids.forEach((k) => k.classList.remove("mfit-hide"));
       if (!m.clientWidth) return;
-      for (let i = kids.length - 1; i > 0 && m.scrollWidth > m.clientWidth + 1; i--) kids[i].classList.add("mfit-hide");
+      for (let i = kids.length - 1; i >= 0 && m.scrollWidth > m.clientWidth + 1; i--) if (!kids[i].matches(".badge, .badge-pair")) kids[i].classList.add("mfit-hide");   // badges always stay
     };
     let q = 0; const all = () => { q = 0; document.querySelectorAll(".meta").forEach(fit); };
     const soon = () => { if (!q) q = requestAnimationFrame(all); };
@@ -55,7 +55,9 @@
     /* Meta row: [status] NET [spec] text text */
     metaRow(item, { status = true } = {}) {
       const bits = item.meta.map((m, i) => i === 0 ? `<span class="net">${window.HERO_NET_LOGO(m)}</span>` : SPEC.test(m) ? `<span class="badge badge--spec">${m}</span>` : /\d(am|pm|m|h)\b|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$|^[A-Z][a-z]{2} \d{1,2}$/.test(m) ? `<span class="when">${m}</span>` : `<span>${m}</span>`);
-      return `<div class="meta">${status ? ui.badge(item) : ""}${bits.join("")}</div>`;
+      /* second badge (Live Breaking News, Mason 2026-12-28): white "Breaking News" right of the red Live; the pair never hides */
+      const b2 = item.lockup && item.lockup.badge2, b1 = status ? ui.badge(item) : "";
+      return `<div class="meta">${b2 && b1 ? `<span class="badge-pair">${b1}<span class="badge badge--${b2[0]}">${b2[1]}</span></span>` : b1}${bits.join("")}</div>`;
     },
     score(item) {
       const s = item.score; if (!s) return "";
@@ -83,7 +85,7 @@
       if (v.insight) out.push(`<div class="insight"><i><video src="assets/ui/ai-insight.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video></i><span>${e(v.insight)}</span></div>`);
       /* descriptions hidden on every lockup (Mason 2026-12-07), except signed-out web lockups (Mason 2026-12-10): pages set window.HERO_SHOW_DESC */
       /* Breaking News + Live Breaking News (Mason 2026-12-28): always show its description, on every platform */
-      if ((window.HERO_SHOW_DESC || (v.badge && /Breaking News/.test(v.badge[1]))) && v.desc) out.push(`<div class="desc">${e(v.desc)}</div>`);
+      if ((window.HERO_SHOW_DESC || (v.badge && /Breaking News/.test(v.badge[1])) || (v.badge2 && /Breaking News/.test(v.badge2[1]))) && v.desc) out.push(`<div class="desc">${e(v.desc)}</div>`);
       if (v.chips) out.push(`<div class="desc">${v.chips.join(" · ")}</div>`);
       if (v.prog) out.push(`<div class="lk-prog lk-prog--${v.prog[0]}"><span class="lk-prog__bar"><i style="--p:${v.prog[1]}%"></i></span>${v.prog[2]}</div>`);
       if (i == null) return out.join("");
