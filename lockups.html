@@ -143,7 +143,7 @@
   <div id="states"></div>
 </div>
 
-<script src="shared/lockups-data.js?v=20261223a"></script>
+<script src="shared/lockups-data.js?v=20261228n"></script>
 <script>
 /* App (Mobile) mode reuses the app's own assets: portrait key art + the single-line app logo where they exist (shared/app.js) */
 const PORTRAIT = { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
@@ -183,7 +183,7 @@ function lockup(d, { sponsor }) {
     : d.text && d.badge && d.badge[1] === "Breaking News" ? `<div class="logo logo--type">${esc(d.text)}</div>`
     : `<div class="fallback">${esc(d.text)}</div>`);
   const badge = d.badge ? `<span class="badge badge--${d.badge[0]}">${esc(d.badge[1])}</span>` : "";
-  out.push(`<div class="meta">${badge}<span class="net">${d.net}</span>${(d.meta || []).map(m => `<span${/\d(am|pm|m|h)\b|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$|^[A-Z][a-z]{2} \d{1,2}$/.test(m) ? ' class="when"' : ""}>${esc(m)}</span>`).join("")}</div>`);
+  out.push(`<div class="meta">${badge}<span class="net">${window.HERO_NET_LOGO(d.net)}</span>${(d.meta || []).map(m => `<span${/\d(am|pm|m|h)\b|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$|^[A-Z][a-z]{2} \d{1,2}$/.test(m) ? ' class="when"' : ""}>${esc(m)}</span>`).join("")}</div>`);
   if (d.se) out.push(`<div class="ep">${d.se} · ${esc(d.ep)}</div>`);
   if (d.tag) out.push(`<div class="tagline">${esc(d.tag)}</div>`);
   if (d.insight) out.push(`<div class="insight"><i><video src="assets/ui/ai-insight.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video></i><span>${esc(d.insight)}</span></div>`);
@@ -198,7 +198,7 @@ function lockup(d, { sponsor }) {
 function fields(d) {
   const f = [];
   if (d.badge) f.push(`${d.badge[1]} badge`);
-  f.push("network");
+  f.push("network logo");
   if ((d.meta || []).some(m => !/^TV-/.test(m))) f.push("time / state");
   if ((d.meta || []).some(m => /^TV-/.test(m))) f.push("rating");
   if (d.se) f.push("S/E + episode title");

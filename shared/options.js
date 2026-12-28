@@ -36,7 +36,7 @@
     "New": "Nuevo", "Recorded": "Grabado", "Featured": "Destacado", "Breaking News": "Última hora", "Upgrade": "Mejorar plan",
     "Included with FOX One": "Incluido con FOX One",
     // meta
-    "Final": "Final", "Full Game": "Partido completo", "Full Ep": "Ep. completo", "Hub": "Hub", "Live Coverage": "Cobertura en vivo", "NFL ON FOX": "NFL EN FOX",
+    "Final": "Final", "Full Game": "Partido completo", "Full Ep": "Ep. completo", "Hub": "Hub", "Live Coverage": "Cobertura en vivo",
     // taglines
     "NFL on FOX": "NFL en FOX", "Big Ten on FOX": "Big Ten en FOX", "New season": "Nueva temporada",
     // episode names
@@ -151,10 +151,10 @@
       let text = el.textContent.replace(/\s+/g, " ").trim(), avail;
       const cs = getComputedStyle(el), clamp = parseInt(cs.webkitLineClamp || cs.getPropertyValue("-webkit-line-clamp"), 10);
       if (clamp > 0) lines = clamp;
-      if (name === "Meta") {   // the row without its badge; pieces count with a " · " between them
-        const parts = [...el.children].filter((c) => !c.classList.contains("badge") && !c.classList.contains("mfit-hide")).map((c) => c.textContent.trim()).filter(Boolean);
+      if (name === "Meta") {   // the row without its badge and network logo; pieces count with a " · " between them
+        const parts = [...el.children].filter((c) => !c.matches(".badge, .net, .mfit-hide")).map((c) => c.textContent.trim()).filter(Boolean);
         text = parts.join(" · ");
-        const first = [...el.children].find((c) => !c.classList.contains("badge") && !c.classList.contains("mfit-hide"));
+        const first = [...el.children].find((c) => !c.matches(".badge, .net, .mfit-hide"));
         avail = rr.right - (first ? first.getBoundingClientRect().left : er.left);
       } else if (name === "CTA") {   // the label's room: the lockup width minus the other buttons, gaps and this button's icon + padding
         const row = el.parentElement, lab = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join("").trim();

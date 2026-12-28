@@ -3,6 +3,22 @@
    optional ep (se + ep), tag (green tagline), insight, desc, chips (streams), prog [kind, pct, text], ctas.
    First CTA is the primary (icon + text); every other CTA is an icon-only secondary.
    Concepts: each title gets a random state from its own pool on every page load, so reviewers see the breadth. */
+/* NETWORK LOGOS (Mason 2026-12-28): the network in every lockup is always one of his logos (assets/networks/, trimmed to the artwork), never text.
+   [file, aspect ratio, height in em of the .net text size]: one-line wordmarks sit near cap height, stacked marks run taller so they read at the same weight.
+   A network not in the list falls back to the FOX logo. */
+(function () {
+  const N = {
+    "FOX": ["fox", 2.365, .87], "FS1": ["fs1", 2.341, .87], "FS2": ["fs2", 2.49, .83],
+    "FOX NEWS": ["fox-news", 1.059, 1.5], "FOX NEWS AUDIO": ["fox-news-audio", 1.037, 1.5], "FOX BUSINESS": ["fox-business", 2.052, 1.1],
+    "FOX WEATHER": ["fox-weather", 1, 1.55], "FOX DEPORTES": ["fox-deportes", 1.621, 1.35], "FOX SOCCER PLUS": ["fox-soccer-plus", 1.176, 1.6],
+    "FOX XTRA": ["fox-xtra", 1.101, 1.5], "FOX FOOD": ["fox-food", 1.045, 1.5], "FOX LOCAL": ["fox-local", 1.156, 1.5], "FOX 11": ["fox-11", .685, 1.6],
+    "BIG TEN NETWORK": ["btn", 1.731, 1.25], "BONUS FEED": ["bonus-feed", .806, 1.5],
+  };
+  window.HERO_NET_LOGO = (net) => {
+    const key = N[String(net).toUpperCase()] ? String(net).toUpperCase() : "FOX", [file, ratio, h] = N[key];
+    return `<img class="net__logo" src="assets/networks/${file}.svg" alt="${key}" draggable="false" decoding="sync" style="display:block;height:${h}em;width:${(h * ratio).toFixed(3)}em;margin:${h > 1.2 ? "-.15em" : 0} 0;max-width:none;max-height:none;filter:none">`;
+  };
+})();
 (function () {
 /* CTA shorthands: primary label + secondaries */
     const MY = { icon: "plus" }, IN = { icon: "info" }, ADDED = { icon: "check" },
@@ -71,7 +87,7 @@
     "Game":               { ...G, badge: ["rec", "Recorded"], meta: [ago(9)], tag: null, insight: null, ctas: [P("Play Recording"), ADDED, IN] },
   },
   override: {
-    "Featured hub":       { title: "jets-bears", net: "NFL ON FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
+    "Featured hub":       { title: "jets-bears", net: "FOX", badge: ["light", "Featured"], meta: ["Hub"], desc: "Every game on FOX, plus schedules and replays.", ctas: [P("Explore NFL", "arrow")] },
     "Breaking news":      { title: null, text: "Breaking News", net: "FOX NEWS", badge: ["dark", "Breaking News"], meta: ["Live Coverage"], desc: "Live coverage as the story develops.", ctas: [P("Watch Live")] },
   },
   any: {
