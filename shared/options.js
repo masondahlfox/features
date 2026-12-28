@@ -152,9 +152,9 @@
       const cs = getComputedStyle(el), clamp = parseInt(cs.webkitLineClamp || cs.getPropertyValue("-webkit-line-clamp"), 10);
       if (clamp > 0) lines = clamp;
       if (name === "Meta") {   // the row without its badge; pieces count with a " · " between them
-        const parts = [...el.children].filter((c) => !c.classList.contains("badge")).map((c) => c.textContent.trim()).filter(Boolean);
+        const parts = [...el.children].filter((c) => !c.classList.contains("badge") && !c.classList.contains("mfit-hide")).map((c) => c.textContent.trim()).filter(Boolean);
         text = parts.join(" · ");
-        const first = [...el.children].find((c) => !c.classList.contains("badge"));
+        const first = [...el.children].find((c) => !c.classList.contains("badge") && !c.classList.contains("mfit-hide"));
         avail = rr.right - (first ? first.getBoundingClientRect().left : er.left);
       } else if (name === "CTA") {   // the label's room: the lockup width minus the other buttons, gaps and this button's icon + padding
         const row = el.parentElement, lab = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join("").trim();

@@ -1,5 +1,21 @@
 /* HeroKit — shared stage chrome, metadata renderer, rotation timer, HUD + keys. */
 (function () {
+  /* META ROW = ONE LINE (Mason 2026-12-28, every lockup on every platform): the row never wraps and is never truncated; whatever
+     doesn't fit is hidden, last item first (the badge stays). Re-fit whenever lockups render, text changes (language) or the window resizes. */
+  (() => {
+    document.head.insertAdjacentHTML("beforeend", '<style>.meta { flex-wrap: nowrap !important; max-width: 100%; min-width: 0; } .meta > .mfit-hide { display: none !important; }</style>');
+    const fit = (m) => {
+      const kids = [...m.children]; kids.forEach((k) => k.classList.remove("mfit-hide"));
+      if (!m.clientWidth) return;
+      for (let i = kids.length - 1; i > 0 && m.scrollWidth > m.clientWidth + 1; i--) kids[i].classList.add("mfit-hide");
+    };
+    let q = 0; const all = () => { q = 0; document.querySelectorAll(".meta").forEach(fit); };
+    const soon = () => { if (!q) q = requestAnimationFrame(all); };
+    window.HeroFitMeta = soon;
+    const start = () => { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, characterData: true }); soon(); };
+    if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+    addEventListener("resize", soon); if (document.fonts) document.fonts.ready.then(soon);
+  })();
   const OPTIONS = [
     ["limelight/lr/01/", "Limelight · LR 01"],
   ];
