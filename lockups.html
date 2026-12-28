@@ -152,10 +152,10 @@
   <div id="states"></div></section>
 </div>
 
-<script src="shared/lockups-data.js?v=20261228n"></script>
+<script src="shared/lockups-data.js?v=20261228lb"></script>
 <script>
 /* App (Mobile) mode reuses the app's own assets: portrait key art + the single-line app logo where they exist (shared/app.js) */
-const PORTRAIT = { "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
+const PORTRAIT = { hannity: "assets/titles/hannity/key-portrait.jpg", "jets-bears": "assets/titles/jets-bears/key-portrait.jpg", "murder-small-town": "assets/titles/murder-small-town/key-portrait.jpg" }, APP_LOGO = { "jets-bears": "assets/titles/jets-bears/logo-app.png?v=2" };
 /* App mode: first opaque row of each mobile logo PNG / canvas height; the sponsor sits 16px above the artwork (same as shared/app.js) */
 const LOGO_TOP = { "accused": .2083, "baywatch": .0708, "baywatch-3x2": .0625, "daytona-500": .3958, "best-medicine": .0042, "doc": .0083, "murder-small-town": .1083, "jets-bears": .575, "memory-of-a-killer": .5125, "big-ten-championship": .1167, "ucla-indiana-3x2": .1167, "will-cain": .0792, "hannity": .2917, "jesse-watters": .1375, "fox-news-at-night": .6125 };
 const T = id => ({ logo: `assets/titles/${id}/logo.png`, art: `assets/titles/${id}/key-16x9.jpg`, appArt: PORTRAIT[id], appLogo: APP_LOGO[id], id });
@@ -175,7 +175,7 @@ const SVG = {
 };
 
 const { states: L, types: TYPES } = window.HERO_LOCKUPS;
-const TT = { "jets-bears": JB, "best-medicine": BM, "accused": AC, "baywatch": BW, "doc": DC, "murder-small-town": MS };
+const TT = { hannity: T("hannity"), "jets-bears": JB, "best-medicine": BM, "accused": AC, "baywatch": BW, "doc": DC, "murder-small-town": MS };
 Object.values(L).forEach(g => Object.values(g).forEach(v => { if (typeof v.title === "string") v.title = TT[v.title]; }));
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -196,7 +196,8 @@ function lockup(d, { sponsor }) {
   if (d.se) out.push(`<div class="ep">${d.se} · ${esc(d.ep)}</div>`);
   if (d.tag) out.push(`<div class="tagline">${esc(d.tag)}</div>`);
   if (d.insight) out.push(`<div class="insight"><i><video src="assets/ui/ai-insight.mp4" autoplay muted loop playsinline disablepictureinpicture aria-hidden="true"></video></i><span>${esc(d.insight)}</span></div>`);
-  /* descriptions hidden on every lockup (Mason 2026-12-07) */
+  /* descriptions hidden on every lockup (Mason 2026-12-07), except Breaking News + Live Breaking News (Mason 2026-12-28) */
+  if (d.desc && d.badge && /Breaking News/.test(d.badge[1])) out.push(`<div class="desc">${esc(d.desc)}</div>`);
   if (d.chips) out.push(`<div class="desc">${d.chips.join(" · ")}</div>`);
   if (d.prog) out.push(`<div class="lk-prog lk-prog--${d.prog[0]}"><span class="lk-prog__bar"><i style="--p:${d.prog[1]}%"></i></span>${d.prog[2]}</div>`);
   out.push(`<div class="ctas">${d.ctas.map(btn).join("")}</div>`);
@@ -213,6 +214,7 @@ function fields(d) {
   if (d.se) f.push("S/E + episode title");
   if (d.tag) f.push("tagline");
   if (d.insight) f.push("insight");
+  if (d.desc && d.badge && /Breaking News/.test(d.badge[1])) f.push("headline description");
   if (d.chips) f.push("streams");
   if (d.prog) f.push(d.prog[0] === "live" ? "live bar" : "progress");
   return f.join(" · ");

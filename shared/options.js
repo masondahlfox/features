@@ -35,6 +35,8 @@
     "Upcoming": "Próximamente", "Just Ended": "Recién terminado", "Replay": "Repetición", "New Episode": "Nuevo episodio", "Premiere": "Estreno",
     "New": "Nuevo", "Recorded": "Grabado", "Featured": "Destacado", "Breaking News": "Última hora", "Upgrade": "Mejorar plan",
     "Included with FOX One": "Incluido con FOX One",
+    "Live Breaking News": "Última hora en vivo",
+    "Live coverage as officials respond to a major storm moving across the coast.": "Cobertura en vivo mientras las autoridades responden a una fuerte tormenta que avanza por la costa.",
     // meta
     "Final": "Final", "Full Game": "Partido completo", "Full Ep": "Ep. completo", "Hub": "Hub", "Live Coverage": "Cobertura en vivo",
     // taglines

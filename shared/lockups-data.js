@@ -53,6 +53,7 @@
   daily: {
     "Upcoming":           { ...D, badge: ["dark", "Upcoming"], meta: ["Tonight 7pm", D.rating], ctas: [P("Watch Preview"), MY, IN] },
     "Live":               { ...D, badge: ["live", "Live"], meta: ["Weeknights 10pm", D.rating], ctas: [P("Watch Live"), MY, IN] },
+    "Live Breaking News": { title: "hannity", net: "FOX NEWS", badge: ["live", "Live Breaking News"], meta: [], desc: "Live coverage as officials respond to a major storm moving across the coast.", ctas: [P("Watch Live"), MY, IN] },   // Mason 2026-12-28: one red badge, no time slot / rating, headline desc always shown
     "Restart":            { ...D, badge: ["live", "Live"], meta: [D.date, D.rating], desc: null, prog: ["live", 35, "Live"], ctas: [P("From Start", "restart"), WL, IN] },
     "Just ended":         { ...D, badge: ["dark", "Just Ended"], meta: ["Ended 9m Ago", D.rating], ctas: [P("From Start", "restart"), MY, IN] },
     "Replay":             { ...D, badge: ["dark", "Replay"], meta: [ago(2), "Full Ep", D.rating], ctas: [P("Watch Replay"), MY, IN] },
