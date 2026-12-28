@@ -11,7 +11,7 @@
   const KEY = "hero.opt.";
   const get = (k, d) => { try { const v = localStorage.getItem(KEY + k); return v == null ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(KEY + k, v); } catch (e) {} };
-  const O = { single: get("single", "0") === "1", variant: get("variant", ""), count: get("count", "0") === "1", lang: get("lang", "en"), fallback: get("fallback", "0") === "1", open: get("open", "0") === "1" };
+  const O = { single: get("single", "0") === "1", variant: get("variant", ""), count: get("count", "0") === "1", lang: get("lang", "en"), fallback: get("fallback", "0") === "1", desc: get("desc", "0") === "1", open: get("open", "0") === "1" };
   if (off) { window.HeroOptions = { init() {}, state: O, off: true }; return; }
 
   /* Fallback (Mason 2026-12-14): every title's logo art becomes its plain text title ("Memory Of A Killer"; "vs" stays lowercase) */
@@ -22,6 +22,7 @@
     (window.HERO_DATA || []).forEach((d) => { d.logoPlain = false; if (O.fallback && d.logo) { d.logo = null; d.logoText = titleText(d); d.logoPlain = true; } });
   }
   if (O.variant || O.fallback) dataApply();
+  window.HERO_DESC_ON = O.desc;   // read by HeroKit.ui.extra (shared/stage.js)
 
   /* ---------- Spanish ---------- */
   const ES = {
@@ -57,6 +58,11 @@
     "Every game on FOX, plus schedules and replays.": "Todos los partidos en FOX, además de horarios y repeticiones.",
     "Live coverage as the story develops.": "Cobertura en vivo mientras se desarrolla la noticia.",
     "A hitman with early-onset Alzheimer's races to cover his tracks as his memory slips and the FBI closes in.": "Un sicario con alzhéimer precoz corre para borrar sus huellas mientras pierde la memoria y el FBI lo acorrala.",
+    "The Jets visit Soldier Field as Chicago's defense looks to stay perfect at home.": "Los Jets visitan el Soldier Field mientras la defensa de Chicago busca seguir invicta en casa.",
+    "Unbeaten Indiana meets UCLA in Indianapolis with the Big Ten title on the line.": "El invicto Indiana se enfrenta a UCLA en Indianápolis con el título del Big Ten en juego.",
+    "Will Cain takes on the day's biggest stories with candid conversation and the newsmakers behind them.": "Will Cain aborda las noticias más importantes del día con conversaciones francas y sus protagonistas.",
+    "Sean Hannity breaks down the day's top political stories with guests from across Washington.": "Sean Hannity analiza las principales noticias políticas del día con invitados de todo Washington.",
+    "The NASCAR season opens with 200 laps of the Great American Race at Daytona.": "La temporada de NASCAR arranca con 200 vueltas de la Gran Carrera Americana en Daytona.",
     "Big Ten Championship · Lucas Oil Stadium": "Campeonato Big Ten · Lucas Oil Stadium",
     "Jesse Watters breaks down the day's biggest stories with sharp commentary and newsmaker interviews.": "Jesse Watters analiza las noticias más importantes del día con comentarios agudos y entrevistas a protagonistas.",
     "The day's late-breaking news, live from the West Coast, with reporting from across the country.": "Las últimas noticias del día, en vivo desde la Costa Oeste, con reportajes de todo el país.",
@@ -247,7 +253,7 @@
   }
   const sw = (k, on) => `<button class="hopt__sw${on ? " on" : ""}" data-k="${k}" type="button" role="switch" aria-checked="${on}"></button>`;
   let panel, refreshFn;
-  const dirty = () => panel && panel.classList.toggle("dirty", O.single || !!O.variant || O.count || O.fallback || O.lang !== "en");
+  const dirty = () => panel && panel.classList.toggle("dirty", O.single || !!O.variant || O.count || O.fallback || O.desc || O.lang !== "en");
 
   function init(cfg = {}) {
     rootFn = cfg.root; refreshFn = cfg.refresh;
@@ -258,6 +264,7 @@
         <div class="hopt__row"><span>Single Hero</span>${sw("single", O.single)}</div>
         <div class="hopt__row col"><span>Lockup Variant</span><select data-k="variant">${variantOptions()}</select></div>
         <div class="hopt__row"><span>Fallback (text title)</span>${sw("fallback", O.fallback)}</div>
+        <div class="hopt__row"><span>Show Description</span>${sw("desc", O.desc)}</div>
         <div class="hopt__row"><span>Show character count</span>${sw("count", O.count)}</div>
         <div class="hopt__row col"><span>Language</span><select data-k="lang"><option value="en"${O.lang === "en" ? " selected" : ""}>English</option><option value="es"${O.lang === "es" ? " selected" : ""}>Spanish</option></select></div>
         <div class="hopt__ext"></div>
@@ -275,6 +282,7 @@
       const k = b.dataset.k; O[k] = !O[k]; set(k, O[k] ? "1" : "0"); b.classList.toggle("on", O[k]); b.setAttribute("aria-checked", O[k]);
       if (k === "single") document.body.classList.toggle("ho-single", O.single);
       else if (k === "fallback") { dataApply(); if (refreshFn) refreshFn(); }
+      else if (k === "desc") { window.HERO_DESC_ON = O.desc; if (refreshFn) refreshFn(); }
       else countApply();
       dirty(); b.blur();
     }));

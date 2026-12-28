@@ -144,6 +144,13 @@
     .forEach(([st, v]) => (pools[v.title] = pools[v.title] || []).push({ ...v, typeName: "Game", stateName: st }));
   /* Mason 2026-12-14: UCLA vs Indiana on the 6000x4000 (3:2) test art uses the same game states */
   pools["ucla-indiana-3x2"] = (pools["big-ten-championship"] || []).map((v) => ({ ...v, title: "ucla-indiana-3x2" }));
+  /* Each title's own description (Options panel "Show Description", Mason 2026-12-28): shown on any variant when the switch is on.
+     Games had none, so these three are mock. */
+  const TDESC = { "jets-bears": "The Jets visit Soldier Field as Chicago's defense looks to stay perfect at home.", baywatch: D.desc, "baywatch-3x2": D.desc,
+    accused: N.desc, "best-medicine": S.desc, doc: SP.desc, "murder-small-town": M.desc, "memory-of-a-killer": MK.desc,
+    "big-ten-championship": "Unbeaten Indiana meets UCLA in Indianapolis with the Big Ten title on the line.", "ucla-indiana-3x2": "Unbeaten Indiana meets UCLA in Indianapolis with the Big Ten title on the line.",
+    "jesse-watters": JW.desc, "fox-news-at-night": FN.desc, "will-cain": WC.desc, hannity: HN.desc,
+    "daytona-500": "The NASCAR season opens with 200 laps of the Great American Race at Daytona." };
   const forced = new URLSearchParams(location.search).get("lockup");   // e.g. ?lockup=Game/Live for a fixed review
   const fill = (item, v) => {
     const live = v.badge && v.badge[0] === "live";
@@ -160,7 +167,7 @@
   };
   (window.HERO_DATA || []).forEach((item) => {
     const pool = pools[item.id]; if (!pool) return;
-    item._logo0 = item.logo;
+    item._logo0 = item.logo; item._desc = TDESC[item.id] || null;
     item._pick = (forced && pool.find((p) => `${p.typeName}/${p.stateName}` === forced)) || pool[Math.floor(Math.random() * pool.length)];
     fill(item, item._pick);
   });
@@ -168,7 +175,7 @@
      null = back to each title's random pick. */
   window.HERO_LOCKUPS.apply = (key) => {
     const [tn, ...rest] = String(key || "").split("/"), st = rest.join("/"), t = TYPES.find((x) => x[1] === tn), v = t && L[t[0]][st];
-    (window.HERO_DATA || []).forEach((item) => { if (!item._pick) return;
+    (window.HERO_DATA || []).forEach((item) => { if (!item._pick) return; item._variant = !!v;
       fill(item, v ? { ...v, title: v.title === null ? null : item.id, typeName: tn, stateName: st } : item._pick); });
   };
 })();
