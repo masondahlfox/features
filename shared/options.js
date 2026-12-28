@@ -11,7 +11,7 @@
   const KEY = "hero.opt.";
   const get = (k, d) => { try { const v = localStorage.getItem(KEY + k); return v == null ? d : v; } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(KEY + k, v); } catch (e) {} };
-  const O = { single: get("single", "0") === "1", variant: get("variant", ""), count: get("count", "0") === "1", lang: get("lang", "en"), fallback: get("fallback", "0") === "1", desc: get("desc", "0") === "1", open: get("open", "0") === "1" };
+  const O = { single: get("single", "0") === "1", variant: get("variant", ""), count: get("count", "0") === "1", lang: get("lang", "en"), fallback: get("fallback", "0") === "1", open: get("open", "0") === "1" };
   if (off) { window.HeroOptions = { init() {}, state: O, off: true }; return; }
 
   /* Fallback (Mason 2026-12-14): every title's logo art becomes its plain text title ("Memory Of A Killer"; "vs" stays lowercase) */
@@ -22,7 +22,6 @@
     (window.HERO_DATA || []).forEach((d) => { d.logoPlain = false; if (O.fallback && d.logo) { d.logo = null; d.logoText = titleText(d); d.logoPlain = true; } });
   }
   if (O.variant || O.fallback) dataApply();
-  window.HERO_DESC_ON = O.desc;   // read by HeroKit.ui.extra (shared/stage.js)
 
   /* ---------- Spanish ---------- */
   const ES = {
@@ -253,7 +252,7 @@
   }
   const sw = (k, on) => `<button class="hopt__sw${on ? " on" : ""}" data-k="${k}" type="button" role="switch" aria-checked="${on}"></button>`;
   let panel, refreshFn;
-  const dirty = () => panel && panel.classList.toggle("dirty", O.single || !!O.variant || O.count || O.fallback || O.desc || O.lang !== "en");
+  const dirty = () => panel && panel.classList.toggle("dirty", O.single || !!O.variant || O.count || O.fallback || O.lang !== "en");
 
   function init(cfg = {}) {
     rootFn = cfg.root; refreshFn = cfg.refresh;
@@ -264,7 +263,6 @@
         <div class="hopt__row"><span>Single Hero</span>${sw("single", O.single)}</div>
         <div class="hopt__row col"><span>Lockup Variant</span><select data-k="variant">${variantOptions()}</select></div>
         <div class="hopt__row"><span>Fallback (text title)</span>${sw("fallback", O.fallback)}</div>
-        <div class="hopt__row"><span>Show Description</span>${sw("desc", O.desc)}</div>
         <div class="hopt__row"><span>Show character count</span>${sw("count", O.count)}</div>
         <div class="hopt__row col"><span>Language</span><select data-k="lang"><option value="en"${O.lang === "en" ? " selected" : ""}>English</option><option value="es"${O.lang === "es" ? " selected" : ""}>Spanish</option></select></div>
         <div class="hopt__ext"></div>
@@ -282,7 +280,6 @@
       const k = b.dataset.k; O[k] = !O[k]; set(k, O[k] ? "1" : "0"); b.classList.toggle("on", O[k]); b.setAttribute("aria-checked", O[k]);
       if (k === "single") document.body.classList.toggle("ho-single", O.single);
       else if (k === "fallback") { dataApply(); if (refreshFn) refreshFn(); }
-      else if (k === "desc") { window.HERO_DESC_ON = O.desc; if (refreshFn) refreshFn(); }
       else countApply();
       dirty(); b.blur();
     }));
